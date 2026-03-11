@@ -61,7 +61,7 @@ import org.compiere.model.MLookupFactory;
 import org.compiere.model.MOrg;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MSalesRegion;
-import org.compiere.model.X_T_SupervisorAssignment;
+import org.sysnova.model.X_T_SupervisorAssignment;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;

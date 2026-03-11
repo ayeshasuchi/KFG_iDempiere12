@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 //org.eevolution.process.SendMessage
 
 import java.sql.PreparedStatement;
@@ -7,7 +7,7 @@ import java.util.logging.*;
 import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
-import org.eevolution.model.X_KFG_Sms;
+import org.sysnova.model.X_KFG_Sms;
 
 
 

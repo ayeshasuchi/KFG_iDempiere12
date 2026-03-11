@@ -11,7 +11,7 @@
  * For the text or an alternative of this public license, you may reach us    *
  * Copyright (C) 2003-2008 e-Evolution,SC. All Rights Reserved.               *
  *****************************************************************************/
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.Vector;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
-import org.eevolution.model.X_KFG_WeeklyFeed;
+import org.sysnova.model.X_KFG_WeeklyFeed;
 
 
 

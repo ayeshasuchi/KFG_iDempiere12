@@ -23,31 +23,277 @@ import java.util.Properties;
 import java.util.logging.Level;
 
 import org.adempiere.base.Core;
+import org.adempiere.base.IColumnCallout;
 import org.adempiere.base.IProductPricing;
 import org.adempiere.model.GridTabWrapper;
+import org.compiere.model.GridField;
+import org.compiere.model.GridTab;
+import org.compiere.model.I_M_Requisition;
+import org.compiere.model.I_M_RequisitionLine;
+import org.compiere.model.MProduct;
+import org.compiere.model.MTab;
+import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 
 /**
- *	Requisition Callouts
- *  @author Jorg Janke
- *  @version $Id: CalloutRequisition.java,v 1.3 2006/07/30 00:51:05 jjanke Exp $
+ * Requisition Callouts
+ * 
+ * @author Jorg Janke
+ * @version $Id: CalloutRequisition.java,v 1.3 2006/07/30 00:51:05 jjanke Exp $
  */
-public class CalloutRequisitionExt extends CalloutEngine
-{
-	/**
-	 *	Requisition Line - Product.
-	 *		- PriceStd
-	 *  @param ctx context
-	 *  @param WindowNo current Window No
-	 *  @param mTab Grid Tab
-	 *  @param mField Grid Field
-	 *  @param value New Value
-	 *  @return null or error message
-	 */
-	public String product (Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value)
-	{
-		Integer M_Product_ID = (Integer)value;
+public class CalloutRequisitionExt implements IColumnCallout {
+
+	CLogger log = CLogger.getCLogger(CalloutRequisitionExt.class);
+
+	@Override
+	public String start(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value, Object oldValue) {
+
+		int ad_tab_ID = mField.getAD_Tab_ID();
+		MTab tab = new MTab(Env.getCtx(), ad_tab_ID, null);
+		String tableName = tab.getAD_Table().getTableName();
+		String columnName = mField.getColumnName();
+
+		// For M_Requisition
+		if (tableName.equalsIgnoreCase("M_Requisition")) {
+
+			if (columnName.equalsIgnoreCase("generalPurchase")) {
+				if (value != null) {
+					return generalPurchase(ctx, WindowNo, mTab, mField, value);
+				}
+			}
+
+			if (columnName.equalsIgnoreCase("DateRequired")) {
+				if (value != null) {
+					return requiredDate(ctx, WindowNo, mTab, mField, value);
+				}
+			}
+
+			if (columnName.equalsIgnoreCase("feedMerchandising")) {
+				if (value != null) {
+					return feedMerchandising(ctx, WindowNo, mTab, mField, value);
+				}
+			}
+
+			if (columnName.equalsIgnoreCase("SupervisorBP_ID")) {
+				if (value != null) {
+					return SupervisorBP_ID(ctx, WindowNo, mTab, mField, value);
+				}
+			}
+		}
+
+		// For T_Consumed_Components
+		if (tableName.equalsIgnoreCase("T_Consumed_Components")) {
+
+			if (columnName.equalsIgnoreCase("Consume_Prod_ID")) {
+				if (value != null) {
+					return product1(ctx, WindowNo, mTab, mField, value);
+				}
+			}
+		}
+
+		return null;
+	}
+
+	// Added by Shusmita for Requisition window
+	public String docDate(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value) {
+
+		Timestamp EndDate = null;
+
+		if (value != null) {
+			String general_feedValue = null;
+			String generalPurchase = (String) mTab.getValue("generalPurchase");
+			String feedMerchandise = (String) mTab.getValue("feedMerchandising");
+
+			if (generalPurchase != null || feedMerchandise != null) {
+				if (generalPurchase != null) {
+					general_feedValue = generalPurchase;
+				} else {
+					if (feedMerchandise != null) {
+						general_feedValue = feedMerchandise;
+					}
+				}
+			} else {
+				mTab.fireDataStatusEEvent("Please select either General Purchase or Feed Merchandising option.", "",
+						false);
+				mTab.setValue("DateDoc", null);
+				return "";
+			}
+
+			if (general_feedValue != null && general_feedValue.equals("Local Dhaka")) {
+
+				Timestamp docDate = (Timestamp) mTab.getValue("DateDoc");
+				BigDecimal durationValue = new BigDecimal(25);
+				long duration = durationValue.longValue(); // changed data type int to long
+
+				if (docDate != null && duration > 0) {
+					// long duration1=duration-1;
+					EndDate = new Timestamp(docDate.getTime() + (duration * 60 * 60 * 24 * 1000));
+					mTab.setValue("DateRequired", EndDate);
+
+				}
+			}
+		}
+		return "";
+	}
+
+	public String requiredDate(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value) {
+
+		Timestamp EndDate = null;
+
+		if (value != null) {
+			String general_feedValue = null;
+			String generalPurchase = (String) mTab.getValue("generalPurchase");
+			String feedMerchandise = (String) mTab.getValue("feedMerchandising");
+
+			if ((generalPurchase != null && generalPurchase != "")
+					|| (feedMerchandise != null && feedMerchandise != "")) {
+				if (generalPurchase != null) {
+					general_feedValue = generalPurchase;
+				} else {
+					if (feedMerchandise != null) {
+						general_feedValue = feedMerchandise;
+					}
+				}
+			} else {
+				mTab.fireDataStatusEEvent("Please select either General Purchase or Feed Merchandising option.", "",
+						false);
+				mTab.setValue("DateRequired", null);
+				return "";
+			}
+
+			if (general_feedValue != null && general_feedValue.equals("Local Dhaka")) {
+
+				Timestamp docDate = (Timestamp) mTab.getValue("DateDoc");
+				Timestamp reqDate = (Timestamp) mTab.getValue("DateRequired");
+				Timestamp reqrdDate = null;
+				BigDecimal durationValue = new BigDecimal(25);
+				long duration = durationValue.longValue(); // changed data type int to long
+
+				if (docDate != null) {
+					reqrdDate = new Timestamp(docDate.getTime() + (duration * 60 * 60 * 24 * 1000));
+					if (reqDate.after(reqrdDate)) {
+						EndDate = reqDate;
+					} else {
+						mTab.fireDataStatusEEvent(
+								"Required date should be 25 days after document date for 'Local Dhaka' option.", "",
+								false);
+						// EndDate=null;
+						EndDate = reqrdDate;
+
+					}
+				}
+			} else {
+				EndDate = (Timestamp) mTab.getValue("DateRequired");
+			}
+		}
+		mTab.setValue("DateRequired", EndDate);
+
+		return "";
+	}
+
+	public String generalPurchase(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value) {
+
+		String feedMerchandiseValue = "";
+
+		if (value != null) {
+			String generalPurchase = (String) mTab.getValue("generalPurchase");
+			String feedMerchandise = (String) mTab.getValue("feedMerchandising");
+
+			if (generalPurchase != null) {
+				feedMerchandiseValue = null;
+			}
+			if (generalPurchase.equals("Local Dhaka")) {
+
+				Timestamp docDate = (Timestamp) mTab.getValue("DateDoc");
+				Timestamp reqDate = (Timestamp) mTab.getValue("DateRequired");
+				Timestamp reqrdDate = null;
+				BigDecimal durationValue = new BigDecimal(25);
+				long duration = durationValue.longValue(); // changed data type int to long
+
+				if (docDate != null) {
+					reqrdDate = new Timestamp(docDate.getTime() + (duration * 60 * 60 * 24 * 1000));
+					mTab.setValue("DateRequired", reqrdDate);
+
+					/*
+					 * if(reqDate.after(reqrdDate)){ mTab.setValue("DateRequired", reqDate); } else{
+					 * mTab.fireDataStatusEEvent
+					 * ("Required date should be 25 days after document date for 'Local Dhaka' option."
+					 * ,"", false); mTab.setValue("DateRequired", null); }
+					 */
+				}
+			} else {
+				// mTab.setValue("DateRequired", null);
+			}
+		}
+		mTab.setValue("feedMerchandising", feedMerchandiseValue);
+		return "";
+	}
+
+	public String feedMerchandising(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value) {
+
+		String generalPurchaseValue = "";
+
+		if (value != null) {
+			String generalPurchase = (String) mTab.getValue("generalPurchase");
+			String feedMerchandise = (String) mTab.getValue("feedMerchandising");
+
+			if (feedMerchandise != null) {
+				generalPurchaseValue = null;
+			}
+			if (feedMerchandise.equals("Local Dhaka")) {
+
+				Timestamp docDate = (Timestamp) mTab.getValue("DateDoc");
+				Timestamp reqDate = (Timestamp) mTab.getValue("DateRequired");
+				Timestamp reqrdDate = null;
+				BigDecimal durationValue = new BigDecimal(25);
+				long duration = durationValue.longValue(); // changed data type int to long
+
+				if (docDate != null) {
+					reqrdDate = new Timestamp(docDate.getTime() + (duration * 60 * 60 * 24 * 1000));
+					mTab.setValue("DateRequired", reqrdDate);
+
+					/*
+					 * if(reqDate.after(reqrdDate)){ mTab.setValue("DateRequired", reqDate); } else{
+					 * mTab.fireDataStatusEEvent
+					 * ("Required date should be 25 days after document date for 'Local Dhaka' option."
+					 * ,"", false); mTab.setValue("DateRequired", null); }
+					 */
+				}
+			} else {
+				// mTab.setValue("DateRequired", null);
+			}
+		}
+		mTab.setValue("generalPurchase", generalPurchaseValue);
+		return "";
+	}
+
+	// ======================End Shusmita
+
+	// by ayesha @Requisition Approval @ 20 jul 2023
+	public String SupervisorBP_ID(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value) {
+
+		if (value == null) {
+			return "";
+		}
+
+		int AD_User_ID = 0;
+
+		if (value != null) {
+			Integer C_Bpartner_ID = (Integer) value;
+			String sql = " Select AD_User_ID from AD_User where C_Bpartner_ID =" + C_Bpartner_ID
+					+ " and isactive ='Y' fetch first 1 row only ";
+			AD_User_ID = DB.getSQLValue(null, sql);
+		}
+
+		mTab.setValue("Supervisor_ID", AD_User_ID);
+
+		return "";
+	}
+
+	// end
+	public String product1(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value) {
+		Integer M_Product_ID = (Integer) value;
 		if (M_Product_ID == null || M_Product_ID.intValue() == 0)
 			return "";
 		final I_M_Requisition req = GridTabWrapper.create(mTab.getParentTab(), I_M_Requisition.class);
@@ -57,49 +303,9 @@ public class CalloutRequisitionExt extends CalloutEngine
 		line.setC_UOM_ID(product.getC_UOM_ID());
 
 		return "";
-	}	//	product
+	} // product
 
-	/**
-	 * Requisition line - Qty
-	 * 	- Price, LineNetAmt
-	 *  @param ctx context
-	 *  @param WindowNo current Window No
-	 *  @param mTab Grid Tab
-	 *  @param mField Grid Field
-	 *  @param value New Value
-	 *  @return null or error message
-	 */
-	public String amt (Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value)
-	{
-		if (isCalloutActive() || value == null)
-			return "";
-		
-		final I_M_Requisition req = GridTabWrapper.create(mTab.getParentTab(), I_M_Requisition.class);
-		final I_M_RequisitionLine line = GridTabWrapper.create(mTab, I_M_RequisitionLine.class);
-		//	Qty changed - recalc price
-		if (mField.getColumnName().equals(I_M_RequisitionLine.COLUMNNAME_Qty) 
-			&& "Y".equals(Env.getContext(ctx, WindowNo, "DiscountSchema")))
-		{
-			setPrice(ctx, WindowNo, req, line);
-		}
-
-		int StdPrecision = Env.getContextAsInt(ctx, WindowNo, "StdPrecision");
-		BigDecimal Qty = line.getQty();
-		BigDecimal PriceActual = line.getPriceActual();
-		if (log.isLoggable(Level.FINE)) log.fine("amt - Qty=" + Qty + ", Price=" + PriceActual + ", Precision=" + StdPrecision);
-
-		//	Multiply
-		BigDecimal LineNetAmt = Qty.multiply(PriceActual);
-		if (LineNetAmt.scale() > StdPrecision)
-			LineNetAmt = LineNetAmt.setScale(StdPrecision, RoundingMode.HALF_UP);
-		line.setLineNetAmt(LineNetAmt);
-		if (log.isLoggable(Level.INFO)) log.info("amt - LineNetAmt=" + LineNetAmt);
-		//
-		return "";
-	}	//	amt
-
-	private void setPrice(Properties ctx, int WindowNo, I_M_Requisition req, I_M_RequisitionLine line)
-	{
+	private void setPrice(Properties ctx, int WindowNo, I_M_Requisition req, I_M_RequisitionLine line) {
 		int C_BPartner_ID = line.getC_BPartner_ID();
 		BigDecimal Qty = line.getQty();
 		boolean isSOTrx = false;
@@ -114,237 +320,7 @@ public class CalloutRequisitionExt extends CalloutEngine
 		pp.setPriceDate(orderDate);
 		//
 		line.setPriceActual(pp.getPriceStd());
-		Env.setContext(ctx, WindowNo, "EnforcePriceLimit", pp.isEnforcePriceLimit() ? "Y" : "N");	//	not used
+		Env.setContext(ctx, WindowNo, "EnforcePriceLimit", pp.isEnforcePriceLimit() ? "Y" : "N"); // not used
 		Env.setContext(ctx, WindowNo, "DiscountSchema", pp.isDiscountSchema() ? "Y" : "N");
 	}
-	
-	//##################### Start: T20 ##################
-
-	//Added by Shusmita  for Requisition window
-		public  String docDate (Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value)
-		{
-			if (isCalloutActive()) 
-				  return "";		
-			Timestamp EndDate= null;
-			
-			if(value != null)
-			{
-				String general_feedValue=null;
-				String generalPurchase = (String)mTab.getValue("generalPurchase");
-				String feedMerchandise = (String)mTab.getValue("feedMerchandising");
-				
-				if(generalPurchase != null || feedMerchandise!= null ){
-					if(generalPurchase != null){
-						general_feedValue=generalPurchase;
-					}
-					else{
-						if(feedMerchandise != null){
-							general_feedValue=feedMerchandise;
-						}
-					}
-				}
-				else{
-					mTab.fireDataStatusEEvent ("Please select either General Purchase or Feed Merchandising option.","", false);
-					mTab.setValue("DateDoc", null);
-					return ""; 
-				}
-				
-				if(general_feedValue != null && general_feedValue.equals("Local Dhaka")){
-					
-					Timestamp docDate = (Timestamp)mTab.getValue("DateDoc");
-					BigDecimal durationValue = new BigDecimal(25);
-					long duration=durationValue.longValue(); // changed data type int to long
-				
-					if(docDate != null && duration > 0)
-					{
-						//long duration1=duration-1; 
-						EndDate = new Timestamp(docDate.getTime() + (duration*60*60*24*1000 ));
-						mTab.setValue("DateRequired", EndDate);
-
-					}
-				}
-			}
-			return ""; 
-		}	
-		
-		public  String requiredDate (Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value)
-		{
-			if (isCalloutActive()) 
-				  return "";		
-			Timestamp EndDate= null;
-			
-			if(value != null)
-			{
-				String general_feedValue=null;
-				String generalPurchase = (String)mTab.getValue("generalPurchase");
-				String feedMerchandise = (String)mTab.getValue("feedMerchandising");
-				
-				if((generalPurchase != null && generalPurchase != "") || (feedMerchandise != null && feedMerchandise != "") ){
-					if(generalPurchase != null){
-						general_feedValue=generalPurchase;
-					}
-					else{
-						if(feedMerchandise != null){
-							general_feedValue=feedMerchandise;
-						}
-					}
-				}
-				else{
-					mTab.fireDataStatusEEvent ("Please select either General Purchase or Feed Merchandising option.","", false);
-					mTab.setValue("DateRequired", null);
-					return ""; 
-				}
-				
-				if(general_feedValue != null && general_feedValue.equals("Local Dhaka")){
-					
-					Timestamp docDate = (Timestamp)mTab.getValue("DateDoc");
-					Timestamp reqDate = (Timestamp)mTab.getValue("DateRequired");
-					Timestamp reqrdDate = null;
-					BigDecimal durationValue = new BigDecimal(25);
-					long duration=durationValue.longValue(); // changed data type int to long
-				
-					if(docDate != null)
-					{
-						reqrdDate = new Timestamp(docDate.getTime() + (duration*60*60*24*1000 ));
-						if(reqDate.after(reqrdDate)){
-							EndDate = reqDate;
-						}
-						else{
-							mTab.fireDataStatusEEvent ("Required date should be 25 days after document date for 'Local Dhaka' option.","", false);
-							//EndDate=null;
-							EndDate = reqrdDate;
-
-						}
-					}				
-				}
-				else{
-					EndDate = (Timestamp)mTab.getValue("DateRequired");
-				}
-			}
-			mTab.setValue("DateRequired", EndDate);
-			
-			return ""; 
-		}	
-		
-		public  String generalPurchase (Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value)
-		{
-			if (isCalloutActive()) 
-				  return "";		
-			String feedMerchandiseValue="";
-			
-			if(value != null)
-			{
-				String generalPurchase = (String)mTab.getValue("generalPurchase");
-				String feedMerchandise = (String)mTab.getValue("feedMerchandising");
-			
-				if(generalPurchase != null)
-				{
-					feedMerchandiseValue = null;
-				}
-				if(generalPurchase.equals("Local Dhaka")){
-					
-					Timestamp docDate = (Timestamp)mTab.getValue("DateDoc");
-					Timestamp reqDate = (Timestamp)mTab.getValue("DateRequired");
-					Timestamp reqrdDate = null;
-					BigDecimal durationValue = new BigDecimal(25);
-					long duration=durationValue.longValue(); // changed data type int to long
-				
-					if(docDate != null)
-					{
-						reqrdDate = new Timestamp(docDate.getTime() + (duration*60*60*24*1000 ));
-						mTab.setValue("DateRequired", reqrdDate);
-
-						/*if(reqDate.after(reqrdDate)){
-							mTab.setValue("DateRequired", reqDate);
-						}
-						else{
-							mTab.fireDataStatusEEvent ("Required date should be 25 days after document date for 'Local Dhaka' option.","", false);
-							mTab.setValue("DateRequired", null);
-						}*/
-					}				
-				}
-				else{
-					//mTab.setValue("DateRequired", null);
-				}
-			}
-			mTab.setValue("feedMerchandising", feedMerchandiseValue);
-			return ""; 
-		}	
-		
-		public  String feedMerchandising (Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value)
-		{
-			if (isCalloutActive()) 
-				  return "";		
-			String generalPurchaseValue="";
-			
-			if(value != null)
-			{
-				String generalPurchase = (String)mTab.getValue("generalPurchase");
-				String feedMerchandise = (String)mTab.getValue("feedMerchandising");
-			
-				if(feedMerchandise != null)
-				{
-					generalPurchaseValue = null;
-				}
-				if(feedMerchandise.equals("Local Dhaka")){
-					
-					Timestamp docDate = (Timestamp)mTab.getValue("DateDoc");
-					Timestamp reqDate = (Timestamp)mTab.getValue("DateRequired");
-					Timestamp reqrdDate = null;
-					BigDecimal durationValue = new BigDecimal(25);
-					long duration=durationValue.longValue(); // changed data type int to long
-				
-					if(docDate != null)
-					{
-						reqrdDate = new Timestamp(docDate.getTime() + (duration*60*60*24*1000 ));
-						mTab.setValue("DateRequired", reqrdDate);
-
-						/*if(reqDate.after(reqrdDate)){
-							mTab.setValue("DateRequired", reqDate);
-						}
-						else{
-							mTab.fireDataStatusEEvent ("Required date should be 25 days after document date for 'Local Dhaka' option.","", false);
-							mTab.setValue("DateRequired", null);
-						}*/
-					}				
-				}
-				else{
-					//mTab.setValue("DateRequired", null);
-				}
-			}
-			mTab.setValue("generalPurchase", generalPurchaseValue);
-			return ""; 
-		}	
-
-	//======================End Shusmita
-	//##################### End: T20 ####################
-	
-	//by ayesha @Requisition Approval @ 20 jul 2023
-	public  String SupervisorBP_ID (Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value)
-	{
-		if (isCalloutActive()) 
-			  return "";		
-		
-		if(value == null)
-		{
-			return "";	
-		}
-		
-		int AD_User_ID = 0;
-		
-		if(value != null)
-		{
-			Integer C_Bpartner_ID = (Integer) value;
-			String sql = " Select AD_User_ID from AD_User where C_Bpartner_ID ="+C_Bpartner_ID
-					+" and isactive ='Y' fetch first 1 row only ";
-			AD_User_ID = DB.getSQLValue(null, sql);						
-		}
-		
-		mTab.setValue("Supervisor_ID", AD_User_ID);
-		
-		return ""; 
-	}
-	
-	//end
-		
-}	//	CalloutRequisition
+} // CalloutRequisition

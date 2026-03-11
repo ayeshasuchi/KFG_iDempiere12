@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -11,14 +11,14 @@ import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.eevolution.model.X_HR_Attribute;
 import org.eevolution.model.X_HR_Department;
-import org.eevolution.model.X_HR_Employee;
-import org.eevolution.model.X_HR_Job;
+ import org.eevolution.model.X_HR_Job;
+import org.sysnova.model.MHREmployee;
 
 //##################### Start: T20 ##################
 /*
  * unused packages
  * 
-import org.eevolution.model.X_HR_Employee_Import;
+import org.eevolution.model.MHREmployee_Import;
 import org.eevolution.model.MHRAttendance;
 import org.eevolution.model.X_HR_Payroll;
 import java.util.Date;
@@ -129,7 +129,8 @@ public class UpdateImportTable extends SvrProcess
 					job.setDescription(Name);
 					
 					job.setHR_Department_ID(1000000);
-					job.setHR_List_ID(1000005);
+					//job.setHR_List_ID(1000005);
+					job.set_ValueOfColumn("HR_List_ID", 1000005);
 					if(!job.save())
 					{
 						log.warning("Could not update import table");
@@ -188,7 +189,7 @@ public class UpdateImportTable extends SvrProcess
 					int hr_payroll_id = rs.getInt("HR_Payroll_ID");
 					
 					
-					X_HR_Employee e = new X_HR_Employee(getCtx(),0,get_TrxName());
+					MHREmployee e = new MHREmployee(getCtx(),0,get_TrxName());
 					e.setAD_Org_ID(ad_org_id);
 					e.setC_BPartner_ID(c_bpartner_id);
 					e.setStartDate(startdate);
@@ -201,11 +202,11 @@ public class UpdateImportTable extends SvrProcess
 					e.setHR_Payroll_ID(hr_payroll_id);
 					if(isManagement.equals("Y"))
 					{
-						e.setHR_Employee_Group(X_HR_Employee.HR_EMPLOYEE_GROUP_Management);
+						e.setHR_Employee_Group(MHREmployee.HR_EMPLOYEE_GROUP_Management);
 					}
 					else
 					{
-						e.setHR_Employee_Group(X_HR_Employee.HR_EMPLOYEE_GROUP_NonManagement);
+						e.setHR_Employee_Group(MHREmployee.HR_EMPLOYEE_GROUP_NonManagement);
 					}
 					
 					if(!e.save())

@@ -55,17 +55,18 @@ import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.LayerChickProduction;
 import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
-import org.compiere.apps.form.KFGProductionProcess;
+import org.sysnova.process.KFGProductionProcess;
 import org.compiere.model.GridField;
 import org.compiere.model.MAttributeInstance;
 import org.compiere.model.MAttributeSet;
@@ -87,7 +88,7 @@ import org.compiere.model.MProduction;
 import org.compiere.model.MProductionLine;
 import org.compiere.model.MProductionPlan;
 import org.compiere.model.MRole;
-import org.compiere.model.X_M_ChickProd_Unhatched;
+import org.sysnova.model.X_M_ChickProd_Unhatched;
 import org.compiere.process.ProcessInfo;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
@@ -2443,7 +2444,7 @@ public class WLayerChickProduction extends LayerChickProduction implements IForm
 									String productionName="LayerChickProduction:production-"+now;
 									mp.setName(productionName);
 									mp.setMovementDate(DateTrx); // added 12 jan 09
-									mp.setIsCreated(true);
+									mp.set_ValueOfColumn("IsCreated", true);
 									mp.setAD_Org_ID(AD_Org_ID);
 									boolean isSaveProduction=mp.save();
 									if(!isSaveProduction)

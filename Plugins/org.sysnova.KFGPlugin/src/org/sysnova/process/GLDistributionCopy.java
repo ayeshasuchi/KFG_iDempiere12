@@ -20,7 +20,7 @@
  * created on 19-04-2017
  */
 
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -29,6 +29,8 @@ import java.util.logging.Level;
 
 import org.compiere.model.X_GL_Distribution;
 import org.compiere.model.X_GL_DistributionLine;
+import org.compiere.process.ProcessInfoParameter;
+import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 

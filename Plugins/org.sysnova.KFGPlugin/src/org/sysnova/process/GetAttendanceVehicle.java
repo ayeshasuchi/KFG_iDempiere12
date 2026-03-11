@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -17,16 +17,15 @@ import java.util.Locale;
 import java.util.StringTokenizer;
 import java.util.logging.Level;
 
-import org.bouncycastle.util.Times;
-import org.compiere.model.X_T_AttendanceAllLocationNode;
-import org.compiere.model.X_T_VehicleAttendance;
+ import org.sysnova.model.X_T_AttendanceAllLocationNode;
+import org.sysnova.model.X_T_VehicleAttendance;
 import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.AdempiereUserError;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Msg;
-import org.eevolution.model.X_HR_Attendance;
+import org.sysnova.model.X_HR_Attendance;
 import org.eevolution.model.X_HR_Employee;
 
 /**

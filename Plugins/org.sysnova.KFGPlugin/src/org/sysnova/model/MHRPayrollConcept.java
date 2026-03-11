@@ -13,7 +13,7 @@
  * Copyright (C) 2003-2007 e-Evolution,SC. All Rights Reserved.               *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-package org.eevolution.model;
+package org.sysnova.model;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -32,7 +32,9 @@ import org.compiere.util.Env;
 
 //added by asad
 import java.sql.PreparedStatement;
-import org.eevolution.process.KFG_IncrementCalculation_Testing;
+
+import org.eevolution.model.X_HR_PayrollConcept;
+import org.sysnova.process.KFG_IncrementCalculation_Testing;
 /**
  *	Payroll Concept for HRayroll Module
  *	

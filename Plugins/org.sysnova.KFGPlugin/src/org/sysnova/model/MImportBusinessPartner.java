@@ -1,4 +1,4 @@
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.io.File;
 import java.math.BigDecimal;
@@ -11,6 +11,9 @@ import java.util.Properties;
 import java.util.logging.Level;
 
 import org.adempiere.exceptions.DBException;
+import org.compiere.model.MUser;
+import org.compiere.model.ModelValidationEngine;
+import org.compiere.model.ModelValidator;
 //import org.adempiere.webui.window.FDialog;
 import org.compiere.process.DocAction;
 import org.compiere.process.DocumentEngine;

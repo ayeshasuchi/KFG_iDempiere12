@@ -14,11 +14,15 @@
  * ComPiere, Inc., 2620 Augustine Dr. #245, Santa Clara, CA 95054, USA        *
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 
+import org.compiere.model.I_M_BOM;
+import org.compiere.model.I_M_Product;
+import org.compiere.model.I_S_Resource;
+import org.compiere.model.MTable;
 import org.compiere.util.KeyNamePair;
 
 /**

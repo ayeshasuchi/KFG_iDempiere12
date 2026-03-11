@@ -66,7 +66,7 @@ import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.DialogEvents;
@@ -89,7 +89,9 @@ import org.compiere.model.MAttributeInstance;
 import org.compiere.model.MAttributeSet;
 import org.compiere.model.MAttributeSetInstance;
 import org.compiere.model.MBPartner;
-import org.compiere.model.MBillChecking;
+import org.sysnova.model.MBillChecking;
+import org.sysnova.model.MMovementExt;
+import org.sysnova.model.MMovementLineExt;
 import org.compiere.model.MDocType;
 import org.compiere.model.MInvoice;
 import org.compiere.model.MLookup;
@@ -110,8 +112,8 @@ import org.compiere.model.MUser;
 import org.compiere.model.MWarehouse;
 import org.compiere.model.X_M_Batch;
 import org.compiere.model.X_M_BatchLine;
-import org.compiere.model.X_T_Requisition;
-import org.compiere.model.X_T_RequisitionLine;
+import org.sysnova.model.X_T_Requisition;
+import org.sysnova.model.X_T_RequisitionLine;
 import org.compiere.print.ReportCtl;
 import org.compiere.print.ReportEngine;
 import org.compiere.process.ProcessInfo;
@@ -138,8 +140,7 @@ import org.zkoss.zul.Hbox;
 import org.zkoss.zul.Radio;
 import org.zkoss.zul.Radiogroup;
 
-import test.functional.MProductTest;
-
+ 
 public class WContractFarmMovement extends ContractFarmMovement
 		implements IFormController, EventListener, ValueChangeListener {
 	private static final long serialVersionUID = 1L;
@@ -2514,8 +2515,8 @@ public class WContractFarmMovement extends ContractFarmMovement
 			M_Warehouse_ID = Integer.valueOf(wareHouseFieldvalue + "").intValue();
 		}
 
-		MMovement mMovement = null;
-		MMovement umMovement = null;
+		MMovementExt mMovement = null;
+		MMovementExt umMovement = null;
 		boolean isMovementCreated = false;
 		boolean isSecondMovementCreated = false;
 		BigDecimal TotalQty = Env.ZERO;
@@ -2742,7 +2743,7 @@ public class WContractFarmMovement extends ContractFarmMovement
 						descriptn = (String) description.getValue();
 						int C_DocType_ID = 0;
 						if (TotalMovementQty.compareTo(Env.ZERO) == 1 && !isMovementCreated) {
-							mMovement = new MMovement(Env.getCtx(), 0, get_TrxName());
+							mMovement = new MMovementExt(Env.getCtx(), 0, get_TrxName());
 							// description="Icecream Product Movement-"+now;
 							mMovement.setDescription(descriptn);
 							C_DocType_ID = 1000022;// Material Movement
@@ -2877,14 +2878,14 @@ public class WContractFarmMovement extends ContractFarmMovement
 									mMovemenDocumentNo = mMovement.getDocumentNo();
 								}
 
-								MMovementLine mMovementLine = null;
+								MMovementLineExt mMovementLine = null;
 								if (MovementQty.compareTo(Env.ZERO) == 1 && is_save == true) {
 									
 									if(M_AttributeSetInstance_ID > 0 && M_AttributeSetInstanceTo_ID <= 0) {
 										M_AttributeSetInstanceTo_ID= M_AttributeSetInstance_ID;
 									}
 														
-									mMovementLine = new MMovementLine(mMovement);
+									mMovementLine = new MMovementLineExt(mMovement);
 									mMovementLine.setM_Product_ID(M_Product_ID);
 									mMovementLine.setM_Locator_ID(m_locatorFrom_id);
 
@@ -2943,7 +2944,8 @@ public class WContractFarmMovement extends ContractFarmMovement
 											}
 											
 											//batchline_ID= checkbatchline(M_Product_ID, mMovement.getM_Batch_ID());
-											batchline_ID= checkbatchline(M_Product_ID, mMovementLine.getM_Movement().getM_Batch_ID(),get_TrxName());
+											
+											batchline_ID= checkbatchline(M_Product_ID, mMovement.get_ValueAsInt("M_Batch_ID"),get_TrxName()); //batchline_ID= checkbatchline(M_Product_ID, mMovementLine.getM_Movement().getM_Batch_ID(),get_TrxName());
 											//System.out.println("BatchLine: "+ batchline_ID)		;								
 											if(batchline_ID>0 && is_save) {
 												batchLine = new X_M_BatchLine(Env.getCtx(),batchline_ID, get_TrxName());
@@ -2991,7 +2993,11 @@ public class WContractFarmMovement extends ContractFarmMovement
 												
 												//==========Market Price
 												batchLine.setMarketPrice(Env.ZERO);
-												int activity_ID = prod.getM_Product_Category().getC_Activity_ID();
+												int activity_ID = 0;//prod.getM_Product_Category().getC_Activity_ID();
+												if(prod.getM_Product_Category_ID() > 0) {
+													MProductCategory productCat = new MProductCategory(Env.getCtx(),prod.getM_Product_Category_ID(), get_TrxName() );
+													activity_ID	= productCat.get_ValueAsInt("C_Activity_ID");
+ 												}
 												
 												BigDecimal price = Env.ZERO;
 												
@@ -3109,7 +3115,7 @@ public class WContractFarmMovement extends ContractFarmMovement
 								// ===================second move================//
 								if (is_save == true && !isSameWH  ) {
 									if (!isSecondMovementCreated) {
-										umMovement = new MMovement(Env.getCtx(), 0, get_TrxName());
+										umMovement = new MMovementExt(Env.getCtx(), 0, get_TrxName());
 										// description="Icecream Product Movement-"+now;
 										umMovement.setDescription(descriptn);
 										C_DocType_ID = 1000022;// Material Movement
@@ -3151,9 +3157,9 @@ public class WContractFarmMovement extends ContractFarmMovement
 										}
 									}
 									if (is_save == true) {
-										MMovementLine umMovementLine = null;
+										MMovementLineExt umMovementLine = null;
 										if (MovementQty.compareTo(Env.ZERO) == 1) {
-											umMovementLine = new MMovementLine(umMovement);
+											umMovementLine = new MMovementLineExt(umMovement);
 											umMovementLine.setM_Product_ID(M_Product_ID);
 											umMovementLine.setM_Locator_ID(locatorTo_ID);
 
@@ -5964,8 +5970,8 @@ public class WContractFarmMovement extends ContractFarmMovement
 			M_Warehouse_ID = Integer.valueOf(wareHouseFieldvalue + "").intValue();
 		}
 
-		MMovement mMovement = null;
-		MMovement umMovement = null;
+		MMovementExt mMovement = null;
+		MMovementExt umMovement = null;
 		boolean isMovementCreated = false;
 		boolean isSecondMovementCreated = false;
 		BigDecimal TotalQty = Env.ZERO;
@@ -6187,7 +6193,7 @@ public class WContractFarmMovement extends ContractFarmMovement
 						descriptn = (String) description.getValue();
 						int C_DocType_ID = 0;
 						if (TotalMovementQty.compareTo(Env.ZERO) == 1 && !isMovementCreated) {
-							mMovement = new MMovement(Env.getCtx(), 0, get_TrxName());
+							mMovement = new MMovementExt(Env.getCtx(), 0, get_TrxName());
 							// description="Icecream Product Movement-"+now;
 							mMovement.setDescription(descriptn);
 							C_DocType_ID = 1000022;// Material Movement
@@ -6274,14 +6280,14 @@ public class WContractFarmMovement extends ContractFarmMovement
 							mMovemenDocumentNo = mMovement.getDocumentNo();
 						}
 
-						MMovementLine mMovementLine = null;
+						MMovementLineExt mMovementLine = null;
 						if (MovementQty.compareTo(Env.ZERO) == 1 && is_save == true) {
 							
 							if(M_AttributeSetInstance_ID > 0 && M_AttributeSetInstanceTo_ID <= 0) {
 								M_AttributeSetInstanceTo_ID= M_AttributeSetInstance_ID;
 							}
 												
-							mMovementLine = new MMovementLine(mMovement);
+							mMovementLine = new MMovementLineExt(mMovement);
 							mMovementLine.setM_Product_ID(M_Product_ID);
 							mMovementLine.setM_Locator_ID(m_locatorFrom_id);
 
@@ -6338,7 +6344,9 @@ public class WContractFarmMovement extends ContractFarmMovement
 										category = "Bird";
 									}
 									
-									batchline_ID= checkbatchline(M_Product_ID, mMovementLine.getM_Movement().getM_Batch_ID(),get_TrxName());
+									batchline_ID= checkbatchline(M_Product_ID, mMovement.get_ValueAsInt("M_Batch_ID"),get_TrxName()); //
+									
+									//batchline_ID= checkbatchline(M_Product_ID, mMovementLine.getM_Movement().getM_Batch_ID(),get_TrxName());
 									if(batchline_ID>0 && is_save) {
 										batchLine = new X_M_BatchLine(Env.getCtx(),batchline_ID, get_TrxName());
 										BigDecimal qty= batchLine.getMovementQty();
@@ -6385,7 +6393,12 @@ public class WContractFarmMovement extends ContractFarmMovement
 										
 										//==========Market Price
 										batchLine.setMarketPrice(Env.ZERO);
-										int activity_ID = prod.getM_Product_Category().getC_Activity_ID();
+										//int activity_ID = prod.getM_Product_Category().getC_Activity_ID();
+										int activity_ID = 0;//prod.getM_Product_Category().getC_Activity_ID();
+										if(prod.getM_Product_Category_ID() > 0) {
+											MProductCategory productCat = new MProductCategory(Env.getCtx(),prod.getM_Product_Category_ID(), get_TrxName() );
+											activity_ID	= productCat.get_ValueAsInt("C_Activity_ID");
+										}
 										
 										BigDecimal price = Env.ZERO;
 										
@@ -6500,7 +6513,7 @@ public class WContractFarmMovement extends ContractFarmMovement
 						// ===================second move================//
 						if (is_save == true && !isSameWH  ) {
 							if (!isSecondMovementCreated) {
-								umMovement = new MMovement(Env.getCtx(), 0, get_TrxName());
+								umMovement = new MMovementExt(Env.getCtx(), 0, get_TrxName());
 								umMovement.setDescription(descriptn);
 								C_DocType_ID = 1000022;// Material Movement
 								umMovement.setMovementDate(DateTrx);
@@ -6541,9 +6554,9 @@ public class WContractFarmMovement extends ContractFarmMovement
 								}
 							}
 							if (is_save == true) {
-								MMovementLine umMovementLine = null;
+								MMovementLineExt umMovementLine = null;
 								if (MovementQty.compareTo(Env.ZERO) == 1) {
-									umMovementLine = new MMovementLine(umMovement);
+									umMovementLine = new MMovementLineExt(umMovement);
 									umMovementLine.setM_Product_ID(M_Product_ID);
 									umMovementLine.setM_Locator_ID(locatorTo_ID);
 									umMovementLine.setM_AttributeSetInstance_ID(M_AttributeSetInstanceTo_ID);
@@ -6723,7 +6736,7 @@ public class WContractFarmMovement extends ContractFarmMovement
 	}
 	private Boolean checkAddVax(MMovement mMovement) {
 		boolean is_save=true;
-		X_M_Batch batch = new X_M_Batch(Env.getCtx(), mMovement.getM_Batch_ID(), get_TrxName());
+		X_M_Batch batch = new X_M_Batch(Env.getCtx(), mMovement.get_ValueAsInt("M_Batch_ID"), get_TrxName());
 		MMovementLine[] moveLines = mMovement.getLines(false);
 		for (MMovementLine mLine : moveLines) {
 			MAttributeSetInstance attr = new MAttributeSetInstance(Env.getCtx(), mLine.getM_AttributeSetInstance_ID(), get_TrxName());
@@ -7601,8 +7614,8 @@ public class WContractFarmMovement extends ContractFarmMovement
 		 * 
 		 */
 
-		MMovement mMovement = null;
-		MMovement umMovement = null;
+		MMovementExt mMovement = null;
+		MMovementExt umMovement = null;
 		boolean isMovementCreated = false;
 		boolean isSecondMovementCreated = false;
 		BigDecimal TotalQty = Env.ZERO;
@@ -7653,170 +7666,7 @@ public class WContractFarmMovement extends ContractFarmMovement
 
 			if (trx.isActive()) {
 				set_TrxName(trx.getTrxName());
-
-				/*
-				 * if(isSelectionSelected(CtCb)) {
-				 * 
-				 * 
-				 * // for all product lines boolean is_save = true; for (int i = 0; i <
-				 * productList.size(); i++) { //if (isSelectionSelected(m_selectionList.get(i)))
-				 * //{ //insert product componenets // WNumberEditor movQty1 =
-				 * (WNumberEditor)numberBox.get(i); Vector prLine=(Vector)productList.get(i);
-				 * 
-				 * 
-				 * int M_AttributeSetInstance_ID = Integer.valueOf(prLine.get(6)+"").intValue();
-				 * BigDecimal MovementQty=new BigDecimal(prLine.get(3)+""); int M_Product_ID =
-				 * Integer.valueOf(prLine.get(1)+"").intValue(); // int
-				 * M_AttributeSetInstance_ID=0; String DocumentNo = null;
-				 * 
-				 * 
-				 * 
-				 * //String m_AvlQty_str= (String)m_AvlQtyList.get(i); // BigDecimal
-				 * m_AvlQty=new BigDecimal(m_AvlQty_str);
-				 * 
-				 * String descriptn=""; descriptn= (String)description.getValue(); int
-				 * C_DocType_ID=0; if(MovementQty.compareTo(Env.ZERO)==1 && !isMovementCreated)
-				 * { mMovement = new MMovement (Env.getCtx(), 0, get_TrxName());
-				 * //description="Icecream Product Movement-"+now;
-				 * mMovement.setDescription(descriptn); C_DocType_ID=1000022;//Material Movement
-				 * mMovement.setMovementDate(DateTrx); mMovement.setC_DocType_ID(C_DocType_ID);
-				 * mMovement.setApprovalAmt(Env.ZERO); mMovement.setAD_Org_ID(AD_Org_ID);
-				 * if(cbVat.isChecked()){ mMovement.setIsInTransit(true); }
-				 * if(m_C_BPartner_ID>1){ mMovement.setC_BPartner_ID(m_C_BPartner_ID); }
-				 * mMovement.setM_Batch_ID(M_Batch_ID);
-				 * 
-				 * boolean isSavemMovement=mMovement.save(); if(!isSavemMovement) {
-				 * System.out.println("Movement not saved"); is_save = false; } else { //01 Sep
-				 * 09 M_Movement_ID=mMovement.get_ID(); DocumentNo = mMovement.getDocumentNo();
-				 * } info=info+"[MovementRef:"+mMovement.getDocumentNo()+"] \n";
-				 * isMovementCreated=true; }
-				 * 
-				 * //WNumberEditor movQty = (WNumberEditor)numberBox.get(i); BigDecimal
-				 * movementQty=MovementQty; int m_locatorFrom_id=0; //
-				 * attributeset=this.product_AttributeIns_ID(M_Product_ID); //
-				 * System.out.println(attributeset); // String m_attributesetInsFromId_str=null;
-				 * 
-				 * // BigDecimal movqty=Env.ZERO; // BigDecimal remqty=movementQty; // Boolean
-				 * isEnter=true;
-				 * 
-				 * // for(int j=0;(j < attributeset.size())&&(isEnter==true);j++) { // Vector
-				 * attribute_set=(Vector)attributeset.get(j); // BigDecimal
-				 * lineqty=(BigDecimal)attribute_set.get(2); // M_AttributeSetInstance_ID =
-				 * (Integer)attribute_set.get(1);
-				 * //m_locatorFrom_id=(Integer)attribute_set.get(0); //
-				 * if(remqty.compareTo(lineqty)==1){ // isEnter=true; // movqty= lineqty; //
-				 * remqty=remqty.subtract(lineqty); // }// /// else{ // isEnter=false; //
-				 * movqty= remqty; // }//
-				 * 
-				 * int M_AttributeSetInstanceTo_ID=0;
-				 * M_AttributeSetInstanceTo_ID=M_AttributeSetInstance_ID;
-				 * 
-				 * getLocatorTo(ad_warehouseFrom_id,AD_Org_ID);
-				 * System.out.println(locatorTo_ID); m_locatorFrom_id = m_locatorfrom_id; String
-				 * mMovemenDocumentNo=""; if(mMovement !=null) {
-				 * mMovemenDocumentNo=mMovement.getDocumentNo(); }
-				 * 
-				 * MMovementLine mMovementLine=null; if(MovementQty.compareTo(Env.ZERO)==1 &&
-				 * is_save == true) { mMovementLine=new MMovementLine(mMovement);
-				 * mMovementLine.setM_Product_ID(M_Product_ID);
-				 * mMovementLine.setM_Locator_ID(m_locatorFrom_id);
-				 * 
-				 * mMovementLine.setM_AttributeSetInstance_ID(M_AttributeSetInstance_ID);
-				 * mMovementLine.setM_LocatorTo_ID(locatorTo_ID);
-				 * mMovementLine.setM_AttributeSetInstanceTo_ID(M_AttributeSetInstanceTo_ID);
-				 * 
-				 * mMovementLine.setMovementQty(movementQty);
-				 * mMovementLine.setAD_Org_ID(AD_Org_ID); mMovementLine.setTargetQty(Env.ZERO);
-				 * mMovementLine.setConfirmedQty(Env.ZERO); boolean
-				 * isSavemMovementLine=mMovementLine.save(); if(!isSavemMovementLine) {
-				 * System.out.println("MovementLine not saved"); is_save = false; } } int
-				 * mMovementLine_LineNo=0; if(mMovementLine !=null) {
-				 * mMovementLine_LineNo=mMovementLine.getLine(); }
-				 * 
-				 * //===================second move================// if(is_save == true ) {
-				 * if(!isSecondMovementCreated) { umMovement = new MMovement (Env.getCtx(), 0,
-				 * get_TrxName()); //description="Icecream Product Movement-"+now;
-				 * umMovement.setDescription(descriptn); C_DocType_ID=1000022;//Material
-				 * Movement umMovement.setMovementDate(DateTrx);
-				 * umMovement.setC_DocType_ID(C_DocType_ID);
-				 * umMovement.setApprovalAmt(Env.ZERO); umMovement.setAD_Org_ID(AD_Org_ID);
-				 * umMovement.setPOReference(DocumentNo); if(m_C_BPartner_ID>1){
-				 * umMovement.setC_BPartner_ID(m_C_BPartner_ID); }
-				 * umMovement.setM_Batch_ID(M_Batch_ID); boolean
-				 * isSavemMovement=umMovement.save(); if(!isSavemMovement) {
-				 * System.out.println("Movement not saved"); is_save = false;
-				 * 
-				 * 
-				 * } else { isSecondMovementCreated = true; } } if(is_save == true) {
-				 * MMovementLine umMovementLine=null; if(MovementQty.compareTo(Env.ZERO)==1) {
-				 * umMovementLine=new MMovementLine(umMovement);
-				 * umMovementLine.setM_Product_ID(M_Product_ID);
-				 * umMovementLine.setM_Locator_ID(locatorTo_ID);
-				 * 
-				 * umMovementLine.setM_AttributeSetInstance_ID(M_AttributeSetInstance_ID);
-				 * umMovementLine.setM_LocatorTo_ID(M_LocatorTo_ID);
-				 * umMovementLine.setM_AttributeSetInstanceTo_ID(M_AttributeSetInstanceTo_ID);
-				 * 
-				 * umMovementLine.setMovementQty(movementQty);
-				 * umMovementLine.setAD_Org_ID(AD_Org_ID);
-				 * umMovementLine.setTargetQty(Env.ZERO);
-				 * umMovementLine.setConfirmedQty(Env.ZERO); boolean
-				 * isSavemMovementLine=umMovementLine.save(); if(!isSavemMovementLine) {
-				 * System.out.println("MovementLine not saved"); is_save = false; } } }
-				 * 
-				 * } } //} // line selected } // for all bom lines
-				 * 
-				 * //start processes if(mMovement !=null && is_save == true) { //01 Sep 09
-				 * if(isMovementCreated) {
-				 * mMovement.setRef_M_Movement_ID(umMovement.getM_Movement_ID());
-				 * umMovement.setRef_M_Movement_ID(mMovement.getM_Movement_ID());
-				 * if(!umMovement.save()) { is_save = false; info="Error :Movement Not Saved"; }
-				 * 
-				 * ///====save attachement if(m_attachment !=null) {
-				 * m_attachment.setRecord_ID(mMovement.getM_Movement_ID());
-				 * if(!m_attachment.save()) { is_save = false;
-				 * info="Error :Attachment Not Saved"; }else { //m_attachment=null; } }else {
-				 * //m_attachment.delete(true); //m_attachment = null; }
-				 * 
-				 * 
-				 * //end
-				 * 
-				 * 
-				 * if(is_save) {
-				 * 
-				 * System.out.println("run process 1 start"); String status =
-				 * mMovement.completeIt(); mMovement.setDocStatus(status); if(!mMovement.save())
-				 * { is_save = false; info="Error :Movement Not Saved"; } System.out.
-				 * println("run process 1 end\n\n\n\n\n\n======================================"
-				 * );
-				 * 
-				 * isSave=true; } } else { info="Error :Movement Not Saved"; isSave=false;
-				 * is_save = false; } }
-				 * System.out.println("WIcecreamMovement.java=====before commite 11"); // before
-				 * commit....checking.... //move_id=0; //to_move_id=0;
-				 * if(mMovement.isProcessed() &&
-				 * mMovement.getDocStatus().equals(mMovement.DOCSTATUS_Completed) && is_save ==
-				 * true) { //info =info+ "ref doc: "+umMovement.getDocumentNo()+"\n"; moveDoc=
-				 * mMovement.getDocumentNo(); move_id = mMovement.getM_Movement_ID();
-				 * to_move_id= umMovement.getM_Movement_ID();
-				 * 
-				 * 
-				 * 
-				 * trx.commit(); isSave = true;
-				 * System.out.println("WIcecreamMovement.java=====commited 11"); //String
-				 * in="<font color=blue face=verdana>Make sure your printer is ready.</font><br><font size=2 face=verdana>"
-				 * +info+"</n>"; isSave = true; //boolean ask1=FDialog.ask(m_WindowNo, this,
-				 * in); //if(ask1) //{ // printReport(mMovement.getDocumentNo()); //}
-				 * 
-				 * } else { System.out.println("Product Movement is not saved "); isSave=false;
-				 * try { trx.rollback(); } catch(Exception e1) {
-				 * System.out.println("trx Rollback Excep"+e1.getMessage()); }
-				 * System.out.println("Transaction has rollbacked");
-				 * info="<br><font color=red>Error: Document Not Saved. Please try again.</font>"
-				 * ;
-				 * 
-				 * } }else {
-				 */
+ 
 
 				boolean is_save = true;
 				int line = 0;
@@ -7843,7 +7693,7 @@ public class WContractFarmMovement extends ContractFarmMovement
 						descriptn = (String) description.getValue();
 						int C_DocType_ID = 0;
 						if (TotalMovementQty.compareTo(Env.ZERO) == 1 && !isMovementCreated) {
-							mMovement = new MMovement(Env.getCtx(), 0, get_TrxName());
+							mMovement = new MMovementExt(Env.getCtx(), 0, get_TrxName());
 							// description="Icecream Product Movement-"+now;
 							mMovement.setDescription(descriptn);
 							C_DocType_ID = 1000022;// Material Movement
@@ -7985,14 +7835,14 @@ public class WContractFarmMovement extends ContractFarmMovement
 									mMovemenDocumentNo = mMovement.getDocumentNo();
 								}
 
-								MMovementLine mMovementLine = null;
+								MMovementLineExt mMovementLine = null;
 								if (MovementQty.compareTo(Env.ZERO) == 1 && is_save == true) {
 									
 									if(M_AttributeSetInstance_ID > 0 && M_AttributeSetInstanceTo_ID <= 0) {
 										M_AttributeSetInstanceTo_ID= M_AttributeSetInstance_ID;
 									}
 														
-									mMovementLine = new MMovementLine(mMovement);
+									mMovementLine = new MMovementLineExt(mMovement);
 									mMovementLine.setM_Product_ID(M_Product_ID);
 									mMovementLine.setM_Locator_ID(m_locatorFrom_id);
 
@@ -8051,7 +7901,8 @@ public class WContractFarmMovement extends ContractFarmMovement
 											}
 											
 											//batchline_ID= checkbatchline(M_Product_ID, mMovement.getM_Batch_ID());
-											batchline_ID= checkbatchline(M_Product_ID, mMovementLine.getM_Movement().getM_Batch_ID(),get_TrxName());
+											//batchline_ID= checkbatchline(M_Product_ID, mMovementLine.getM_Movement().getM_Batch_ID(),get_TrxName());
+											batchline_ID= checkbatchline(M_Product_ID, mMovement.get_ValueAsInt("M_Batch_ID"),get_TrxName()); 
 											//System.out.println("BatchLine: "+ batchline_ID)		;								
 											if(batchline_ID>0 && is_save) {
 												batchLine = new X_M_BatchLine(Env.getCtx(),batchline_ID, get_TrxName());
@@ -8099,7 +7950,12 @@ public class WContractFarmMovement extends ContractFarmMovement
 												
 												//==========Market Price
 												batchLine.setMarketPrice(Env.ZERO);
-												int activity_ID = prod.getM_Product_Category().getC_Activity_ID();
+												//int activity_ID = prod.getM_Product_Category().getC_Activity_ID();
+												int activity_ID = 0;//prod.getM_Product_Category().getC_Activity_ID();
+												if(prod.getM_Product_Category_ID() > 0) {
+													MProductCategory productCat = new MProductCategory(Env.getCtx(),prod.getM_Product_Category_ID(), get_TrxName() );
+													activity_ID	= productCat.get_ValueAsInt("C_Activity_ID");
+												}
 												
 												BigDecimal price = Env.ZERO;
 												
@@ -8217,7 +8073,7 @@ public class WContractFarmMovement extends ContractFarmMovement
 								// ===================second move================//
 								if (is_save == true && !isSameWH  ) {
 									if (!isSecondMovementCreated) {
-										umMovement = new MMovement(Env.getCtx(), 0, get_TrxName());
+										umMovement = new MMovementExt(Env.getCtx(), 0, get_TrxName());
 										// description="Icecream Product Movement-"+now;
 										umMovement.setDescription(descriptn);
 										C_DocType_ID = 1000022;// Material Movement
@@ -8260,9 +8116,9 @@ public class WContractFarmMovement extends ContractFarmMovement
 										}
 									}
 									if (is_save == true) {
-										MMovementLine umMovementLine = null;
+										MMovementLineExt umMovementLine = null;
 										if (MovementQty.compareTo(Env.ZERO) == 1) {
-											umMovementLine = new MMovementLine(umMovement);
+											umMovementLine = new MMovementLineExt(umMovement);
 											umMovementLine.setM_Product_ID(M_Product_ID);
 											umMovementLine.setM_Locator_ID(locatorTo_ID);
 

@@ -46,10 +46,12 @@ import org.compiere.model.MLookupFactory;
 import org.compiere.model.MPayment;
 import org.compiere.model.MPeriod;
 import org.compiere.model.X_C_BankAccount;
-import org.compiere.model.X_T_Bill_Checking;
-import org.compiere.model.X_T_Challan;
-import org.compiere.model.X_T_ChallanLine;
-import org.compiere.model.X_T_MPF_Registration;
+import org.sysnova.model.MInvoiceLineExt;
+import org.sysnova.model.MPaymentExt;
+import org.sysnova.model.X_T_Bill_Checking;
+import org.sysnova.model.X_T_Challan;
+import org.sysnova.model.X_T_ChallanLine;
+import org.sysnova.model.X_T_MPF_Registration;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -718,7 +720,7 @@ public class WPaymentToGovt implements IFormController, EventListener<Event>, Va
 			      				int C_Charge_ID = getChargeID(chargeName);
 			      					
 			      				C_BPartner_ID = invoice.getC_BPartner_ID();
-			      				MInvoiceLine invoiceline = new MInvoiceLine (invoice);
+			      				MInvoiceLineExt invoiceline = new MInvoiceLineExt (invoice);
 			      					
 			      				invoiceline.setC_Charge_ID(C_Charge_ID);        					
 			      				invoiceline.setQtyInvoiced(Env.ONE);
@@ -865,7 +867,7 @@ public class WPaymentToGovt implements IFormController, EventListener<Event>, Va
 		boolean isProcessed=false;
 		Invoice.setDocAction(Invoice.DOCACTION_Complete);
 		isProcessed=Invoice.processIt(Invoice.DOCACTION_Complete);
-		MPayment pay = null;
+		MPaymentExt pay = null;
 		
 		String accPay="N";
 		if(accPayField.isChecked()) accPay="Y";
@@ -878,7 +880,7 @@ public class WPaymentToGovt implements IFormController, EventListener<Event>, Va
 		if(isProcessed)
 		{
 			String seqNo = (new Timestamp(System.currentTimeMillis())).toString();
-			pay=new MPayment(Env.getCtx(), 0, get_TrxName());
+			pay=new MPaymentExt(Env.getCtx(), 0, get_TrxName());
 			pay.setAD_Org_ID(AD_Org_ID);	
 			pay.setIsReceipt(false);
 			pay.setC_BPartner_ID(Invoice.getC_BPartner_ID());

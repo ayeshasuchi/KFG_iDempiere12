@@ -61,7 +61,9 @@ import org.compiere.model.MAllocationLine;
 import org.compiere.model.MBPartner;
 import org.compiere.model.MBank;
 import org.compiere.model.MBankAccount;
-import org.compiere.model.MBillChecking;
+import org.sysnova.model.MBillChecking;
+import org.sysnova.model.MInvoiceLineExt;
+import org.sysnova.model.MPaymentExt;
 import org.compiere.model.MCash;
 import org.compiere.model.MCashLine;
 import org.compiere.model.MDocType;
@@ -77,8 +79,8 @@ import org.compiere.model.MPayment;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MRole;
 import org.compiere.model.MUser;
-import org.compiere.model.X_T_Bill_Checking;
-import org.compiere.model.X_T_Bill_MR;
+import org.sysnova.model.X_T_Bill_Checking;
+import org.sysnova.model.X_T_Bill_MR;
 import org.compiere.process.ProcessInfo;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
@@ -108,7 +110,7 @@ import org.adempiere.webui.process.WProcessInfo;
 import org.compiere.model.MPInstance;
 import org.compiere.model.MPInstancePara;
 import org.compiere.model.MPaymentTerm;
-import org.compiere.model.X_T_Bill_MR;
+import org.sysnova.model.X_T_Bill_MR;
 import org.compiere.process.ProcessInfo;
 import org.adempiere.report.jasper.ReportStarter;
  * */
@@ -1481,7 +1483,7 @@ public class WMultipleBillPayment extends BillRcvByTreasury
 //				System.out.println(BankID);
 //				System.out.println(AdvancePaymentCheck);
 
-				MPayment pay = new MPayment(Env.getCtx(), 0, get_TrxName());
+				MPaymentExt pay = new MPaymentExt(Env.getCtx(), 0, get_TrxName());
 				pay.setAD_Org_ID(ltdOrgID);
 				pay.setIsReceipt(IsReceipt);
 				pay.setC_BPartner_ID(BPartnerID);
@@ -1974,7 +1976,7 @@ public class WMultipleBillPayment extends BillRcvByTreasury
 				cash.setDateAcct(DateAcct);
 				cash.setStatementDate(DateAcct);
 			    cash.setC_CashBook_ID(C_CashBook_ID);
-				cash.setC_BPartner_ID(C_BPartner_ID);
+			    cash.set_ValueOfColumn("C_BPartner_ID", C_BPartner_ID); //cash.setC_BPartner_ID(C_BPartner_ID);
 				cash.setBeginningBalance(Env.ZERO);
 				cash.setEndingBalance(Env.ZERO);
 				cash.setDescription(desc);
@@ -2880,7 +2882,7 @@ public class WMultipleBillPayment extends BillRcvByTreasury
 		else{
 			info=info+" Invoice : "+ invoice.getDocumentNo();
 			
-			MInvoiceLine invoiceline = new MInvoiceLine (invoice);
+			MInvoiceLineExt invoiceline = new MInvoiceLineExt (invoice);
 			
 			//invoiceline.setC_Charge_ID(chargeID);  
 			invoiceline.setM_Product_ID(chargeID);  

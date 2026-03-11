@@ -65,7 +65,7 @@ import org.adempiere.webui.event.ValueChangeListener;
 import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
-import org.adempiere.webui.window.FDialog1;
+import org.sysnova.webui.window.FDialog1;
 import org.compiere.model.MAllocationHdr;
 import org.compiere.model.MAllocationLine;
 import org.compiere.model.MBPartner;
@@ -87,6 +87,7 @@ import org.compiere.util.DisplayType;
 import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Trx;
+import org.sysnova.model.MPaymentExt;
 import org.sysnova.webui.factory.TreasuryPayment;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -388,8 +389,7 @@ public class WTreasuryPayment extends TreasuryPayment implements IFormController
 		row1.appendCellChild(trxDateField.getComponent(),2);
 		
 		row1 = rows.newRow();
-		row1.setSpans("1,3,1,1,1,3");
-
+ 
 		row1.appendCellChild(activityLabel,1);
 		activityField.setRows(1);
 		activityField.setMold("select");
@@ -1414,7 +1414,7 @@ public class WTreasuryPayment extends TreasuryPayment implements IFormController
 					//desc= billNoField.getValue()+"|"+descField.getValue();
 					//}
 
-					MPayment pay=new MPayment(Env.getCtx(), 0, get_TrxName());
+					MPaymentExt pay=new MPaymentExt(Env.getCtx(), 0, get_TrxName());
 					pay.setAD_Org_ID(AD_Org_ID);	
 					pay.setIsReceipt(IsReceipt);
 					pay.setC_BPartner_ID(C_BPartner_ID);

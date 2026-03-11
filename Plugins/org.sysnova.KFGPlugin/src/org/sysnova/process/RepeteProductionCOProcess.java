@@ -14,7 +14,7 @@
  * ComPiere, Inc., 2620 Augustine Dr. #245, Santa Clara, CA 95054, USA        *
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -357,7 +357,7 @@ public class RepeteProductionCOProcess
 				//MProduction production = new MProduction(getCtx(), p_Record_ID, get_TrxName());
 				MProduction production = new MProduction(ctx, p_Record_ID, get_TrxName());
 				//String msg = production.completeIt();
-				String msg = production.completeIt1(); //Muntasim 01 July 09
+				String msg = production.completeIt(); // production.completeIt1(); //Muntasim 01 July 09
 				if (msg != null && msg.trim().length() > 0)
 				{
 					DB.rollback(false, get_TrxName());

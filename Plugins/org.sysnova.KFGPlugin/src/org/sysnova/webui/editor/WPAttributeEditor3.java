@@ -11,17 +11,19 @@
  * 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA.                     *
  *****************************************************************************/
 
-package org.adempiere.webui.editor;
+package org.sysnova.webui.editor;
 
 
 
 import org.adempiere.webui.apps.AEnv;
 import org.adempiere.webui.component.PAttributebox;
+import org.adempiere.webui.editor.WEditor;
+import org.adempiere.webui.editor.WEditorPopupMenu;
 import org.adempiere.webui.event.ContextMenuEvent;
 import org.adempiere.webui.event.ContextMenuListener;
 import org.adempiere.webui.event.ValueChangeEvent;
 //import org.adempiere.webui.window.WPAttributeDialog1;
-import org.adempiere.webui.window.WPAttributeDialog2;
+import org.sysnova.webui.window.WPAttributeDialog2;
 import org.compiere.model.GridField;
 import org.compiere.model.GridTab;
 import org.compiere.model.Lookup;

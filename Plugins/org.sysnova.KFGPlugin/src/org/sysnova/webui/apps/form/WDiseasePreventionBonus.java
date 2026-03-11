@@ -37,16 +37,16 @@ import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MOrg;
 import org.compiere.model.MPeriod;
-import org.compiere.model.X_T_DiseasePrevBonus;
-import org.compiere.model.X_T_EmpSalaryPayable;
-import org.compiere.model.X_T_PayrollProvision;
+import org.sysnova.model.X_T_DiseasePrevBonus;
+import org.sysnova.model.X_T_EmpSalaryPayable;
+import org.sysnova.model.X_T_PayrollProvision;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
 import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Trx;
-import org.eevolution.model.X_HR_Period;
+import org.sysnova.model.MHRPeriod;
 import org.sysnova.webui.factory.EditBillInvoiceFinancing;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -569,7 +569,7 @@ public class WDiseasePreventionBonus extends EditBillInvoiceFinancing implements
 	}
 	private void order_isCheck() {
 		
-		/*X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,null);
+		/*MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,null);
 		if(hrPeriod.getC_Period_ID() <= 0) {
 			FDialog.error(m_WindowNo, form, "Error", " Period not found on Selected HR Period.");
 			return;
@@ -695,7 +695,7 @@ public class WDiseasePreventionBonus extends EditBillInvoiceFinancing implements
 	String global_Info="";
 	private void createOrder ()
 	{
-		/*X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,null);
+		/*MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,null);
 		if(hrPeriod.getC_Period_ID() <= 0) {
 			FDialog.error(m_WindowNo, form, "Error", " Period not found on Selected HR Period.");
 			return;

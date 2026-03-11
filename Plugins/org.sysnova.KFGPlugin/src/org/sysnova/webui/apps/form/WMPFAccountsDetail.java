@@ -32,15 +32,16 @@ import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
 import org.compiere.model.MAllocationHdr;
 import org.compiere.model.MAllocationLine;
-import org.compiere.model.MBillChecking;
+import org.sysnova.model.MBillChecking;
+import org.sysnova.model.MInvoiceLineExt;
 import org.compiere.model.MInOut;
 import org.compiere.model.MInvoice;
 import org.compiere.model.MInvoiceLine;
 import org.compiere.model.MOrder;
 import org.compiere.model.X_C_BPartner;
 import org.compiere.model.X_C_Order;
-import org.compiere.model.X_T_Bill_Checking;
-import org.compiere.model.X_T_MPF_Registration;
+import org.sysnova.model.X_T_Bill_Checking;
+import org.sysnova.model.X_T_MPF_Registration;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -675,10 +676,10 @@ public class WMPFAccountsDetail extends MPFAccountsDetail implements IFormContro
 		else
 		{
 			info=info+" Invoice : "+ invoice.getDocumentNo();
-			MInvoiceLine invoiceline = null;
+			MInvoiceLineExt invoiceline = null;
 			if(payAmt.compareTo(Env.ZERO) == 1 && isSave )
 			{
-				invoiceline = new MInvoiceLine (invoice);
+				invoiceline = new MInvoiceLineExt (invoice);
 				invoiceline.setC_Charge_ID(chargeID);        					
 				invoiceline.setQtyInvoiced(Env.ONE);
 				invoiceline.setQtyEntered(Env.ONE);
@@ -708,7 +709,7 @@ public class WMPFAccountsDetail extends MPFAccountsDetail implements IFormContro
 				if(calAmt.compareTo(Env.ZERO) == 1 && isSave )
 				{
 					invoiceline = null;
-					invoiceline = new MInvoiceLine (invoice);
+					invoiceline = new MInvoiceLineExt (invoice);
 					invoiceline.setC_Charge_ID(chargeID);        					
 					invoiceline.setQtyInvoiced(Env.ONE);
 					invoiceline.setQtyEntered(Env.ONE);

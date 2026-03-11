@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 //org.eevolution.process.HRHistoryProcessing
 
 import java.math.BigDecimal;
@@ -26,18 +26,16 @@ import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
-import org.eevolution.model.MHRAttribute;
-import org.eevolution.model.MHRConcept;
-import org.eevolution.model.MHREmployee;
-import org.eevolution.model.MHRHistory;
-import org.eevolution.model.MHRProcess;
-import org.eevolution.model.MHRYear;
-import org.eevolution.model.X_HR_Concept;
-import org.eevolution.model.X_HR_Employee;
-import org.eevolution.model.X_HR_HOSwSummery;
-import org.eevolution.model.X_HR_History;
+import org.sysnova.model.MHRAttribute;
+import org.sysnova.model.MHRConcept;
+import org.sysnova.model.MHREmployee;
+import org.sysnova.model.MHRHistory;
+import org.sysnova.model.MHRProcess;
+import org.sysnova.model.MHRYear;
+ import org.sysnova.model.X_HR_HOSwSummery;
+import org.sysnova.model.X_HR_History;
 import org.eevolution.model.X_HR_Job;
-import org.eevolution.model.X_HR_Leave;
+import org.sysnova.model.X_HR_Leave;
 import org.eevolution.model.X_HR_List;
 import org.eevolution.model.X_HR_ListLine;
 import org.eevolution.model.X_HR_ListVersion;
@@ -104,7 +102,7 @@ public class HRHistoryProcessing1  extends SvrProcess
 		
 		MHRHistory history = new MHRHistory(Env.getCtx(),HR_History_ID,get_TrxName());
 		
-		X_HR_Employee e = new X_HR_Employee(Env.getCtx(),history.getHR_Employee_ID(),get_TrxName());
+		MHREmployee e = new MHREmployee(Env.getCtx(),history.getHR_Employee_ID(),get_TrxName());
 		
 		//Update the present position of employee for reporting.
 		history.setAD_OrgFrom_ID(e.getAD_Org_ID());
@@ -295,7 +293,7 @@ public class HRHistoryProcessing1  extends SvrProcess
 				/*
 				 * If Remaining leave is not sufficient, then block the leave application
 				 */
-				//sql = "SELECT Col_1 FROM RV_List WHERE Value = '"+X_HR_Concept.TYPE_Absent+"' AND Name = '"+history.getLeaveType()+"'";
+				//sql = "SELECT Col_1 FROM RV_List WHERE Value = '"+MHRConcept.TYPE_Absent+"' AND Name = '"+history.getLeaveType()+"'";
 				if(!history.getLeaveType().equalsIgnoreCase("OLP") && !history.getLeaveType().equalsIgnoreCase("OLU"))
 				{
 					
@@ -310,7 +308,7 @@ public class HRHistoryProcessing1  extends SvrProcess
 						allowedLeave = rs.getInt(1);
 					}
 					if(allowedLeave < 0)
-						return PROCESS_STATUS_FAIL+"Leave record not found. Create Leave Limit. Value="+X_HR_Concept.TYPE_Absent+". Name="+history.getLeaveType();
+						return PROCESS_STATUS_FAIL+"Leave record not found. Create Leave Limit. Value="+MHRConcept.TYPE_Absent+". Name="+history.getLeaveType();
 				}
 				
 				Date now = new Date();
@@ -572,7 +570,7 @@ public class HRHistoryProcessing1  extends SvrProcess
 				 * So create a New Concept.
 				 */
 				/* Get the name */
-				sql = "SELECT COUNT(c.HR_Concept_ID) FROM HR_Concept c WHERE c.Type = '"+X_HR_Concept.TYPE_Loan+"' AND c.IsActive='Y'";
+				sql = "SELECT COUNT(c.HR_Concept_ID) FROM HR_Concept c WHERE c.Type = '"+MHRConcept.TYPE_Loan+"' AND c.IsActive='Y'";
 				int seq = DB.getSQLValue(get_TrxName(), sql);
 				String Name = "Loan_"+(seq+1);
 				MHRConcept concept = new MHRConcept(Env.getCtx(),0,get_TrxName());
@@ -682,7 +680,7 @@ public class HRHistoryProcessing1  extends SvrProcess
 		 * Change this query like salary selection
 		 */
 		 String sql = "SELECT HR_Attribute_ID FROM HR_Attribute a INNER JOIN HR_Concept c ON (a.HR_Concept_id = c.HR_Concept_id) " +
-			"INNER JOIN HR_Employee e ON(a.C_BPartner_ID = e.C_BPartner_ID) WHERE c.Type = '"+X_HR_Concept.TYPE_Basic+"' AND e.HR_Employee_ID="+history.getHR_Employee_ID();
+			"INNER JOIN HR_Employee e ON(a.C_BPartner_ID = e.C_BPartner_ID) WHERE c.Type = '"+MHRConcept.TYPE_Basic+"' AND e.HR_Employee_ID="+history.getHR_Employee_ID();
 		int HR_Attribute_ID = DB.getSQLValue(get_TrxName(), sql);
 	
 		if(HR_Attribute_ID < 1)
@@ -747,7 +745,7 @@ public class HRHistoryProcessing1  extends SvrProcess
 		/** Now Check the salary range */
 			
 		sql = "SELECT HR_Attribute_ID FROM HR_Attribute a INNER JOIN HR_Concept c ON (a.HR_Concept_id = c.HR_Concept_id) " +
-				"INNER JOIN HR_Employee e ON(a.C_BPartner_ID = e.C_BPartner_ID) WHERE c.Type = '"+X_HR_Concept.TYPE_Basic+"' AND e.HR_Employee_ID="+history.getHR_Employee_ID();
+				"INNER JOIN HR_Employee e ON(a.C_BPartner_ID = e.C_BPartner_ID) WHERE c.Type = '"+MHRConcept.TYPE_Basic+"' AND e.HR_Employee_ID="+history.getHR_Employee_ID();
 		int HR_Attribute_ID = DB.getSQLValue(get_TrxName(), sql);
 			
 		if(HR_Attribute_ID < 1)
@@ -789,7 +787,7 @@ public class HRHistoryProcessing1  extends SvrProcess
 		 * At least one field must be selected
 		 */
 		
-		X_HR_Employee e = new X_HR_Employee(getCtx(),history.getHR_Employee_ID(),get_TrxName());
+		MHREmployee e = new MHREmployee(getCtx(),history.getHR_Employee_ID(),get_TrxName());
 		
 		if(TO_Organization_ID == 0)
 			TO_Organization_ID = e.getAD_Org_ID();
@@ -872,7 +870,7 @@ public class HRHistoryProcessing1  extends SvrProcess
 		if( TO_Organization_ID < 1)
 			return PROCESS_STATUS_FAIL;
 			//return 0;
-		X_HR_Employee e = new MHREmployee(Env.getCtx(),history.getHR_Employee_ID(),get_TrxName());
+		MHREmployee e = new MHREmployee(Env.getCtx(),history.getHR_Employee_ID(),get_TrxName());
 		/** This bPartnerOwnership() Will handle the base adempiere C_BPartner transfer */
 		if(TO_Organization_ID != e.getAD_Org_ID())
 		{
@@ -939,7 +937,7 @@ public class HRHistoryProcessing1  extends SvrProcess
 		 * Then Check after New Salary/Increment whether it is compatible with new job
 		 */
 		/** If not same org or dept , Error */
-		X_HR_Employee e = new MHREmployee(Env.getCtx(),history.getHR_Employee_ID(),get_TrxName());
+		MHREmployee e = new MHREmployee(Env.getCtx(),history.getHR_Employee_ID(),get_TrxName());
 		if(history.getAD_TransferToOrg_ID() == 0)
 			history.setAD_TransferToOrg_ID(e.getAD_Org_ID() ); 
 		if(e.getAD_Org_ID() != history.getAD_TransferToOrg_ID())
@@ -976,7 +974,7 @@ public class HRHistoryProcessing1  extends SvrProcess
 		
 		String sql = "SELECT HR_Attribute_ID FROM HR_Attribute a INNER JOIN HR_Concept c ON (a.HR_Concept_ID = c.HR_Concept_ID) " +
 		" INNER JOIN HR_Employee e ON(a.C_BPartner_ID = e.C_BPartner_ID) " +
-		" WHERE c.Type = '"+X_HR_Concept.TYPE_Basic+"' AND e.HR_Employee_id = "+history.getHR_Employee_ID();
+		" WHERE c.Type = '"+MHRConcept.TYPE_Basic+"' AND e.HR_Employee_id = "+history.getHR_Employee_ID();
 
 		HR_Attribute_ID = DB.getSQLValue(get_TrxName(), sql);
 		if(HR_Attribute_ID < 1)

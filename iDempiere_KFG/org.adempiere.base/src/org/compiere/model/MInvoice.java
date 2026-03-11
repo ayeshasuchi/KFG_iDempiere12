@@ -1920,7 +1920,7 @@ public class MInvoice extends X_C_Invoice implements DocAction, IDocsPostProcess
 	}	//	process
 
 	/**	Process Message 			*/
-	private String		m_processMsg = null;
+	public String		m_processMsg = null; ///private
 	/**	Just Prepared Flag			*/
 	private boolean		m_justPrepared = false;
 

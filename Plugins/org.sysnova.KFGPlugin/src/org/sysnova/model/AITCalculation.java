@@ -14,7 +14,7 @@
  * ComPiere, Inc., 2620 Augustine Dr. #245, Santa Clara, CA 95054, USA        *
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -28,6 +28,12 @@ import java.util.StringTokenizer;
 import java.util.logging.Level;
 
 import org.adempiere.exceptions.AdempiereException;
+import org.compiere.model.MBPartner;
+import org.compiere.model.MInvoice;
+import org.compiere.model.MInvoiceLine;
+import org.compiere.model.MProduct;
+import org.compiere.model.MTax;
+import org.compiere.model.MTaxCategory;
 import org.compiere.util.*;
 
 
@@ -118,7 +124,7 @@ public class AITCalculation extends MInvoice
 		MInvoiceLine[] lines1 = getLines(false);
 		for (int i = 0; i < lines1.length; i++)
 		{
-			MInvoiceLine line = new MInvoiceLine (getCtx(), lines1[i].get_ID(), get_TrxName());
+			MInvoiceLineExt line = new MInvoiceLineExt (getCtx(), lines1[i].get_ID(), get_TrxName());
 			//PriceActual = line.getPriceActual(); 
 			if (DocTypeName.compareTo("AP CreditMemo")==0)
 				PriceActual=line.getLineNetAmt().negate(); 
@@ -628,7 +634,7 @@ public class AITCalculation extends MInvoice
 				{
 					//System.out.println("---------2nd------");
 					X_C_BPartner_AIT CBpAit = new X_C_BPartner_AIT(getCtx(),0,get_TrxName());
-					CBpAit.setAD_Client_ID(client);
+					//CBpAit.setAD_Client_ID(client);
 					CBpAit.setC_BPartner_ID(bpid);
 					CBpAit.setFinancial_Year(finyr);
 					CBpAit.setDeduction(deduction);
@@ -951,7 +957,7 @@ public class AITCalculation extends MInvoice
 				{
 					//System.out.println("---------2nd------");
 					X_C_BPartner_AIT CBpAit = new X_C_BPartner_AIT(getCtx(),0,get_TrxName());
-					CBpAit.setAD_Client_ID(client);
+				//	CBpAit.setAD_Client_ID(client);
 					CBpAit.setC_BPartner_ID(bpid);
 					CBpAit.setFinancial_Year(finyr);
 					CBpAit.setDeduction(deduction);

@@ -77,7 +77,7 @@ import org.adempiere.webui.process.WProcessInfo;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.window.FDialog;
-import org.adempiere.webui.window.FDialog1;
+import org.sysnova.webui.window.FDialog1;
 import org.compiere.model.GridField;
 import org.compiere.model.GridWindow;
 import org.compiere.model.I_C_InvoiceLine;
@@ -102,8 +102,10 @@ import org.compiere.model.MProduct;
 import org.compiere.model.MRole;
 import org.compiere.model.MWarehouse;
 import org.compiere.model.Query;
-import org.compiere.model.X_T_Vat;
-import org.compiere.model.X_T_VatLine;
+import org.sysnova.model.MInOutExt;
+import org.sysnova.model.MInOutLineExt;
+import org.sysnova.model.X_T_Vat;
+import org.sysnova.model.X_T_VatLine;
 import org.compiere.model.validation;
 import org.compiere.process.ProcessInfo;
 import org.compiere.util.CLogger;
@@ -1761,7 +1763,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		int M_PriceList_ID = 0;
 		int M_PriceList_Version_ID = 0;
 		boolean iscommit = false;
-		MInOut mInout = null;
+		MInOutExt mInout = null;
 		try {
 			Timestamp DateTrx = (Timestamp) dateField.getValue();
 			String isPeriodOpen = isPeriodOpen();
@@ -1923,7 +1925,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 						int C_InvoicePre_ID = 0;//findInvoice(c_order_ID);
 								//findDrShipment(c_order_ID);
 
-						mInout = new MInOut(Env.getCtx(), 0, get_TrxName());
+						mInout = new MInOutExt(Env.getCtx(), 0, get_TrxName());
 						
 						description =descriptionBox.getValue();
 						String regNo=  RegNoSearch.getValue();
@@ -2121,9 +2123,9 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 									if (setqty.compareTo(Env.ZERO) == 1) {
 										Vector shipmentlineProductLine = (Vector) productList.get(i);
 										MOrderLine mOrderLine = null;
-										MInOutLine mInoutLine = null;
+										MInOutLineExt mInoutLine = null;
 										boolean isSave_mInoutLineLine = false;
-										mInoutLine = new MInOutLine(mInout);
+										mInoutLine = new MInOutLineExt(mInout);
 										String aaa = String.valueOf(shipmentlineProductLine.get(11));
 										mInoutLine.setC_OrderLine_ID(Integer.parseInt(aaa));
 										mInoutLine.setAD_Org_ID(AD_Org_ID);

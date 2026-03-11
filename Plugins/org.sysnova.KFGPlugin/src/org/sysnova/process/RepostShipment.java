@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -16,6 +16,8 @@ import org.compiere.model.MAcctSchema;
 import org.compiere.model.MInOut;
 import org.compiere.model.MInOutLine;
 import org.compiere.model.X_M_InOut;
+import org.compiere.process.ProcessInfoParameter;
+import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 

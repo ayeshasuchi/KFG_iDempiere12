@@ -38,6 +38,7 @@ import org.compiere.util.Env;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
 import org.compiere.util.Util;
+import org.sysnova.model.MPaymentExt;
 
 /**
  *  Process for Bank Transfer. <br/> 
@@ -186,7 +187,7 @@ public class BankTransfer extends SvrProcess
 	 */
 	private void generateBankTransfer()
 	{
-		MPayment paymentBankFrom = new MPayment(getCtx(), 0 ,  get_TrxName());
+		MPaymentExt paymentBankFrom = new MPaymentExt(getCtx(), 0 ,  get_TrxName());
 		paymentBankFrom.setC_BankAccount_ID(p_From_C_BankAccount_ID);
 		paymentBankFrom.setAD_Org_ID(p_AD_Org_ID);
 		if (!Util.isEmpty(p_DocumentNo, true))
@@ -221,7 +222,7 @@ public class BankTransfer extends SvrProcess
 				MPayment.Table_ID, paymentBankFrom.getC_Payment_ID());
 		m_created++;
 
-		MPayment paymentBankTo = new MPayment(getCtx(), 0 ,  get_TrxName());
+		MPaymentExt paymentBankTo = new MPaymentExt(getCtx(), 0 ,  get_TrxName());
 		paymentBankTo.setC_BankAccount_ID(p_To_C_BankAccount_ID);
 		paymentBankTo.setAD_Org_ID(p_AD_Org_ID);
 		if (!Util.isEmpty(p_DocumentNo, true))
@@ -307,8 +308,8 @@ public class BankTransfer extends SvrProcess
 		m_created++;
 		
 		MPayment[] payments = MPayment.getOfBankTransfer(getCtx(), bt.getC_BankTransfer_ID(), get_TrxName());
-		for (MPayment payment : payments) {
-			
+		for (MPayment payment1 : payments) {
+			MPaymentExt payment = new MPaymentExt(getCtx(), payment1.get_ID() ,  get_TrxName());
 			payment.setAD_OrgTrx_ID(p_AD_TrxFrom_ID); //====Added by Shusmita on 2023-05-28
 			payment.setCheckNo(p_DocumentNo); //====Added by Shusmita on 2023-05-30
 			payment.setdatedeposit(p_DepositDate); //====Added by Shusmita on 2023-06-04

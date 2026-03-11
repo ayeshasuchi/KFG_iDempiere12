@@ -15,7 +15,7 @@
 // * or via info@compiere.org or http://www.compiere.org/license.html           *
 // * Contributor: Carlos Ruiz - globalqss                                       *
 // *****************************************************************************/
-//package org.eevolution.process;
+//package org.sysnova.process;
 //
 //import java.math.*;
 //import java.sql.*;

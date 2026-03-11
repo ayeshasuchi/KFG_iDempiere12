@@ -15,12 +15,15 @@
  * or via info@posterita.org or http://www.posterita.org/                     *
  *****************************************************************************/
 
-package org.adempiere.webui.component;
+package org.sysnova.webui.window;
 
 import java.util.Properties;
 
 import org.adempiere.webui.LayoutUtils;
 import org.adempiere.webui.apps.AEnv;
+import org.adempiere.webui.component.Button;
+import org.adempiere.webui.component.Panel;
+import org.adempiere.webui.component.Window;
 import org.compiere.util.Env;
 import org.compiere.util.Msg;
 import org.compiere.util.Util;
@@ -105,8 +108,7 @@ public class Messagebox1 extends Window implements EventListener
 				
 		Hbox hbox = new Hbox();
 		hbox.setWidth("100%");
-		hbox.setWidths("10%, 90%");
-		
+ 		
 		hbox.appendChild(pnlImage);
 		hbox.appendChild(pnlMessage);
 		

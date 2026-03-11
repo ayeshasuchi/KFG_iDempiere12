@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 
 import java.math.BigDecimal;
@@ -15,7 +15,7 @@ import org.adempiere.base.IProductPricing;
 import org.compiere.model.MMovementLine;
 import org.compiere.model.MProductPricing;
 import org.compiere.model.X_M_BatchLine;
-import org.compiere.model.X_T_Product_Issue;
+import org.sysnova.model.X_T_Product_Issue;
 import org.compiere.process.SvrProcess; 
 import org.compiere.util.DB;
 import org.compiere.util.Env;

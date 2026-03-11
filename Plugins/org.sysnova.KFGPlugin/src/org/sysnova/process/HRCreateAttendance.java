@@ -14,8 +14,8 @@
  * Contributor(s): Oscar Gómez  www.e-evolution.com                           *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-//package org.eevolution.process;
-package org.eevolution.process;
+//package org.sysnova.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -27,12 +27,12 @@ import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
-import org.eevolution.model.MHRConcept;
-import org.eevolution.model.MHREmployee;
-import org.eevolution.model.MHRMovement;
-import org.eevolution.model.MHRYear;
-import org.eevolution.model.X_HR_Attendance;
-import org.eevolution.model.MHRAttendance;
+import org.sysnova.model.MHRConcept;
+import org.sysnova.model.MHREmployee;
+import org.sysnova.model.MHRMovement;
+import org.sysnova.model.MHRYear;
+import org.sysnova.model.X_HR_Attendance;
+import org.sysnova.model.MHRAttendance;
 import org.eevolution.model.X_HR_Employee;
 
 /**
@@ -179,7 +179,7 @@ public class HRCreateAttendance extends SvrProcess
 			{
 				int HR_Employee_ID = rs.getInt("HR_Employee_ID");
 				
-				X_HR_Employee e = new X_HR_Employee(getCtx(),HR_Employee_ID,trx.getTrxName());
+				MHREmployee e = new MHREmployee(getCtx(),HR_Employee_ID,trx.getTrxName());
 				
 				// Create a new row for this employee,this period
 				MHRAttendance atd = new MHRAttendance(getCtx(),0,trx.getTrxName());

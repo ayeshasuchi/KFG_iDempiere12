@@ -38,7 +38,7 @@ import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
-import org.compiere.model.CBFCalculateFeedQty;
+import org.sysnova.model.CBFCalculateFeedQty;
 import org.compiere.model.MActivity;
 import org.compiere.model.MBPartner;
 import org.compiere.model.MLookup;

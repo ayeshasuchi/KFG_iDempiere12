@@ -13,7 +13,7 @@
  * Copyright (C) 2003-2008 e-Evolution,SC. All Rights Reserved.               *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-package org.eevolution.process;
+package org.sysnova.process;
 //org.eevolution.process.HRCreatePayrollProcess
 
 import java.math.BigDecimal;
@@ -30,8 +30,8 @@ import org.compiere.process.SvrProcess;
 import org.compiere.util.AdempiereUserError;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.MHRAttendance;
-import org.eevolution.model.MHRProcess;
+import org.sysnova.model.MHRAttendance;
+import org.sysnova.model.MHRProcess;
 import org.eevolution.model.X_HR_Period;
 import org.eevolution.model.X_HR_Process;
  

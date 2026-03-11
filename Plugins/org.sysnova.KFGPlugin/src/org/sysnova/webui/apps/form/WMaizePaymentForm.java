@@ -65,7 +65,7 @@ import org.adempiere.webui.event.ValueChangeListener;
 import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
-import org.adempiere.webui.window.FDialog1;
+import org.sysnova.webui.window.FDialog1;
 import org.compiere.model.MAllocationHdr;
 import org.compiere.model.MAllocationLine;
 import org.compiere.model.MBPartner;
@@ -85,8 +85,10 @@ import org.compiere.model.MPayment;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MRole;
 import org.compiere.model.MUser;
-import org.compiere.model.X_LT_Analysis;
-import org.compiere.model.X_T_MPF_Registration;
+import org.sysnova.model.MCashLineExt;
+import org.sysnova.model.MPaymentExt;
+import org.sysnova.model.X_LT_Analysis;
+import org.sysnova.model.X_T_MPF_Registration;
 import org.compiere.process.ProcessInfo;
 import org.adempiere.report.jasper.ReportStarter;
 import org.compiere.util.CLogger;
@@ -1431,7 +1433,7 @@ public class WMaizePaymentForm extends TreasuryPayment implements IFormControlle
 					cash.setDateAcct(DateAcct);
 					cash.setStatementDate(DateAcct);
 					cash.setC_CashBook_ID(C_CashBook_ID);
-					cash.setC_BPartner_ID(C_BPartner_ID);
+					cash.set_ValueOfColumn("C_BPartner_ID", C_BPartner_ID); //cash.setC_BPartner_ID(C_BPartner_ID);
 					cash.setBeginningBalance(Env.ZERO);
 					cash.setEndingBalance(Env.ZERO);
 					cash.setDescription(desc);
@@ -1456,7 +1458,7 @@ public class WMaizePaymentForm extends TreasuryPayment implements IFormControlle
 
 							MInvoice inv=new MInvoice(Env.getCtx(),invID,get_TrxName());
 							
-							MCashLine cashline = new MCashLine(cash);
+							MCashLineExt cashline = new MCashLineExt(cash);
 							cashline.setCashType("I");
 							cashline.setC_Currency_ID(322); //BDT
 							cashline.setC_Invoice_ID(invID);
@@ -1756,7 +1758,7 @@ public class WMaizePaymentForm extends TreasuryPayment implements IFormControlle
 					//desc= billNoField.getValue()+"|"+descField.getValue();
 					//}
 
-					MPayment pay=new MPayment(Env.getCtx(), 0, get_TrxName());
+					MPaymentExt pay=new MPaymentExt(Env.getCtx(), 0, get_TrxName());
 					pay.setAD_Org_ID(AD_Org_ID);	
 					pay.setIsReceipt(IsReceipt);
 					pay.setC_BPartner_ID(C_BPartner_ID);

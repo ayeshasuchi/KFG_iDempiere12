@@ -1,4 +1,4 @@
-package org.adempiere.webui.editor;
+package org.sysnova.webui.editor;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -22,6 +22,7 @@ import org.adempiere.webui.component.Panel;
 import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.component.Window;
+import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
 import org.adempiere.webui.window.FDialog;
@@ -566,8 +567,7 @@ public class WAddProductEditor extends Window implements EventListener, ValueCha
 				{
 					boxProductQty1 = new Hbox();
 					boxProductQty1.setWidth("100%");
-					boxProductQty1.setWidths("40%,20%,40%");
-					boxProductQty1.setStyle("border: 1px outset;");
+ 					boxProductQty1.setStyle("border: 1px outset;");
 					System.out.println("------actionOK------3--4---v_m:::"+v_m);
 					String s="";
 					for (int k=0;k<v_m.size();k++)

@@ -65,7 +65,7 @@ import org.compiere.model.MBPartner;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MSalesRegion;
-import org.compiere.model.X_T_CustomerAssignment;
+import org.sysnova.model.X_T_CustomerAssignment;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;

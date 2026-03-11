@@ -53,7 +53,7 @@ import org.adempiere.webui.window.FDialog;
 import org.compiere.model.MBPartner;
 import org.compiere.model.MBank;
 import org.compiere.model.MBankAccount;
-import org.compiere.model.MBillChecking;
+import org.sysnova.model.MBillChecking;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MOrder;
@@ -61,7 +61,7 @@ import org.compiere.model.MOrg;
 
 import org.compiere.model.MRole;
 import org.compiere.model.MUser;
-import org.compiere.model.X_T_Bill_Checking;
+import org.sysnova.model.X_T_Bill_Checking;
 
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
@@ -91,7 +91,7 @@ import org.adempiere.webui.process.WProcessInfo;
 import org.compiere.model.MPInstance;
 import org.compiere.model.MPInstancePara;
 import org.compiere.model.MPaymentTerm;
-import org.compiere.model.X_T_Bill_MR;
+import org.sysnova.model.X_T_Bill_MR;
 import org.compiere.process.ProcessInfo;
 import org.adempiere.report.jasper.ReportStarter;
  * */

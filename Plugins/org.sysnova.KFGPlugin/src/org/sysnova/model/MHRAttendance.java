@@ -18,7 +18,7 @@
  * Purpose: Instead of giving full salary give only working day's salary(If joining date is payroll processing month)
  */
 
-package org.eevolution.model;
+package org.sysnova.model;
 
 import java.math.BigDecimal;
 //import java.sql.PreparedStatement;

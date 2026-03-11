@@ -69,10 +69,10 @@ import org.compiere.model.MColumn;
 import org.compiere.model.MDocType;
 import org.compiere.model.MQuery;
 import org.compiere.model.PrintInfo;
-import org.compiere.model.X_MP_Maintain;
-import org.compiere.model.X_MP_OT;
-import org.compiere.model.X_MP_OT_Resource;
-import org.compiere.model.X_MP_OT_Task;
+import org.sysnova.model.X_MP_Maintain;
+import org.sysnova.model.X_MP_OT;
+import org.sysnova.model.X_MP_OT_Resource;
+import org.sysnova.model.X_MP_OT_Task;
 import org.compiere.print.MPrintFormat;
 import org.compiere.print.ReportCtl;
 import org.compiere.print.ReportEngine;
@@ -267,8 +267,7 @@ public class WMPProgrammingOT
 		
 		//
 		center = new Center();
-		center.setFlex(true);
-		mainLayout.appendChild(center);
+ 		mainLayout.appendChild(center);
 		center.appendChild(otPanel);
 		/*
 		infoPanel.setStyle("border: none");

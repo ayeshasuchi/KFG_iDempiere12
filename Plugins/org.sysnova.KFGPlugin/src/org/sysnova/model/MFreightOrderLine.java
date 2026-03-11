@@ -16,13 +16,12 @@
  * Created by victor.perez@e-evolution.com , www.e-evolution.com
  */
 
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.sql.ResultSet;
 import java.util.Properties;
 
-import org.compiere.model.X_DD_FreightOrderLine;
-
+ 
 /**
  * Domain Model for Freight Line Order
  * @author victor.perez@e-evolution.com, http://www.e-evolution.com , http://github.com/e-Evolution

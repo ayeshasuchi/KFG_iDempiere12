@@ -14,12 +14,14 @@ import java.util.Vector;
 
 import org.adempiere.exceptions.AdempiereException;
 import org.adempiere.exceptions.DBException;
+import org.compiere.model.I_C_Order;
 import org.compiere.model.I_C_OrderLine;
 import org.compiere.model.MAcctSchema;
 import org.compiere.model.MClient;
 import org.compiere.model.MConversionRate;
 import org.compiere.model.MCostDetail;
 import org.compiere.model.MCostElement;
+import org.compiere.model.MCostVariance;
 import org.compiere.model.MDocType;
 import org.compiere.model.MInOut;
 import org.compiere.model.MInOutLine;
@@ -193,7 +195,7 @@ public class MMatchInvExt extends MMatchInv{
 	// private String createMatchInvCostDetail(MAcctSchema as) 1
 	private String createMatchInvCostDetail(MMatchInv matchInv) {
 		MInvoiceLine m_invoiceLine = new MInvoiceLine(getCtx(), getC_InvoiceLine_ID(), get_TrxName());
-		MInOutLine m_receiptLine = new MInOutLine(getCtx(), getM_InOutLine_ID(), get_TrxName());
+		MInOutLineExt m_receiptLine = new MInOutLineExt(getCtx(), getM_InOutLine_ID(), get_TrxName());
 		// =================End Ayesha 26/06/2020
 		if (m_invoiceLine != null && m_invoiceLine.get_ID() > 0 && m_receiptLine != null
 				&& m_receiptLine.get_ID() > 0) {
@@ -317,7 +319,7 @@ public class MMatchInvExt extends MMatchInv{
 			boolean isAutobatchclose = true;
 			MInvoice m_invoice = new MInvoice(getCtx(), m_invoiceLine.getC_Invoice_ID(), get_TrxName());
 			MInOut m_receipt = new MInOut(getCtx(), m_receiptLine.getM_InOut_ID(), get_TrxName());
-			MOrderLine ol = new MOrderLine(getCtx(), m_receiptLine.getC_OrderLine_ID(), get_TrxName());
+			MOrderLineExt ol = new MOrderLineExt(getCtx(), m_receiptLine.getC_OrderLine_ID(), get_TrxName());
 			if (!m_receiptLine.isBatchclosing() && m_receiptLine.getC_OrderLine_ID() > 1 && !m_receipt.isSOTrx()
 					 && m_receiptLine.getM_Product_ID() != 0
 					&& m_invoiceLine.getM_InOutLine_ID() != 0) {

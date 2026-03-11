@@ -100,7 +100,7 @@ import org.compiere.model.MLookup;
 import org.adempiere.webui.editor.WEditor;
 import org.compiere.model.MLookupFactory;
 import org.compiere.util.DisplayType;
-import org.adempiere.webui.window.FDialog1;
+import org.sysnova.webui.window.FDialog1;
 import java.util.Set;
 import java.util.Vector;
 import org.adempiere.webui.apps.AEnv;

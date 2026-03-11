@@ -1,4 +1,4 @@
-package org.compiere.model;
+package org.sysnova.model;
 //red1 - refactored methods for consistent reuse by both WMP and VMP classes.
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,6 +12,8 @@ import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 
+import org.compiere.model.MDocType;
+import org.compiere.model.Query;
 //import org.compiere.minigrid.MiniTable;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;

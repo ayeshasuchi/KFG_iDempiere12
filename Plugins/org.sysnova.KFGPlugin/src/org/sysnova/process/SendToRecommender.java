@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,15 +7,16 @@ import java.sql.Timestamp;
 import java.util.logging.Level;
 
 import org.compiere.model.MClient;
-import org.eevolution.model.MHRRecruitmentRequisition;
-import org.compiere.model.MLeaveApplication;
+import org.sysnova.model.MHRRecruitmentRequisition;
+import org.sysnova.model.MLeaveApplication;
 import org.compiere.model.MMailText;
 import org.compiere.model.MOrg;
 import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.MHREmployee;
+import org.sysnova.model.MClientExt;
+import org.sysnova.model.MHREmployee;
 
 public class SendToRecommender extends SvrProcess {
 
@@ -154,7 +155,8 @@ public class SendToRecommender extends SvrProcess {
 		
 		if(recommender1_ID > 0) {
 			MHREmployee emp = new MHREmployee(Env.getCtx(), req.getHR_Employee_ID(), null);	
-			MClient client = MClient.get(getCtx(), emp.getAD_Client_ID());
+			//MClient client = MClient.get(getCtx(), emp.getAD_Client_ID());
+			MClientExt client = new MClientExt(Env.getCtx(), emp.getAD_Client_ID(), get_TrxName());
 
 			int mailText_ID=getMailTemplate("ForwardToRR",emp.getAD_Client_ID());
 			

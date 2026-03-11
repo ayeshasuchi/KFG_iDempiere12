@@ -68,7 +68,7 @@ import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
@@ -94,7 +94,7 @@ import org.compiere.model.MMovementLine;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MProduct;
 import org.compiere.model.MRole;
-import org.compiere.model.X_M_ChickProd_Unhatched;
+import org.sysnova.model.X_M_ChickProd_Unhatched;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -168,8 +168,7 @@ public class WEggMovement2 extends EggMovement2 implements IFormController, Even
 	MAttributeInstance mAttributeInstance=null;
 	int M_AttributeSetInstance_ID=0;
 	/**	List of all m_attributesetInsList		*/
-	private ArrayList<WPAttributeEditor1>	m_attributesetInsList = new ArrayList<WPAttributeEditor1>();
-	WPAttributeEditor1 productAttribute=null;
+	
 	
 	GridField m_gridField=null;
     //////////////////////////////////////////////
@@ -756,7 +755,6 @@ public class WEggMovement2 extends EggMovement2 implements IFormController, Even
 		m_CrackedQtyList.clear();
 		m_DamagedQtyList.clear();
 		m_AppExpectaionList.clear();
-		m_attributesetInsList.clear();  //my codde 28 aug aded this line
 		summaryMap.clear();
 		
 		productIDList.clear();// 20 June 09

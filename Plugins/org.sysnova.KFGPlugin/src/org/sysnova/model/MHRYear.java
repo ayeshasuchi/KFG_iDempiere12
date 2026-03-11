@@ -14,7 +14,7 @@
  * Contributor(s): Oscar Gómez  www.e-evolution.com                           *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-package org.eevolution.model;
+package org.sysnova.model;
 
 import java.sql.ResultSet;
 import java.sql.Timestamp;
@@ -25,6 +25,8 @@ import org.compiere.model.MPeriod;
 import org.compiere.util.DB;
 import org.compiere.util.Msg;
 import org.compiere.util.TimeUtil;
+import org.eevolution.model.X_HR_Period;
+import org.eevolution.model.X_HR_Year;
 
 /**
  *	MHRYear Year for a Payroll

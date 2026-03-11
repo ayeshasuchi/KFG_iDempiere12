@@ -14,7 +14,7 @@
  * ComPiere, Inc., 2620 Augustine Dr. #245, Santa Clara, CA 95054, USA        *
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -50,6 +50,7 @@ import org.compiere.model.MOrder;
 import org.compiere.model.MProductionLine;
 import org.compiere.model.MProductionPlan;
 import org.compiere.model.X_C_DocType;
+import org.compiere.process.SvrProcess;
 import org.compiere.util.AdempiereSystemError;
 import org.compiere.util.DB;
 import org.compiere.util.Env;

@@ -50,7 +50,7 @@ import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
@@ -59,10 +59,11 @@ import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.panel.StatusBarPanel;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
-import org.adempiere.webui.window.FDialog1;
-import org.compiere.model.C_KFG_org_parameters;
+import org.sysnova.webui.window.FDialog1;
+import org.sysnova.model.C_KFG_org_parameters;
 import org.compiere.model.GridField;
-import org.compiere.model.KfgDiscountCalc;
+import org.sysnova.model.KfgDiscountCalc;
+import org.sysnova.model.MOrderExt;
 import org.compiere.model.MAcctSchema;
 import org.compiere.model.MAttributeInstance;
 import org.compiere.model.MAttributeSet;
@@ -98,6 +99,7 @@ import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.SundrySales;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -2942,7 +2944,7 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 		//start saving
 		int mSalesOrderId=0;
 		int mSalesOrderLineId=0;
-		MOrder mOrder=null;
+		MOrderExt mOrder=null;
 		String salesOrderDocNo_str=""; //25 Nov 09
 		BigDecimal grandTotal=Env.ZERO;
 		isSaveAll=true;
@@ -2994,7 +2996,7 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 						return;
 					}
 			      	
-					mOrder=new MOrder(Env.getCtx(), 0, get_TrxName());
+					mOrder=new MOrderExt(Env.getCtx(), 0, get_TrxName());
 					if(description !=null && (description.equals("null") || description.equals("")))
 					{
 						description=description+"";
@@ -3046,7 +3048,7 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 					mOrder.setSalesRep_ID(SalesRep_ID);
 					mOrder.setM_PriceList_ID(priceList_ID);
 					mOrder.setC_Activity_ID(C_Activity_ID);
-					mOrder.setOrderType(M_Locator_ID+"");//==Ayesha for shipment for intercompany sales
+					mOrder.set_ValueOfColumn("OrderType", M_Locator_ID + ""); //mOrder.setOrderType(M_Locator_ID+"");//==Ayesha for shipment for intercompany sales
 
 					boolean isSaveSO=mOrder.save();
 					

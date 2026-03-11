@@ -72,7 +72,7 @@ import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
@@ -90,8 +90,10 @@ import org.compiere.model.MWindow;
 import org.compiere.model.X_C_BPartner;
 import org.compiere.model.X_C_Order;
 import org.compiere.model.X_C_OrderLine;
-import org.compiere.model.X_M_BID;
-import org.compiere.model.X_M_BIDLine;
+import org.sysnova.model.MOrderExt;
+import org.sysnova.model.MOrderLineExt;
+import org.sysnova.model.X_M_BID;
+import org.sysnova.model.X_M_BIDLine;
 import org.compiere.model.X_M_Product;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
@@ -100,6 +102,7 @@ import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.ReceiveSmsByType;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -1887,7 +1890,7 @@ public class WReceiveSmsByType extends ReceiveSmsByType implements IFormControll
 						
 						
 						/*Make Order*/
-						X_C_Order Order=new X_C_Order(Env.getCtx(), 0, get_TrxName1());
+						MOrderExt Order=new MOrderExt(Env.getCtx(), 0, get_TrxName1());
 						Order.setAD_Org_ID(AD_Org_ID);
 						Order.setM_Warehouse_ID(M_Warehouse_ID);
 						Order.setC_BPartner_ID(C_BPartner_ID);
@@ -1932,7 +1935,7 @@ public class WReceiveSmsByType extends ReceiveSmsByType implements IFormControll
 						if(C_Order_ID > 0 && isOrder==true && isOrderCommit == true )
 						{
 							X_M_Product MProduct=new X_M_Product(Env.getCtx(), 1003006, get_TrxName1());
-							MOrderLine OrderLine=new MOrderLine(Env.getCtx(), 0, get_TrxName1());
+							MOrderLineExt OrderLine=new MOrderLineExt(Env.getCtx(), 0, get_TrxName1());
 							NumberBox n1 = (NumberBox)m_order_qty_List.get(i);
 							NumberBox PriceBox = (NumberBox)price_List.get(i);
 							BigDecimal LineNetAmt = (n1.getValue()).multiply(PriceBox.getValue());

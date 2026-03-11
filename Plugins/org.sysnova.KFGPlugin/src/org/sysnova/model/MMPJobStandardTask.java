@@ -1,4 +1,4 @@
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.util.Properties;
 

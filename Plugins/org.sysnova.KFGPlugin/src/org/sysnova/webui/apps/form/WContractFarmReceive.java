@@ -64,7 +64,7 @@ import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.DialogEvents;
@@ -93,12 +93,13 @@ import org.compiere.model.MOrg;
 import org.compiere.model.MPAttributeLookup;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MProduct;
+import org.compiere.model.MProductCategory;
 import org.compiere.model.MProductPricing;
 import org.compiere.model.MRole;
 import org.compiere.model.MUser;
 import org.compiere.model.X_M_Batch;
 import org.compiere.model.X_M_BatchLine;
-import org.compiere.model.X_T_Requisition;
+import org.sysnova.model.X_T_Requisition;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -1355,6 +1356,8 @@ public class WContractFarmReceive extends ContractFarmReceive
 					
 					int m_movementline_id = (Integer) prLine.get(10);
 					MMovementLine MvLine2 = new MMovementLine(Env.getCtx(), m_movementline_id, get_TrxName());
+					MMovement mvDoc = new MMovement(Env.getCtx(), MvLine2.getM_Movement_ID(), get_TrxName());
+					
 					BigDecimal availableQty = getProductList2(MvLine2.getAD_Org_ID(), MvLine2.getM_Locator_ID(),
 							MvLine2.getM_Product_ID(), MvLine2.getM_AttributeSetInstance_ID());
 
@@ -1388,7 +1391,8 @@ public class WContractFarmReceive extends ContractFarmReceive
 					
 					if(category.equals("Bird") || category.equals("DOC")) {
 						int batchline_ID=0;						
-						batchline_ID= checkbatchline2(  MvLine2.getM_Movement().getM_Batch_ID(),get_TrxName());
+						//batchline_ID= checkbatchline2(  MvLine2.getM_Movement().getM_Batch_ID(),get_TrxName());
+						batchline_ID= checkbatchline2(mvDoc.get_ValueAsInt("M_Batch_ID"),get_TrxName()); 
 						if(batchline_ID>0) {
 							X_M_BatchLine batchLine = new X_M_BatchLine(Env.getCtx(),batchline_ID, get_TrxName());							
 							//=============checking diff bird code							
@@ -1427,7 +1431,7 @@ public class WContractFarmReceive extends ContractFarmReceive
 					}
 					
 					//========== 12 Nov 2023 date checking allow two days from move date
-					MMovement mMovement = new MMovement(Env.getCtx(), MvLine2.getM_Movement().getRef_M_Movement_ID(), null);
+					MMovement mMovement = new MMovement(Env.getCtx(), mvDoc.get_ValueAsInt("Ref_M_Movement_ID"), null);
 					Timestamp movedate = mMovement.getMovementDate();
 					 movedate = Util.removeTime(movedate);
 					 
@@ -1932,6 +1936,8 @@ public class WContractFarmReceive extends ContractFarmReceive
 
 						// ====batchEntry
 						MMovementLine MvLine2 = new MMovementLine(Env.getCtx(), m_movementline_id, get_TrxName());
+ 						
+						
 						MProduct prod = new MProduct(Env.getCtx(), MvLine2.getM_Product_ID(), get_TrxName());
 						String pcode = prod.getValue();
 						String category = "";
@@ -1961,7 +1967,7 @@ public class WContractFarmReceive extends ContractFarmReceive
 
 							// batchline_ID= checkbatchline(M_Product_ID, mMovement.getM_Batch_ID());
 							batchline_ID = checkbatchline(MvLine2.getM_Product_ID(),
-									MvLine2.getM_Movement().getM_Batch_ID(), get_TrxName());
+									mMovement.get_ValueAsInt("M_Batch_ID"), get_TrxName());
 							// System.out.println("BatchLine: "+ batchline_ID) ;
 							if (batchline_ID > 0) {
 								batchLine = new X_M_BatchLine(Env.getCtx(), batchline_ID, get_TrxName());
@@ -1999,7 +2005,7 @@ public class WContractFarmReceive extends ContractFarmReceive
 							} else {
 								batchLine = new X_M_BatchLine(Env.getCtx(), 0, get_TrxName());
 								batchLine.setAD_Org_ID(MvLine2.getM_LocatorTo().getAD_Org_ID());
-								batchLine.setM_Batch_ID(mMovement.getM_Batch_ID());
+								batchLine.setM_Batch_ID(mMovement.get_ValueAsInt("M_Batch_ID"));
 								batchLine.setMoveProductType(category);// "Bird");
 								batchLine.setM_Product_ID(MvLine2.getM_Product_ID());
 								batchLine.setMovementQty(MvLine2.getMovementQty());
@@ -2017,7 +2023,12 @@ public class WContractFarmReceive extends ContractFarmReceive
 								
 								//==========Market Price
 								batchLine.setMarketPrice(Env.ZERO);
-								int activity_ID = prod.getM_Product_Category().getC_Activity_ID();
+								//int activity_ID = prod.getM_Product_Category().getC_Activity_ID();
+								int activity_ID = 0;//prod.getM_Product_Category().getC_Activity_ID();
+								if(prod.getM_Product_Category_ID() > 0) {
+									MProductCategory productCat = new MProductCategory(Env.getCtx(),prod.getM_Product_Category_ID(), get_TrxName() );
+									activity_ID	= productCat.get_ValueAsInt("C_Activity_ID");
+								}
 								
 								BigDecimal price = Env.ZERO;
 								
@@ -2034,7 +2045,7 @@ public class WContractFarmReceive extends ContractFarmReceive
 							}
 							
 							//============= update start & end date from receive date  
-							X_M_Batch batch = new  X_M_Batch(Env.getCtx(), MvLine2.getM_Movement().getM_Batch_ID(), get_TrxName());
+							X_M_Batch batch = new  X_M_Batch(Env.getCtx(), mMovement.get_ValueAsInt("M_Batch_ID"), get_TrxName());
 							batch.setStartDate(DateTrx);
 							Timestamp next30date= TimeUtil.addDays(TimeUtil.getDayBorder(DateTrx, null, false), 30);
 							batch.setEndDate(next30date);
@@ -2052,7 +2063,7 @@ public class WContractFarmReceive extends ContractFarmReceive
 							// ==end======================new
 							batchLine = new X_M_BatchLine(Env.getCtx(), 0, get_TrxName());
 							batchLine.setAD_Org_ID(MvLine2.getM_LocatorTo().getAD_Org_ID());
-							batchLine.setM_Batch_ID(mMovement.getM_Batch_ID());
+							batchLine.setM_Batch_ID(mMovement.get_ValueAsInt("M_Batch_ID"));
 							batchLine.setMoveProductType(category);// "Bird");
 							batchLine.setM_Product_ID(MvLine2.getM_Product_ID());
 							batchLine.setMovementQty(MvLine2.getMovementQty());

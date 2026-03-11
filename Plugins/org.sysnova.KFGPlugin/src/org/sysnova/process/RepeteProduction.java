@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -16,11 +16,13 @@ import org.compiere.model.MProductionLine;
 import org.compiere.model.MProductionPlan;
 import org.compiere.model.MRole;
 import org.compiere.model.MRun;
+import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Trx;
 import org.compiere.util.Util;
+import org.sysnova.model.MProductionExt;
 
 
 public class RepeteProduction extends SvrProcess
@@ -335,10 +337,11 @@ public class RepeteProduction extends SvrProcess
 			int AD_Client_ID=Env.getAD_Client_ID(Env.getCtx());
 		    if(trx.isActive())
 		    {
-		    	MProduction mp = new MProduction(Env.getCtx(), 0 , trx.getTrxName());
+		    	MProductionExt mp = new MProductionExt(Env.getCtx(), 0 , trx.getTrxName());
 		    	mp.setName("production-"+Date);
 		    	mp.setMovementDate(Date);
-		    	mp.setIsCreated(true);
+		    	mp.set_ValueOfColumn("IsCreated", true);
+		    	//mp.setIsCreated(true);
 		    	mp.setAD_Org_ID(1000049); /*Gojaria FeedMill*/
 		    	boolean isSaveProduction=mp.save();
 				M_Production_ID=mp.getM_Production_ID();

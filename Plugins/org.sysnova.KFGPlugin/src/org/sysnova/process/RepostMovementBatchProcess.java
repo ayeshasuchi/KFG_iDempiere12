@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import org.compiere.acct.Doc;
 import org.compiere.acct.Doc_Movement;
 import org.compiere.model.X_M_Movement;
+import org.compiere.process.ProcessInfoParameter;
+import org.compiere.process.SvrProcess;
 import org.compiere.model.MMovement;  
 import org.compiere.model.MMovementLine;
 import org.compiere.model.MAcctSchema; 

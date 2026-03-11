@@ -15,14 +15,23 @@
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
 /** Generated Model - DO NOT CHANGE */
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.lang.reflect.Constructor;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.util.Properties;
 import java.util.logging.Level;
+
+import org.compiere.model.I_C_BPartner;
+import org.compiere.model.I_C_TaxCategory;
+import org.compiere.model.I_Persistent;
+import org.compiere.model.PO;
 import org.compiere.util.Env;
+import org.compiere.model.I_Persistent;
+import org.compiere.model.MTable;
+import org.compiere.model.PO;
+import org.compiere.model.POInfo;
 
 /** Generated Model for C_BPartner_AIT
  *  @author Adempiere (generated) 

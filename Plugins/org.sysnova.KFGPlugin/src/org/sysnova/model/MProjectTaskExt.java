@@ -32,9 +32,9 @@ public class MProjectTaskExt extends MProjectTask {
 
 	protected boolean beforeSave(boolean newRecord) {
 
-		MProjectPhase phase = new MProjectPhase(getCtx(), getC_ProjectPhase_ID(), get_TrxName());
+		MProjectPhaseExt phase = new MProjectPhaseExt(getCtx(), getC_ProjectPhase_ID(), get_TrxName());
 
-		X_C_Project project = new X_C_Project(getCtx(), phase.getC_Project_ID(), get_TrxName());
+		MProjectExt project = new MProjectExt(getCtx(), phase.getC_Project_ID(), get_TrxName());
 		Timestamp taskSDate = getStartDate();
 		Timestamp taskEDate = getEndDate();
 		Timestamp taskActualSDate = getActualStartDate();
@@ -299,9 +299,9 @@ public class MProjectTaskExt extends MProjectTask {
 
 		// X_C_ProjectPhase phase=new
 		// X_C_ProjectPhase(Line.getCtx(),Line.getC_ProjectPhase_ID(),Line.get_TrxName());
-		MProjectPhase phase = new MProjectPhase(getCtx(), getC_ProjectPhase_ID(), get_TrxName());
+		MProjectPhaseExt phase = new MProjectPhaseExt(getCtx(), getC_ProjectPhase_ID(), get_TrxName());
 
-		X_C_Project project = new X_C_Project(getCtx(), phase.getC_Project_ID(), get_TrxName());
+		MProjectExt project = new MProjectExt(getCtx(), phase.getC_Project_ID(), get_TrxName());
 
 		// ======================== Validation to delete all task line before delete
 		// task ====================================
@@ -436,4 +436,181 @@ public class MProjectTaskExt extends MProjectTask {
 
 	// ##################### End: T20 ####################
 
+	// Shusmita
+	/** Column name EndDate */
+	public static final String COLUMNNAME_EndDate = "EndDate";
+
+	/** Column name EndDate */
+	public static final String COLUMNNAME_StartDate = "StartDate";
+
+	/** Column name Duration */
+	public static final String COLUMNNAME_Duration = "Duration";
+	public static final String COLUMNNAME_Progress = "Progress";
+
+	// ================== Added by Shusmita on 30-08-14==================
+	/** Column name ActualEndDate */
+	public static final String COLUMNNAME_ActualEndDate = "actualFinishDate";
+
+	/** Column name ActualStartDate */
+	public static final String COLUMNNAME_ActualStartDate = "actualStartDate";
+
+	// ========================= End ================================
+	// ##################### End: T20 ####################
+	/**
+	 * Rifat added 19 Jun 2023 Mail: Re: Fwd: [Critical], ERP, Project Management
+	 * Module, Critical Requirements, urgent meeting request
+	 */
+	/** Column name CreateTaskLine */
+	public static final String COLUMNNAME_CreateTaskLine = "CreateTaskLine";
+
+	/** Column name FileName */
+	public static final String COLUMNNAME_FileName = "FileName";
+
+	// rifat end
+	// Added by Shusmita
+	/**
+	 * Set End Date.
+	 * 
+	 * @param EndDate Last effective date (inclusive)
+	 */
+	public void setEndDate(Timestamp EndDate) {
+		set_Value(COLUMNNAME_EndDate, EndDate);
+	}
+
+	/**
+	 * Get Start Date.
+	 * 
+	 * @return Last effective date (inclusive)
+	 */
+	public Timestamp getStartDate() {
+		return (Timestamp) get_Value(COLUMNNAME_StartDate);
+	}
+
+	/**
+	 * Set Start Date.
+	 * 
+	 * @param EndDate Last effective date (inclusive)
+	 */
+	public void setStartDate(Timestamp StartDate) {
+		set_Value(COLUMNNAME_StartDate, StartDate);
+	}
+
+	/**
+	 * Get End Date.
+	 * 
+	 * @return Last effective date (inclusive)
+	 */
+	public Timestamp getEndDate() {
+		return (Timestamp) get_Value(COLUMNNAME_EndDate);
+	}
+
+	public void setDuration(BigDecimal duration) {
+		set_Value(COLUMNNAME_Duration, duration);
+	}
+
+	/**
+	 * Get duration
+	 * 
+	 * @return duration for this project
+	 */
+	public BigDecimal getDuration() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_Duration);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+
+	public void setProgress(BigDecimal Progress) {
+		set_Value(COLUMNNAME_Progress, Progress);
+	}
+
+	/**
+	 * Get Progress Amount.
+	 * 
+	 * @return Progress amount for this project
+	 */
+	public BigDecimal getProgress() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_Progress);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+
+	// Shusmita
+	// ============================ Added by Shusmta on 30-08-14
+	// =========================
+	/**
+	 * Set Actual End Date.
+	 * 
+	 * @param EndDate Last effective date (inclusive)
+	 */
+	public void setActualEndDate(Timestamp EndDate) {
+		set_Value(COLUMNNAME_ActualEndDate, EndDate);
+	}
+
+	/**
+	 * Get Actual End Date.
+	 * 
+	 * @return Last effective date (inclusive)
+	 */
+	public Timestamp getActualEndDate() {
+		return (Timestamp) get_Value(COLUMNNAME_ActualEndDate);
+	}
+
+	public Timestamp getActualStartDate() {
+		return (Timestamp) get_Value(COLUMNNAME_ActualStartDate);
+	}
+
+	/**
+	 * Set Actual Start Date.
+	 * 
+	 * @param EndDate Last effective date (inclusive)
+	 */
+	public void setActualStartDate(Timestamp StartDate) {
+		set_Value(COLUMNNAME_ActualStartDate, StartDate);
+	}
+
+	// ================================== End
+	// ================================================
+	// ##################### End: T20 ####################
+	/**
+	 * Rifat added 19 Jun 2023 Mail: Re: Fwd: [Critical], ERP, Project Management
+	 * Module, Critical Requirements, urgent meeting request
+	 */
+	/**
+	 * Set File Name.
+	 * 
+	 * @param FileName Name of the local file or URL
+	 */
+	public void setFileName(String FileName) {
+		set_Value(COLUMNNAME_FileName, FileName);
+	}
+
+	/**
+	 * Get File Name.
+	 * 
+	 * @return Name of the local file or URL
+	 */
+	public String getFileName() {
+		return (String) get_Value(COLUMNNAME_FileName);
+	}
+
+	/**
+	 * Set Create Task Line.
+	 * 
+	 * @param CreateTaskLine Create Task Line
+	 */
+	public void setCreateTaskLine(String CreateTaskLine) {
+		set_Value(COLUMNNAME_CreateTaskLine, CreateTaskLine);
+	}
+
+	/**
+	 * Get Create Task Line.
+	 * 
+	 * @return Create Task Line
+	 */
+	public String getCreateTaskLine() {
+		return (String) get_Value(COLUMNNAME_CreateTaskLine);
+	}
+	// rifat end
 }

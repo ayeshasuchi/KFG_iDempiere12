@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 //org.eevolution.process.HREvaluationProcess
 
 import org.compiere.model.X_T_Inv;

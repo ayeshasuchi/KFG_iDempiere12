@@ -64,7 +64,7 @@ import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
@@ -73,11 +73,11 @@ import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
-import org.adempiere.webui.window.FDialog1;
+import org.sysnova.webui.window.FDialog1;
 //import org.compiere.apps.ProcessCtl;
 //import org.compiere.apps.ProcessParameterPanel;
 //import org.compiere.grid.ed.VPAttribute1;
-import org.compiere.model.C_KFG_org_parameters;
+import org.sysnova.model.C_KFG_org_parameters;
 import org.compiere.model.GridField;
 import org.compiere.model.MAcctSchema;
 import org.compiere.model.MAttributeInstance;
@@ -96,8 +96,7 @@ import org.compiere.model.MRole;
 import org.compiere.print.ReportCtl;
 import org.compiere.print.ReportEngine;
 import org.compiere.process.ProcessInfo;
-import org.compiere.util.ASyncProcess;
-import org.compiere.util.CLogger;
+ import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
 import org.compiere.util.Env;
@@ -115,6 +114,7 @@ import org.zkoss.zul.Hbox;
 import org.zkoss.zul.Radio;
 import org.zkoss.zul.Radiogroup;
 import org.zkoss.zul.Window;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.IntercompanyEggSales;
 /*
  * 
@@ -2227,7 +2227,7 @@ public class WIntercompanyEggSales extends IntercompanyEggSales implements IForm
 						mOrder.setDateAcct(DateTrx);
 						mOrder.setDatePromised(DateTrx);
 						mOrder.setDeliveryRule(mOrder.DELIVERYRULE_Availability); //12 May 10
-						mOrder.setOrderType(M_Locator_ID+"");
+						mOrder.set_ValueOfColumn("OrderType", M_Locator_ID + ""); //mOrder.setOrderType(M_Locator_ID+"");
 						mOrder.setSalesRep_ID(1000000);//AdminKFG
 						int C_Activity_ID=1000002;  //Activity = Others added on 05-05-2015 by shusmita 
 						mOrder.setC_Activity_ID(C_Activity_ID); //=== added by shusmita on 05-05-2015

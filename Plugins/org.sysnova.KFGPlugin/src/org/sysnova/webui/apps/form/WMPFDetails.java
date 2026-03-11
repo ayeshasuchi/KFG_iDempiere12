@@ -49,10 +49,11 @@ import org.compiere.model.MPaymentTerm;
 import org.compiere.model.MProduct;
 import org.compiere.model.X_C_BPartner;
 import org.compiere.model.X_C_Order;
-import org.compiere.model.X_LT_Tester;
-import org.compiere.model.X_T_Bill_Checking;
-import org.compiere.model.X_T_Bill_MR;
-import org.compiere.model.X_T_MPF_Registration;
+import org.sysnova.model.MInvoiceLineExt;
+import org.sysnova.model.X_LT_Tester;
+import org.sysnova.model.X_T_Bill_Checking;
+import org.sysnova.model.X_T_Bill_MR;
+import org.sysnova.model.X_T_MPF_Registration;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -2073,7 +2074,7 @@ public class WMPFDetails extends MPFDetails implements IFormController,EventList
 		{
 			//info=info+" Invoice : "+ invoice.getDocumentNo();
 			
-			MInvoiceLine invoiceline = new MInvoiceLine (invoice);
+			MInvoiceLineExt invoiceline = new MInvoiceLineExt (invoice);
 			
 			invoiceline.setC_Charge_ID(chargeID);        					
 			invoiceline.setQtyInvoiced(Env.ONE);

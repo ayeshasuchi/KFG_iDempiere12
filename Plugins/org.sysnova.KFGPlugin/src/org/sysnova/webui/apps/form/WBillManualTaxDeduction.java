@@ -55,7 +55,7 @@ import org.adempiere.webui.event.ValueChangeListener;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.window.FDialog;
 import org.compiere.model.MBPartner;
-import org.compiere.model.MBillChecking;
+import org.sysnova.model.MBillChecking;
 import org.compiere.model.MDocType;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MProduct;

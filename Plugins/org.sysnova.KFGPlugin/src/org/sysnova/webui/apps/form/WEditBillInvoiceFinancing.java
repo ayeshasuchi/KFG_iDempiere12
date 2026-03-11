@@ -64,7 +64,8 @@ import org.compiere.model.MBPBankAccount;
 import org.compiere.model.MBPartner;
 import org.compiere.model.MBank;
 import org.compiere.model.MBankAccount;
-import org.compiere.model.MBillChecking;
+import org.sysnova.model.MBillChecking;
+import org.sysnova.model.MInvoiceLineExt;
 import org.compiere.model.MDocType;
 import org.compiere.model.MInvoice;
 import org.compiere.model.MInvoiceLine;
@@ -78,9 +79,9 @@ import org.compiere.model.MPInstancePara;
 import org.compiere.model.MPayment;
 import org.compiere.model.MRole;
 import org.compiere.model.MUser;
-import org.compiere.model.X_T_Bill_Checking;
-import org.compiere.model.X_T_Bill_InvFinancing;
-import org.compiere.model.X_T_Bill_MR;
+import org.sysnova.model.X_T_Bill_Checking;
+import org.sysnova.model.X_T_Bill_InvFinancing;
+import org.sysnova.model.X_T_Bill_MR;
 import org.compiere.process.ProcessInfo;
 import org.adempiere.report.jasper.ReportStarter;
 import org.adempiere.util.Callback;
@@ -3169,7 +3170,7 @@ private boolean CreateInvoice(int X_T_Bill_MR_ID,int invID,BigDecimal payAmt,int
 		else{
 			info=info+" Invoice : "+ invoice.getDocumentNo();
 			
-			MInvoiceLine invoiceline = new MInvoiceLine (invoice);
+			MInvoiceLineExt invoiceline = new MInvoiceLineExt (invoice);
 			
 			//invoiceline.setC_Charge_ID(chargeID);  
 			invoiceline.setM_Product_ID(chargeID);  

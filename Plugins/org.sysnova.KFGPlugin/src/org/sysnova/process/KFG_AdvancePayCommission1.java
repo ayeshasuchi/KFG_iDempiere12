@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -15,6 +15,8 @@ import java.util.Date;
 import java.util.TreeMap;
 import java.util.Vector;
 import java.util.logging.Level;
+
+import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;

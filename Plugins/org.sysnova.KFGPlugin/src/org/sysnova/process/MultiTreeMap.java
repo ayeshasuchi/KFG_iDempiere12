@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 /*
  * Copyright 2001-2004 The Apache Software Foundation.

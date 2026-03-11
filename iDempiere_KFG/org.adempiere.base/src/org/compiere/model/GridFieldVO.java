@@ -599,7 +599,7 @@ public class GridFieldVO implements Serializable, Cloneable
 	 *  @param ad_Tab_ID tab
 	 *  @param TabReadOnly tab read only
 	 */
-	private GridFieldVO (Properties Ctx, int windowNo, int tabNo, 
+	public GridFieldVO (Properties Ctx, int windowNo, int tabNo,  //private
 		int ad_Window_ID, int ad_Tab_ID, boolean TabReadOnly)
 	{
 		ctx = Ctx;

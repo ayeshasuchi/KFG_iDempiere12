@@ -21,8 +21,8 @@ import org.adempiere.webui.component.Row;
 import org.adempiere.webui.component.Rows;
 import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
-import org.adempiere.webui.editor.WPAttributeEditor1;
-import org.adempiere.webui.editor.WPAttributeEditor2;
+import org.sysnova.webui.editor.WPAttributeEditor1;
+import org.sysnova.webui.editor.WPAttributeEditor2;
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.event.DialogEvents;
 import org.adempiere.webui.event.ValueChangeEvent;
@@ -42,7 +42,8 @@ import org.compiere.model.MLookupFactory;
 import org.compiere.model.MPAttributeLookup;
 import org.compiere.model.MProduct;
 import org.compiere.model.MRole;
-import org.compiere.model.X_MP_OT_Resource;
+import org.sysnova.model.MInventoryLineExt;
+import org.sysnova.model.X_MP_OT_Resource;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -1439,8 +1440,7 @@ public class WJobCardInternalUse extends JobCardInternalUse implements IFormCont
 									&& eneterdQty.compareTo(Env.ZERO) == 1
 									&& Integer.parseInt(item.get(8).toString()) > 0) {
 
-								MInventoryLine mInventoryLine = new MInventoryLine(
-										mInventory);
+								MInventoryLineExt mInventoryLine = new MInventoryLineExt( mInventory);
 
 								mInventoryLine.setM_Inventory_ID(mInventory_ID);
 								mInventoryLine.setInventoryType("C");

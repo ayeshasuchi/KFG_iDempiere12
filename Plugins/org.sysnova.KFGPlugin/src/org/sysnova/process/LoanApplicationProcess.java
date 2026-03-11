@@ -1,6 +1,6 @@
-package org.eevolution.process;
+package org.sysnova.process;
 
-import org.eevolution.model.X_HR_LoanApplication;
+import org.sysnova.model.X_HR_LoanApplication;
 import org.compiere.process.SvrProcess;
 
 public class LoanApplicationProcess extends SvrProcess{

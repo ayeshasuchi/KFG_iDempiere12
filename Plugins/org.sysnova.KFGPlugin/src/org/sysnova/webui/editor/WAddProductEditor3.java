@@ -1,4 +1,4 @@
-package org.adempiere.webui.editor;
+package org.sysnova.webui.editor;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -176,8 +176,7 @@ public class WAddProductEditor3 extends Window implements EventListener, ValueCh
 		productQty.addEventListener(Events.ON_CHANGE, this);
 		
 		boxProductQty.setWidth("100%");
-		boxProductQty.setWidths("30%, 30%, 10%, 30%");
-		boxProductQty.appendChild(lblProduct);
+ 		boxProductQty.appendChild(lblProduct);
 		boxProductQty.appendChild(productField);
 		boxProductQty.appendChild(lblQty);
 		boxProductQty.appendChild(productQty);
@@ -433,8 +432,7 @@ public class WAddProductEditor3 extends Window implements EventListener, ValueCh
 				{
 					boxProductQty1 = new Hbox();
 					boxProductQty1.setWidth("100%");
-					boxProductQty1.setWidths("40%,20%,40%");
-					boxProductQty1.setStyle("border: 1px outset;");
+ 					boxProductQty1.setStyle("border: 1px outset;");
 					System.out.println("------actionOK------3--4---v_m:::"+v_m);
 					String s="";
 					for (int k=0;k<v_m.size();k++)

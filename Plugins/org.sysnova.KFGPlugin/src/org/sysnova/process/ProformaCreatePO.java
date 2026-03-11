@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -14,8 +14,12 @@ import org.compiere.model.MOrder;
 import org.compiere.model.MOrderLine;
 import org.compiere.model.MRfQ;
 import org.compiere.model.MWarehouse;
-import org.compiere.model.X_T_ProformaInvoice;
-import org.compiere.model.X_T_ProformaInvoiceLine;
+import org.compiere.process.ProcessInfoParameter;
+import org.compiere.process.SvrProcess;
+import org.sysnova.model.MOrderExt;
+import org.sysnova.model.MOrderLineExt;
+import org.sysnova.model.X_T_ProformaInvoice;
+import org.sysnova.model.X_T_ProformaInvoiceLine;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Msg;
@@ -79,7 +83,7 @@ public class ProformaCreatePO extends SvrProcess
 		
 		//========create order from PI
 		Timestamp DateAcct= new Timestamp(System.currentTimeMillis());
-		MOrder order = new MOrder (getCtx(), 0, get_TrxName());
+		MOrderExt order = new MOrderExt (getCtx(), 0, get_TrxName());
 		order.setAD_Org_ID(pi.getAD_Org_ID());
 		order.setM_Warehouse_ID(M_Warehouse_ID);
 		order.setIsSOTrx(false);
@@ -94,7 +98,8 @@ public class ProformaCreatePO extends SvrProcess
 		order.setC_Currency_ID(pi.getC_Currency_ID());
 		order.setC_ConversionType_ID(C_ConversionType_ID);
 		order.setDescription(pi.getDescription());
-		order.setT_ProformaInvoice_ID(p_T_ProformaInvoice_ID);
+		order.set_ValueOfColumn("T_ProformaInvoice_ID",p_T_ProformaInvoice_ID);
+		//order.setT_ProformaInvoice_ID(p_T_ProformaInvoice_ID);
 		if(!order.save()) {
 			throw new IllegalArgumentException("Order Not saved."+order.getProcessMsg()+"\n");
 
@@ -111,7 +116,7 @@ public class ProformaCreatePO extends SvrProcess
 					int T_ProformaInvoiceLine_ID=  Integer.valueOf(proformalinelist.get(i)+"").intValue();				
 					X_T_ProformaInvoiceLine line = new X_T_ProformaInvoiceLine(getCtx(), T_ProformaInvoiceLine_ID, get_TrxName());
 					
-					MOrderLine ol = new MOrderLine (order);
+					MOrderLineExt ol = new MOrderLineExt (order);
 					ol.setM_Product_ID(line.getM_Product_ID());
 					ol.setDescription(line.getDescription());
 					ol.setQty(line.getQtyOrdered());

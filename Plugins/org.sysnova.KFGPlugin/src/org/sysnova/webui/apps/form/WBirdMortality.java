@@ -65,8 +65,8 @@ import org.adempiere.webui.component.Rows;
 import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WEditor;
-//import org.adempiere.webui.editor.WPAttributeEditor1;
-import org.adempiere.webui.editor.WPAttributeEditor2;
+//;
+import org.sysnova.webui.editor.WPAttributeEditor2;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
@@ -119,9 +119,9 @@ import org.compiere.model.MProductionLine;
 import org.compiere.model.MProductionPlan;
 import org.compiere.model.MPAttributeLookup;
 import org.compiere.model.MAttribute;
-import org.compiere.apps.form.KFGProductionProcess;
+import org.sysnova.process.KFGProductionProcess;
 import org.compiere.model.GridFieldVO;
-import org.adempiere.webui.editor.WViewExtraProductEditor;
+import org.sysnova.webui.editor.WViewExtraProductEditor;
  * */
 
 /*

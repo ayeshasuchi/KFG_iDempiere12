@@ -13,7 +13,7 @@
  * Copyright (C) 2003-2007 e-Evolution,SC. All Rights Reserved.               *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-package org.eevolution.process;
+package org.sysnova.process;
 
 
 import java.io.File;
@@ -41,19 +41,19 @@ import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Language;
-import org.eevolution.model.X_HR_Concept;
-import org.eevolution.model.X_HR_Process;
+ import org.eevolution.model.X_HR_Process;
 import org.eevolution.model.X_HR_Period;
-import org.eevolution.model.X_T_HR_Movement;
+import org.sysnova.model.X_T_HR_Movement;
 
-import org.eevolution.model.X_HR_History;
+import org.sysnova.model.X_HR_History;
 
-import org.eevolution.model.X_HR_Attendance;
-import org.eevolution.model.MHRMovement;
-import org.eevolution.model.MHREmployee;
-import org.eevolution.model.MHRPayrollConcept;
-import org.eevolution.model.MHRConcept;
-import org.eevolution.model.MHRAttribute;
+import org.sysnova.model.X_HR_Attendance;
+import org.sysnova.model.MHRMovement;
+import org.sysnova.model.MHREmployee;
+import org.sysnova.model.MHRPayrollConcept;
+import org.sysnova.model.MHRProcess;
+import org.sysnova.model.MHRConcept;
+import org.sysnova.model.MHRAttribute;
 
 /**
  *  Debobrota Das @ Sysnova   : //   Step :  Actual HR process ----> Increment process -----> Overtime process 
@@ -62,7 +62,7 @@ import org.eevolution.model.MHRAttribute;
  *  posted column checking is commented by shyamal on:01-02-15 b'cos posted column is deleted from 360 to avoid for posting search
  */
 
-public class KFG_IncrementCalculation_Testing extends X_HR_Process implements DocAction {
+public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocAction {
 	private static final long serialVersionUID = 1L;  
 	public boolean complete = true;
 	public static int m_process   = 0;
@@ -901,8 +901,8 @@ public class KFG_IncrementCalculation_Testing extends X_HR_Process implements Do
 						movement.save();
 						System.out.println("*******************************************************(Basic End)*******************************************************");
 				}// Basic
-				else if(concept.getType().equals(X_HR_Concept.TYPE_PercentageOfBasic) || 
-						concept.getType().equals(X_HR_Concept.TYPE_ExcludeEmployee_PercentageOfBasic)) // PercentageOfBasic Salary /** && concept.isEmployee()*/
+				else if(concept.getType().equals(MHRConcept.TYPE_PercentageOfBasic) || 
+						concept.getType().equals(MHRConcept.TYPE_ExcludeEmployee_PercentageOfBasic)) // PercentageOfBasic Salary /** && concept.isEmployee()*/
 				{	
 					if(BasicSalary.signum() != 1)
 					{
@@ -1276,8 +1276,8 @@ public class KFG_IncrementCalculation_Testing extends X_HR_Process implements Do
 					
 				}// Basic
 				
-				else if((concept.getType().equals(X_HR_Concept.TYPE_PercentageOfBasic) || 
-						concept.getType().equals(X_HR_Concept.TYPE_ExcludeEmployee_PercentageOfBasic)) && 
+				else if((concept.getType().equals(MHRConcept.TYPE_PercentageOfBasic) || 
+						concept.getType().equals(MHRConcept.TYPE_ExcludeEmployee_PercentageOfBasic)) && 
 						((concept.getName().equals("5001_House Rent(+)(%Basic)")) || (concept.getName().equals("5002_Medical(+)(%Basic)")) || (concept.getName().equals("5003_Conveyance(+)(%Basic)")))) // PercentageOfBasic Salary /** && concept.isEmployee()*/
 				{
 
@@ -1372,7 +1372,7 @@ public class KFG_IncrementCalculation_Testing extends X_HR_Process implements Do
 				} // PercentageOfBasic
 				
 				//	added by shyamal on 10-08-2023
-				else if(concept.getType().equals(X_HR_Concept.TYPE_UnauthorizedAbsent) )
+				else if(concept.getType().equals(MHRConcept.TYPE_UnauthorizedAbsent) )
 				{
 					String sql = "SELECT coalesce(UnauthorizedAbsent,0) FROM HR_Attendance WHERE HR_Employee_ID = " + employee.getHR_Employee_ID() + " AND HR_Period_ID = ?" //+getHR_Period_ID()
 						+" AND AD_Client_ID = " +getAD_Client_ID()+" AND AD_Org_ID IN (0," +getAD_Org_ID()+") AND IsActive = 'Y'";
@@ -1411,7 +1411,7 @@ public class KFG_IncrementCalculation_Testing extends X_HR_Process implements Do
 						}
 					}
 				} //TYPE_UnauthorizedAbsent
-				else if(concept.getType().equals(X_HR_Concept.TYPE_OtherLeaveUnpaid) && !concept.getName().contains("Late Leave"))
+				else if(concept.getType().equals(MHRConcept.TYPE_OtherLeaveUnpaid) && !concept.getName().contains("Late Leave"))
 				{
 					BigDecimal DaysAbsent=Env.ZERO;
 					String sql = "SELECT coalesce(OtherLeave2,0) FROM HR_Attendance WHERE HR_Employee_ID = "+employee.getHR_Employee_ID()+ " AND HR_Period_ID = ?"//+getHR_Period_ID()
@@ -2145,7 +2145,7 @@ public class KFG_IncrementCalculation_Testing extends X_HR_Process implements Do
 	BigDecimal getBasicSalary(int C_BPartner_ID)
 	{
 		String sql = "SELECT a.HR_Attribute_ID FROM HR_Attribute a INNER JOIN HR_Concept c ON (a.HR_Concept_ID = c.HR_Concept_ID) " +
-			"WHERE c.Type = '"+X_HR_Concept.TYPE_Basic+"' AND c.isEmployee='Y' AND a.C_Bpartner_ID = "+C_BPartner_ID;
+			"WHERE c.Type = '"+MHRConcept.TYPE_Basic+"' AND c.isEmployee='Y' AND a.C_Bpartner_ID = "+C_BPartner_ID;
 		int HR_Attribute_ID = DB.getSQLValue(get_TrxName(), sql);
 		if(HR_Attribute_ID < 1)
 		{
@@ -2204,7 +2204,7 @@ public class KFG_IncrementCalculation_Testing extends X_HR_Process implements Do
 					" JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID AND c.Accountsign IN ('D','C','N') AND c.isEmployee = 'Y' AND att.IsActive = 'Y') " +
 					" WHERE pc.HR_Payroll_ID=? "+
 					" AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID = "+getAD_Client_ID()+" AND isPaid ='Y') " +
-					" AND c.Type IN ('"+X_HR_Concept.TYPE_Basic+"','"+X_HR_Concept.TYPE_Concept+"') " +
+					" AND c.Type IN ('"+MHRConcept.TYPE_Basic+"','"+MHRConcept.TYPE_Concept+"') " +
 					" AND "+m_From + ">= att.ValidFrom AND (" + m_To + " <= att.ValidTo OR att.ValidTo IS NULL)";
 			BigDecimal personal = DB.getSQLValueBD(get_TrxName(), sql, e.getHR_Payroll_ID());
 			
@@ -2215,7 +2215,7 @@ public class KFG_IncrementCalculation_Testing extends X_HR_Process implements Do
 				  " JOIN HR_Attribute att ON (pc.HR_Concept_ID = att.HR_Concept_ID AND att.C_BPartner_ID IS NULL AND pc.IsActive = 'Y') " +
 				  " JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID AND c.Accountsign IN ('D','C','N') AND c.isEmployee = 'N' AND att.IsActive = 'Y') " +
 				  " WHERE  " +
-				  " c.Type = '"+X_HR_Concept.TYPE_Concept+"'" +
+				  " c.Type = '"+MHRConcept.TYPE_Concept+"'" +
 				  " AND pc.HR_Payroll_ID=? "+
 				  " AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID = "+getAD_Client_ID()+" AND isPaid ='Y') " +
 				  " AND (att.HR_Payroll_ID = "+e.getHR_Payroll_ID()+" OR att.HR_Payroll_ID IS NULL) " +
@@ -2229,7 +2229,7 @@ public class KFG_IncrementCalculation_Testing extends X_HR_Process implements Do
 				  " FROM HR_PayrollConcept pc " +
 				  " JOIN  HR_Attribute att ON (pc.HR_Concept_ID = att.HR_Concept_ID AND att.C_BPartner_ID IS NULL AND pc.IsActive = 'Y') " +
 				  " JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID AND c.Accountsign IN ('D','C','N') AND c.isEmployee = 'N' AND att.IsActive = 'Y') " +
-				  " WHERE c.Type = '"+X_HR_Concept.TYPE_PercentageOfBasic+"' " +
+				  " WHERE c.Type = '"+MHRConcept.TYPE_PercentageOfBasic+"' " +
 				  " AND pc.HR_Payroll_ID=? " +
 				  " AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID = "+getAD_Client_ID()+" AND isPaid ='Y') " +
 				  " AND (att.HR_Payroll_ID = "+e.getHR_Payroll_ID()+" OR att.HR_Payroll_ID IS NULL) " +
@@ -2245,7 +2245,7 @@ public class KFG_IncrementCalculation_Testing extends X_HR_Process implements Do
 			      " FROM HR_PayrollConcept pc " +
 			      " JOIN  HR_Attribute att ON (pc.HR_Concept_ID = att.HR_Concept_ID AND att.C_BPartner_ID = "+e.getC_BPartner_ID()+" AND pc.IsActive = 'Y') " +
 			      " JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID AND c.Accountsign IN ('D','C','N') AND c.isEmployee = 'Y' AND att.IsActive = 'Y') " +
-			      " WHERE c.Type = '"+X_HR_Concept.TYPE_PercentageOfBasic+"' " +
+			      " WHERE c.Type = '"+MHRConcept.TYPE_PercentageOfBasic+"' " +
 			      " AND pc.HR_Payroll_ID=? " +
 			      " AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID = "+getAD_Client_ID()+" AND isPaid ='Y') " +
 			      " AND "+m_From + ">= att.ValidFrom AND (" + m_To + " <= att.ValidTo OR att.ValidTo IS NULL)";
@@ -2324,7 +2324,7 @@ public class KFG_IncrementCalculation_Testing extends X_HR_Process implements Do
 	        			 		" LEFT JOIN HR_Attribute att ON (e.C_BPartner_ID = att.C_BPartner_ID) " +
 	        			 		" LEFT JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID) " + 
 	        			 " WHERE  " +
-	        			 		" (c.Type = '"+X_HR_Concept.TYPE_Basic+"' OR att.HR_Concept_ID IS NULL) " +
+	        			 		" (c.Type = '"+MHRConcept.TYPE_Basic+"' OR att.HR_Concept_ID IS NULL) " +
 	        			 		" AND att.C_BPartner_ID IS NULL " +
 	        			 		" AND e.AD_Client_ID = "+getAD_Client_ID()+ 
 	        			 		" AND e.AD_Org_ID = "+process.getAD_Org_ID();

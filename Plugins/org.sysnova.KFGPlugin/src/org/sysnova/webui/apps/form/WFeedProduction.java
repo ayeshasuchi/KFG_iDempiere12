@@ -61,10 +61,9 @@ import org.adempiere.webui.component.Row;
 import org.adempiere.webui.component.Rows;
 import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
-import org.adempiere.webui.editor.WAddProductEditor1;
-import org.adempiere.webui.editor.WDateEditor;
+ import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.DialogEvents;
 import org.adempiere.webui.event.ValueChangeEvent;
@@ -73,13 +72,13 @@ import org.adempiere.webui.panel.ADForm;
 //import org.adempiere.webui.panel.ADTabpanel;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
-import org.compiere.apps.form.KFGProductionProcess;
+import org.sysnova.process.KFGProductionProcess;
 import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.GridWindow;
 import org.compiere.model.MAcctSchema;
-import org.compiere.model.MAlternateProductBOM;
+import org.sysnova.model.MAlternateProductBOM;
 import org.compiere.model.MAttributeInstance;
 import org.compiere.model.MAttributeSet;
 import org.compiere.model.MDocType;
@@ -111,6 +110,7 @@ import org.eevolution.model.MPPProductPlanning;
 import org.eevolution.model.X_PP_Product_Planning;
 import org.libero.model.MPPOrder;
 import org.libero.process.CreatePPOrderIssueAndReceipt;
+import org.sysnova.webui.editor.WAddProductEditor1;
 import org.sysnova.webui.factory.FeedProduction;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -213,9 +213,7 @@ public class WFeedProduction extends FeedProduction implements IFormController,E
 	MAttributeInstance mAttributeInstance=null;
 	int M_AttributeSetInstance_ID=0;
 	/**	List of all m_attributesetInsList		*/
-	private ArrayList<WPAttributeEditor1>	m_attributesetInsList = new ArrayList<WPAttributeEditor1>();
-	WPAttributeEditor1 productAttribute=null;
-	
+ 	
 	GridField m_gridField=null;
 	
 	private Groupbox xtaProdMainPanel = new Groupbox();
@@ -860,8 +858,7 @@ public class WFeedProduction extends FeedProduction implements IFormController,E
 		m_qtyList.clear();
 		m_buttonGroups.clear();
 		
-		m_attributesetInsList.clear();  //my codde 28 aug aded this line
-		totalQtyMap.clear();//03 Sep 09
+ 		totalQtyMap.clear();//03 Sep 09
 		givenProductList_hm.clear();//03 Sep 09
 		
 		form.appendChild(grpSelectionPanel);

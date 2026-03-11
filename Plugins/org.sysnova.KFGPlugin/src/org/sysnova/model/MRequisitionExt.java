@@ -3,6 +3,7 @@ package org.sysnova.model;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.Properties;
 import java.util.logging.Level;
 
@@ -12,9 +13,11 @@ import org.compiere.model.MDocType;
 import org.compiere.model.MMailText;
 import org.compiere.model.MRequisition;
 import org.compiere.model.MUser;
+import org.compiere.model.PO;
 import org.compiere.process.DocAction;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
+import org.eevolution.model.X_HR_Job;
 
 public class MRequisitionExt extends MRequisition {
 
@@ -31,20 +34,22 @@ public class MRequisitionExt extends MRequisition {
 	//
 	@Override
 	protected boolean beforeSave(boolean newRecord) {
-		
-		//================Added by Shusmita on 09-12-2014 to make mandatory either generalPurchase or feedMerchandising field ==================
-		
-		String generalPurchase= getgeneralPurchase();
-		String feedMerchandising= getfeedMerchandising();
-		
-		if((generalPurchase == null || generalPurchase == "")  && (feedMerchandising == null || feedMerchandising == "")) {
+
+		// ================Added by Shusmita on 09-12-2014 to make mandatory either
+		// generalPurchase or feedMerchandising field ==================
+
+		String generalPurchase = getgeneralPurchase();
+		String feedMerchandising = getfeedMerchandising();
+
+		if ((generalPurchase == null || generalPurchase == "")
+				&& (feedMerchandising == null || feedMerchandising == "")) {
 			log.saveError("Please select either General Purchase or Feed Merchandising option.", "");
 			return false;
 		}
-		
-		//====End Shusmita
-		
-		super.beforeSave(newRecord);		 
+
+		// ====End Shusmita
+
+		super.beforeSave(newRecord);
 
 		// by ayesha @Requisition Approval @ 20 jul 2023
 		MDocType dt = new MDocType(Env.getCtx(), getC_DocType_ID(), get_TrxName());
@@ -193,4 +198,261 @@ public class MRequisitionExt extends MRequisition {
 	}
 	// end shyamal
 
+	//
+	/** Column name generalPurchase */
+	public static final String COLUMNNAME_generalPurchase = "generalPurchase";
+	/** Column name feedMerchandising */
+	public static final String COLUMNNAME_feedMerchandising = "feedMerchandising";
+	// =============================== Added by Shusmita on 09-12-2014 for new
+	// column =============================
+
+	public void setgeneralPurchase(String generalPurchase) {
+		if (generalPurchase.equals("Import") || generalPurchase.equals("Local Dhaka")
+				|| generalPurchase.equals("Local Regional"))
+			;
+		else
+			throw new IllegalArgumentException("generalPurchase Invalid value - " + generalPurchase
+					+ " - Reference_ID=1000062 - Import - Local Dhaka - Local Regional");
+		if (generalPurchase.length() > 100) {
+			log.warning("Length > 100 - truncated");
+			generalPurchase = generalPurchase.substring(0, 100);
+		}
+		set_Value(COLUMNNAME_generalPurchase, generalPurchase);
+	}
+
+	/**
+	 * Get generalPurchase.
+	 * 
+	 * @return generalPurchase of a document
+	 */
+	public String getgeneralPurchase() {
+		return (String) get_Value(COLUMNNAME_generalPurchase);
+	}
+
+	public void setfeedMerchandising(String feedMerchandising) {
+		if (feedMerchandising.equals("Import") || feedMerchandising.equals("Local Dhaka")
+				|| feedMerchandising.equals("Local Regional"))
+			;
+		else
+			throw new IllegalArgumentException("generalPurchase Invalid value - " + feedMerchandising
+					+ " - Reference_ID=1000062 - Import - Local Dhaka - Local Regional");
+		if (feedMerchandising.length() > 100) {
+			log.warning("Length > 100 - truncated");
+			feedMerchandising = feedMerchandising.substring(0, 100);
+		}
+		set_Value(COLUMNNAME_feedMerchandising, feedMerchandising);
+
+	}
+
+	/**
+	 * Get feedMerchandising.
+	 * 
+	 * @return feedMerchandising of a document
+	 */
+	public String getfeedMerchandising() {
+		return (String) get_Value(COLUMNNAME_feedMerchandising);
+	}
+
+	public static final String COLUMNNAME_Supervisor_ID = "Supervisor_ID";
+
+	public void setSupervisor_ID(int Supervisor_ID) {
+		if (Supervisor_ID < 1)
+			set_Value(COLUMNNAME_Supervisor_ID, null);
+		else
+			set_Value(COLUMNNAME_Supervisor_ID, Integer.valueOf(Supervisor_ID));
+	}
+
+	/**
+	 * Get Supervisor.
+	 * 
+	 * @return Supervisor for this user/organization - used for escalation and
+	 *         approval
+	 */
+	public int getSupervisor_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_Supervisor_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
+
+	public static final String COLUMNNAME_reqRecvDate = "reqRecvDate";
+
+	public void setreqRecvDate(Timestamp reqRecvDate) {
+		set_Value(COLUMNNAME_reqRecvDate, reqRecvDate);
+	}
+
+	public Timestamp getreqRecvDate() {
+		return (Timestamp) get_Value(COLUMNNAME_reqRecvDate);
+	}
+
+	/** Column name IsVetted */
+	public static final String COLUMNNAME_IsVetted = "IsVetted";
+
+	/** Column name IsWaitingForVetting */
+	public static final String COLUMNNAME_IsWaitingForVetting = "IsWaitingForVetting";
+
+	/** Column name NotVettedReason */
+	public static final String COLUMNNAME_NotVettedReason = "NotVettedReason";
+
+	/** Column name Vettedby_ID */
+	public static final String COLUMNNAME_Vettedby_ID = "Vettedby_ID";
+
+	/** Column name DateResponse */
+	public static final String COLUMNNAME_DateResponse = "DateResponse";
+
+	/** Column name IsHold */
+	public static final String COLUMNNAME_IsHold = "IsHold";
+
+	/** Column name HoldMessage */
+	public static final String COLUMNNAME_HoldMessage = "HoldMessage";
+
+	/**
+	 * Set IsVetted.
+	 * 
+	 * @param IsVetted IsVetted
+	 */
+	public void setIsVetted(boolean IsVetted) {
+		set_Value(COLUMNNAME_IsVetted, Boolean.valueOf(IsVetted));
+	}
+
+	/**
+	 * Get IsVetted.
+	 * 
+	 * @return IsVetted
+	 */
+	public boolean isVetted() {
+		Object oo = get_Value(COLUMNNAME_IsVetted);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	/**
+	 * Set Waiting For Vetting.
+	 * 
+	 * @param IsWaitingForVetting Waiting For Vetting
+	 */
+	public void setIsWaitingForVetting(boolean IsWaitingForVetting) {
+		set_Value(COLUMNNAME_IsWaitingForVetting, Boolean.valueOf(IsWaitingForVetting));
+	}
+
+	/**
+	 * Get Waiting For Vetting.
+	 * 
+	 * @return Waiting For Vetting
+	 */
+	public boolean isWaitingForVetting() {
+		Object oo = get_Value(COLUMNNAME_IsWaitingForVetting);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	/**
+	 * Set Reason for Not Vetted.
+	 * 
+	 * @param NotVettedReason Reason for Not Vetted
+	 */
+	public void setNotVettedReason(String NotVettedReason) {
+		set_Value(COLUMNNAME_NotVettedReason, NotVettedReason);
+	}
+
+	/**
+	 * Get Reason for Not Vetted.
+	 * 
+	 * @return Reason for Not Vetted
+	 */
+	public String getNotVettedReason() {
+		return (String) get_Value(COLUMNNAME_NotVettedReason);
+	}
+
+	/**
+	 * Set Vettedby_ID.
+	 * 
+	 * @param Vettedby_ID Vettedby_ID
+	 */
+	public void setVettedby_ID(int Vettedby_ID) {
+		if (Vettedby_ID < 1)
+			set_Value(COLUMNNAME_Vettedby_ID, null);
+		else
+			set_Value(COLUMNNAME_Vettedby_ID, Integer.valueOf(Vettedby_ID));
+	}
+
+	/**
+	 * Get Vettedby_ID.
+	 * 
+	 * @return Vettedby_ID
+	 */
+	public int getVettedby_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_Vettedby_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
+
+	/**
+	 * Set Response Date.
+	 * 
+	 * @param DateResponse Date of the Response
+	 */
+	public void setDateResponse(Timestamp DateResponse) {
+		set_Value(COLUMNNAME_DateResponse, DateResponse);
+	}
+
+	/**
+	 * Get Response Date.
+	 * 
+	 * @return Date of the Response
+	 */
+	public Timestamp getDateResponse() {
+		return (Timestamp) get_Value(COLUMNNAME_DateResponse);
+	}
+
+	/**
+	 * Set Waiting For Vetting.
+	 * 
+	 * @param IsHold Waiting For Vetting
+	 */
+	public void setIsHold(boolean IsHold) {
+		set_Value(COLUMNNAME_IsHold, Boolean.valueOf(IsHold));
+	}
+
+	/**
+	 * Get Waiting For Vetting.
+	 * 
+	 * @return Waiting For Vetting
+	 */
+	public boolean IsHold() {
+		Object oo = get_Value(COLUMNNAME_IsHold);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	/**
+	 * Set Comment/HoldMessage.
+	 * 
+	 * @param HoldMessage Comment or Hint
+	 */
+	public void setHoldMessage(String HoldMessage) {
+		set_Value(COLUMNNAME_HoldMessage, HoldMessage);
+	}
+
+	/**
+	 * Get Comment/HoldMessage.
+	 * 
+	 * @return Comment or Hint
+	 */
+	public String getHoldMessage() {
+		return (String) get_Value(COLUMNNAME_HoldMessage);
+	}
 }

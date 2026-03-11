@@ -63,7 +63,7 @@ import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.DialogEvents;
@@ -86,7 +86,9 @@ import org.compiere.model.MAttributeInstance;
 import org.compiere.model.MAttributeSet;
 import org.compiere.model.MAttributeSetInstance;
 import org.compiere.model.MBPartner;
-import org.compiere.model.MBillChecking;
+import org.sysnova.model.MBillChecking;
+import org.sysnova.model.MMovementExt;
+import org.sysnova.model.MMovementLineExt;
 import org.compiere.model.MDocType;
 import org.compiere.model.MInOutLine;
 import org.compiere.model.MInvoice;
@@ -109,8 +111,8 @@ import org.compiere.model.MUser;
 import org.compiere.model.MWarehouse;
 import org.compiere.model.X_M_Batch;
 import org.compiere.model.X_M_BatchLine;
-import org.compiere.model.X_T_Requisition;
-import org.compiere.model.X_T_RequisitionLine;
+import org.sysnova.model.X_T_Requisition;
+import org.sysnova.model.X_T_RequisitionLine;
 import org.compiere.print.ReportCtl;
 import org.compiere.print.ReportEngine;
 import org.compiere.process.ProcessInfo;
@@ -122,6 +124,7 @@ import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.CBFConvertToKg;
 import org.sysnova.webui.factory.ContractFarmMovement;
 import org.sysnova.webui.factory.MaterialMovementWithTransitWH;
@@ -137,8 +140,7 @@ import org.zkoss.zul.Hbox;
 import org.zkoss.zul.Radio;
 import org.zkoss.zul.Radiogroup;
 
-import test.functional.MProductTest;
-
+ 
 public class WTradingMovement extends ContractFarmMovement implements IFormController, EventListener, ValueChangeListener {
 	private static final long serialVersionUID = 1L;
 	private CustomForm form = new CustomForm();
@@ -2226,8 +2228,8 @@ public class WTradingMovement extends ContractFarmMovement implements IFormContr
 		}
 		
 
-		MMovement mMovement = null;
-		MMovement umMovement = null;
+		MMovementExt mMovement = null;
+		MMovementExt umMovement = null;
 		boolean isMovementCreated = false;
 		boolean isSecondMovementCreated = false;
 		BigDecimal TotalQty = Env.ZERO;
@@ -2390,7 +2392,7 @@ public class WTradingMovement extends ContractFarmMovement implements IFormContr
 					String productionName = "TradingMeatConversion-" + now;
 					mp.setName(productionName);
 					mp.setMovementDate(DateTrx);
-					mp.setIsCreated(true);
+					mp.set_ValueOfColumn("IsCreated", true);
 					mp.setAD_Org_ID(AD_Org_ID);
 					mp.setIsUseProductionPlan(true);
 					// mp.setIsCreated("Y");
@@ -2522,7 +2524,7 @@ public class WTradingMovement extends ContractFarmMovement implements IFormContr
 					
 					if(is_save) {						
 						//from move 
-						mMovement = new MMovement(Env.getCtx(), 0, get_TrxName());
+						mMovement = new MMovementExt(Env.getCtx(), 0, get_TrxName());
 						mMovement.setDescription(descriptn+"\n\nM_Production_ID:"+M_Production_ID);
 						C_DocType_ID = 1000022;// Material Movement
 						mMovement.setMovementDate(DateTrx);
@@ -2571,8 +2573,8 @@ public class WTradingMovement extends ContractFarmMovement implements IFormContr
 							mMovemenDocumentNo = mMovement.getDocumentNo();
 						}
 						
-						MMovementLine mMovementLine = null;
-						mMovementLine = new MMovementLine(mMovement);
+						MMovementLineExt mMovementLine = null;
+						mMovementLine = new MMovementLineExt(mMovement);
 						mMovementLine.setM_Product_ID(Req_M_Product_ID);
 						mMovementLine.setM_Locator_ID(m_locatorFrom_id);
 
@@ -2601,7 +2603,7 @@ public class WTradingMovement extends ContractFarmMovement implements IFormContr
 						// ===================second move================//
 						if (is_save == true && !isSameWH  ) {
 							if (!isSecondMovementCreated) {
-								umMovement = new MMovement(Env.getCtx(), 0, get_TrxName());
+								umMovement = new MMovementExt(Env.getCtx(), 0, get_TrxName());
 								umMovement.setDescription(descriptn);
 								C_DocType_ID = 1000022;// Material Movement
 								umMovement.setMovementDate(DateTrx);
@@ -2632,9 +2634,9 @@ public class WTradingMovement extends ContractFarmMovement implements IFormContr
 								}
 							}
 							if (is_save == true) {
-								MMovementLine umMovementLine = null;
+								MMovementLineExt umMovementLine = null;
 								if (m_qty.compareTo(Env.ZERO) == 1) {
-									umMovementLine = new MMovementLine(umMovement);
+									umMovementLine = new MMovementLineExt(umMovement);
 									umMovementLine.setM_Product_ID(Req_M_Product_ID);
 									umMovementLine.setM_Locator_ID(locatorTo_ID);
 									umMovementLine.setM_AttributeSetInstance_ID(Produced_M_AttributeSetInstance_ID);
@@ -2857,8 +2859,8 @@ public class WTradingMovement extends ContractFarmMovement implements IFormContr
 		}
 		
 
-		MMovement mMovement = null;
-		MMovement umMovement = null;
+		MMovementExt mMovement = null;
+		MMovementExt umMovement = null;
 		boolean isMovementCreated = false;
 		boolean isSecondMovementCreated = false;
 		BigDecimal TotalQty = Env.ZERO;
@@ -3088,7 +3090,7 @@ public class WTradingMovement extends ContractFarmMovement implements IFormContr
 					String productionName = "TradingMeatConversion-" + now;
 					mp.setName(productionName);
 					mp.setMovementDate(DateTrx);
-					mp.setIsCreated(true);
+					mp.set_ValueOfColumn("IsCreated", true);
 					mp.setAD_Org_ID(AD_Org_ID);
 					mp.setIsUseProductionPlan(true);
 					// mp.setIsCreated("Y");
@@ -3396,7 +3398,7 @@ public class WTradingMovement extends ContractFarmMovement implements IFormContr
 					
 					if(is_save) {						
 						//from move 
-						mMovement = new MMovement(Env.getCtx(), 0, get_TrxName());
+						mMovement = new MMovementExt(Env.getCtx(), 0, get_TrxName());
 						mMovement.setDescription(descriptn+"\n\nM_Production_ID:"+M_Production_ID);
 						C_DocType_ID = 1000022;// Material Movement
 						mMovement.setMovementDate(DateTrx);
@@ -3445,8 +3447,8 @@ public class WTradingMovement extends ContractFarmMovement implements IFormContr
 							mMovemenDocumentNo = mMovement.getDocumentNo();
 						}
 						
-						MMovementLine mMovementLine = null;
-						mMovementLine = new MMovementLine(mMovement);
+						MMovementLineExt mMovementLine = null;
+						mMovementLine = new MMovementLineExt(mMovement);
 						mMovementLine.setM_Product_ID(Req_M_Product_ID);
 						mMovementLine.setM_Locator_ID(m_locatorFrom_id);
 
@@ -3475,7 +3477,7 @@ public class WTradingMovement extends ContractFarmMovement implements IFormContr
 						// ===================second move================//
 						if (is_save == true && !isSameWH  ) {
 							if (!isSecondMovementCreated) {
-								umMovement = new MMovement(Env.getCtx(), 0, get_TrxName());
+								umMovement = new MMovementExt(Env.getCtx(), 0, get_TrxName());
 								umMovement.setDescription(descriptn);
 								C_DocType_ID = 1000022;// Material Movement
 								umMovement.setMovementDate(DateTrx);
@@ -3506,9 +3508,9 @@ public class WTradingMovement extends ContractFarmMovement implements IFormContr
 								}
 							}
 							if (is_save == true) {
-								MMovementLine umMovementLine = null;
+								MMovementLineExt umMovementLine = null;
 								if (m_qty.compareTo(Env.ZERO) == 1) {
-									umMovementLine = new MMovementLine(umMovement);
+									umMovementLine = new MMovementLineExt(umMovement);
 									umMovementLine.setM_Product_ID(Req_M_Product_ID);
 									umMovementLine.setM_Locator_ID(locatorTo_ID);
 									umMovementLine.setM_AttributeSetInstance_ID(Produced_M_AttributeSetInstance_ID);

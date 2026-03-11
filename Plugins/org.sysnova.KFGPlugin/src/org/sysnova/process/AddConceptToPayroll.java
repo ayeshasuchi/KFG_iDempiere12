@@ -14,17 +14,17 @@
  * Contributor(s): Oscar Gómez  www.e-evolution.com                           *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-//package org.eevolution.process;
+//package org.sysnova.process;
 //org.eevolution.process.AddConceptToPayroll
 
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.sql.PreparedStatement;
 import java.util.logging.Level;
 import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
-import org.eevolution.model.MHRPayrollConcept;
+import org.sysnova.model.MHRPayrollConcept;
 
 import java.sql.ResultSet;
 

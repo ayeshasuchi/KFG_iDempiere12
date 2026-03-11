@@ -61,8 +61,8 @@ import org.compiere.model.MPInstance;
 import org.compiere.model.MPInstancePara;
 import org.compiere.model.MPaymentTerm;
 import org.compiere.model.MUser;
-import org.compiere.model.X_T_Bill_Checking;
-import org.compiere.model.X_T_Bill_MR;
+import org.sysnova.model.X_T_Bill_Checking;
+import org.sysnova.model.X_T_Bill_MR;
 import org.compiere.process.ProcessInfo;
 
 import org.compiere.util.CLogger;

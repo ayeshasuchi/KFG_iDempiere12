@@ -11,7 +11,7 @@
  * For the text or an alternative of this public license, you may reach us    *
  * Copyright (C) 2003-2008 e-Evolution,SC. All Rights Reserved.               *
  *****************************************************************************/
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -31,7 +31,7 @@ import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.X_HR_Biosecurity;
+import org.sysnova.model.X_HR_Biosecurity;
 import java.util.Calendar;
 
 /**

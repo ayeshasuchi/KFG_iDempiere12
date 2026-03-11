@@ -861,7 +861,8 @@ public class WBatchCloseing extends Batchcloseing implements IFormController, Ev
 			MInOut m= new MInOut(Env.getCtx(), oline.getM_InOut_ID(), null);
 			BigDecimal isQty=(BigDecimal) (line1.get(3));
 			if (commitok==true){
-				oline.setisBatchclosing(true);
+				oline.set_ValueOfColumn("isBatchclosing", true);
+				//oline.setisBatchclosing(true);
 				if(!oline.save())
 				{
 					commitok=false;
@@ -1111,7 +1112,8 @@ public class WBatchCloseing extends Batchcloseing implements IFormController, Ev
 			}
 			
 			if (commitok==true){
-				oline.setisBatchclosing(true);
+				oline.set_ValueOfColumn("isBatchclosing", true);
+				//oline.setisBatchclosing(true);
 				if(!oline.save())
 				{
 					commitok=false;

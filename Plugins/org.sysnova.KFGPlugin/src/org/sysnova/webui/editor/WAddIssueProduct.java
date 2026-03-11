@@ -194,8 +194,7 @@ public class WAddIssueProduct extends Window implements EventListener, ValueChan
 			
 			Center center = new Center();
 			center.setParent(mainLayout);
-			center.setFlex(true);
-			center.appendChild(centerPanel);
+ 			center.appendChild(centerPanel);
 
 			centerPanel.appendChild(centerLayout);
 			centerPanel.appendChild(productLayout);

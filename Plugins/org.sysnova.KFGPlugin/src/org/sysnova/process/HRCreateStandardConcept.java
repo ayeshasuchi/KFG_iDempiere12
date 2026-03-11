@@ -14,8 +14,8 @@
  * Contributor(s): Oscar Gómez  www.e-evolution.com                           *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-//package org.eevolution.process;
-package org.eevolution.process;
+//package org.sysnova.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -27,14 +27,13 @@ import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Msg;
-import org.eevolution.model.MHRConcept;
-import org.eevolution.model.MHRMovement;
-import org.eevolution.model.MHRYear;
-import org.eevolution.model.X_HR_Attendance;
-import org.eevolution.model.MHRAttendance;
-import org.eevolution.model.X_HR_Concept;
-import org.eevolution.model.X_HR_Employee;
-
+import org.sysnova.model.MHRConcept;
+import org.sysnova.model.MHREmployee;
+import org.sysnova.model.MHRMovement;
+import org.sysnova.model.MHRYear;
+import org.sysnova.model.X_HR_Attendance;
+import org.sysnova.model.MHRAttendance;
+ 
 /**
  *	Create Periods of Payroll
  *	
@@ -87,29 +86,29 @@ public class HRCreateStandardConcept extends SvrProcess
 			 */ 
 			String sql = "";
 			if( i == 0)
-				sql = "select hr_concept_id from hr_concept where name = 'Basic' and hr_employee_group = '"+X_HR_Employee.HR_EMPLOYEE_GROUP_Management+"'";
+				sql = "select hr_concept_id from hr_concept where name = 'Basic' and hr_employee_group = '"+MHREmployee.HR_EMPLOYEE_GROUP_Management+"'";
 			else if(i == 1)
-				sql = "select hr_concept_id from hr_concept where name = 'Basic' and hr_employee_group = '"+X_HR_Employee.HR_EMPLOYEE_GROUP_NonManagement+"'";
+				sql = "select hr_concept_id from hr_concept where name = 'Basic' and hr_employee_group = '"+MHREmployee.HR_EMPLOYEE_GROUP_NonManagement+"'";
 			int no = DB.getSQLValue(get_TrxName(), sql.toString());
 			if(no < 0) 
 			{
 				
-				X_HR_Concept concept = new X_HR_Concept(getCtx(),0,get_TrxName());
+				MHRConcept concept = new MHRConcept(getCtx(),0,get_TrxName());
 				concept.setAD_Org_ID(0);
 				if(i == 0)
 				{
 					concept.setValue(Concept_Type_Basic+"_"+Employee_Group_MS);
-					concept.setHR_Employee_Group(X_HR_Employee.HR_EMPLOYEE_GROUP_Management); //Employee group
+					concept.setHR_Employee_Group(MHREmployee.HR_EMPLOYEE_GROUP_Management); //Employee group
 				}
 				else if(i==1)
 				{
 					concept.setValue(Concept_Type_Basic+"_"+Employee_Group_NMS);
-					concept.setHR_Employee_Group(X_HR_Employee.HR_EMPLOYEE_GROUP_NonManagement); //Employee group
+					concept.setHR_Employee_Group(MHREmployee.HR_EMPLOYEE_GROUP_NonManagement); //Employee group
 				}
 				concept.setName(Concept_Type_Basic);
-				concept.setType(X_HR_Concept.TYPE_Basic);
-				concept.setAccountSign(X_HR_Concept.ACCOUNTSIGN_Debit);
-				concept.setColumnType(X_HR_Concept.COLUMNTYPE_Amount);
+				concept.setType(MHRConcept.TYPE_Basic);
+				concept.setAccountSign(MHRConcept.ACCOUNTSIGN_Debit);
+				concept.setColumnType(MHRConcept.COLUMNTYPE_Amount);
 				concept.setIsEmployee(true);
 				
 				if(!concept.save())
@@ -127,29 +126,29 @@ public class HRCreateStandardConcept extends SvrProcess
 			 * Check House Rent Concept of Management staff is created
 			 */
 			if(i==0)
-				sql = "select hr_concept_id from hr_concept where name = 'House Rent' and hr_employee_group = '"+X_HR_Employee.HR_EMPLOYEE_GROUP_Management+"'";
+				sql = "select hr_concept_id from hr_concept where name = 'House Rent' and hr_employee_group = '"+MHREmployee.HR_EMPLOYEE_GROUP_Management+"'";
 			else if (i==1)
-				sql = "select hr_concept_id from hr_concept where name = 'House Rent' and hr_employee_group = '"+X_HR_Employee.HR_EMPLOYEE_GROUP_NonManagement+"'";
+				sql = "select hr_concept_id from hr_concept where name = 'House Rent' and hr_employee_group = '"+MHREmployee.HR_EMPLOYEE_GROUP_NonManagement+"'";
 
 			if(no < 0) //No House Rent defined , create one
 			{
 				
-				X_HR_Concept concept = new X_HR_Concept(getCtx(),0,get_TrxName());
+				MHRConcept concept = new MHRConcept(getCtx(),0,get_TrxName());
 				concept.setAD_Org_ID(0);
 				if(i == 0)
 				{
 					concept.setValue(Concept_Type_HouseRent+"_"+Employee_Group_MS);
-					concept.setHR_Employee_Group(X_HR_Employee.HR_EMPLOYEE_GROUP_Management); //Employee group
+					concept.setHR_Employee_Group(MHREmployee.HR_EMPLOYEE_GROUP_Management); //Employee group
 				}
 				else if (i==1)
 				{
 					concept.setValue(Concept_Type_HouseRent+"_"+Employee_Group_NMS);
-					concept.setHR_Employee_Group(X_HR_Employee.HR_EMPLOYEE_GROUP_NonManagement); //Employee group
+					concept.setHR_Employee_Group(MHREmployee.HR_EMPLOYEE_GROUP_NonManagement); //Employee group
 				}
 				concept.setName(Concept_Type_HouseRent);
-				concept.setType(X_HR_Concept.TYPE_PercentageOfBasic);
-				concept.setAccountSign(X_HR_Concept.ACCOUNTSIGN_Debit);
-				concept.setColumnType(X_HR_Concept.COLUMNTYPE_Amount);
+				concept.setType(MHRConcept.TYPE_PercentageOfBasic);
+				concept.setAccountSign(MHRConcept.ACCOUNTSIGN_Debit);
+				concept.setColumnType(MHRConcept.COLUMNTYPE_Amount);
 				concept.setIsEmployee(false);
 				
 				if(!concept.save())
@@ -167,29 +166,29 @@ public class HRCreateStandardConcept extends SvrProcess
 			 * Check Medical Concept of Management staff is created
 			 */
 			if(i==0)
-				sql = "select hr_concept_id from hr_concept where name = 'Medical' and hr_employee_group = '"+X_HR_Employee.HR_EMPLOYEE_GROUP_Management+"'";
+				sql = "select hr_concept_id from hr_concept where name = 'Medical' and hr_employee_group = '"+MHREmployee.HR_EMPLOYEE_GROUP_Management+"'";
 			else if(i==1)
-				sql = "select hr_concept_id from hr_concept where name = 'Medical' and hr_employee_group = '"+X_HR_Employee.HR_EMPLOYEE_GROUP_NonManagement+"'";
+				sql = "select hr_concept_id from hr_concept where name = 'Medical' and hr_employee_group = '"+MHREmployee.HR_EMPLOYEE_GROUP_NonManagement+"'";
 			
 			no = DB.getSQLValue(get_TrxName(), sql.toString());
 			if(no < 0) //No House Rent defined , create one
 			{
-				X_HR_Concept concept = new X_HR_Concept(getCtx(),0,get_TrxName());
+				MHRConcept concept = new MHRConcept(getCtx(),0,get_TrxName());
 				concept.setAD_Org_ID(0);
 				if(i == 0)
 				{
 					concept.setValue(Concept_Type_Medical+"_"+Employee_Group_MS);
-					concept.setHR_Employee_Group(X_HR_Employee.HR_EMPLOYEE_GROUP_Management); //Employee group
+					concept.setHR_Employee_Group(MHREmployee.HR_EMPLOYEE_GROUP_Management); //Employee group
 				}
 				else if (i ==1)
 				{
 					concept.setValue(Concept_Type_Medical+"_"+Employee_Group_NMS);
-					concept.setHR_Employee_Group(X_HR_Employee.HR_EMPLOYEE_GROUP_NonManagement); //Employee group
+					concept.setHR_Employee_Group(MHREmployee.HR_EMPLOYEE_GROUP_NonManagement); //Employee group
 				}
 				concept.setName(Concept_Type_Medical);
-				concept.setType(X_HR_Concept.TYPE_PercentageOfBasic);
-				concept.setAccountSign(X_HR_Concept.ACCOUNTSIGN_Debit);
-				concept.setColumnType(X_HR_Concept.COLUMNTYPE_Amount);
+				concept.setType(MHRConcept.TYPE_PercentageOfBasic);
+				concept.setAccountSign(MHRConcept.ACCOUNTSIGN_Debit);
+				concept.setColumnType(MHRConcept.COLUMNTYPE_Amount);
 				concept.setIsEmployee(false);
 				
 				if(!concept.save())
@@ -207,29 +206,29 @@ public class HRCreateStandardConcept extends SvrProcess
 			 * Check Conveyance Concept is created
 			 */
 			if(i == 0)
-				sql = "select hr_concept_id from hr_concept where name = 'Conveyance' and hr_employee_group = '"+X_HR_Employee.HR_EMPLOYEE_GROUP_Management+"'";
+				sql = "select hr_concept_id from hr_concept where name = 'Conveyance' and hr_employee_group = '"+MHREmployee.HR_EMPLOYEE_GROUP_Management+"'";
 			else if(i == 1)
-				sql = "select hr_concept_id from hr_concept where name = 'Conveyance' and hr_employee_group = '"+X_HR_Employee.HR_EMPLOYEE_GROUP_NonManagement+"'";
+				sql = "select hr_concept_id from hr_concept where name = 'Conveyance' and hr_employee_group = '"+MHREmployee.HR_EMPLOYEE_GROUP_NonManagement+"'";
 			
 			no = DB.getSQLValue(get_TrxName(), sql.toString());
 			if(no < 0) //No House Rent defined , create one
 			{
-				X_HR_Concept concept = new X_HR_Concept(getCtx(),0,get_TrxName());
+				MHRConcept concept = new MHRConcept(getCtx(),0,get_TrxName());
 				concept.setAD_Org_ID(concept.getAD_Org_ID());
 				if(i == 0)
 				{
 					concept.setValue(Concept_Type_Conveyance+"_"+Employee_Group_MS);
-					concept.setHR_Employee_Group(X_HR_Employee.HR_EMPLOYEE_GROUP_Management); //Employee group (Management)
+					concept.setHR_Employee_Group(MHREmployee.HR_EMPLOYEE_GROUP_Management); //Employee group (Management)
 				}
 				else if(i==1)
 				{
 					concept.setValue(Concept_Type_Conveyance+"_"+Employee_Group_NMS);
-					concept.setHR_Employee_Group(X_HR_Employee.HR_EMPLOYEE_GROUP_NonManagement); //Employee group (Management)
+					concept.setHR_Employee_Group(MHREmployee.HR_EMPLOYEE_GROUP_NonManagement); //Employee group (Management)
 				}
 				concept.setName(Concept_Type_Conveyance);
-				concept.setType(X_HR_Concept.TYPE_PercentageOfBasic);
-				concept.setAccountSign(X_HR_Concept.ACCOUNTSIGN_Debit);
-				concept.setColumnType(X_HR_Concept.COLUMNTYPE_Amount);
+				concept.setType(MHRConcept.TYPE_PercentageOfBasic);
+				concept.setAccountSign(MHRConcept.ACCOUNTSIGN_Debit);
+				concept.setColumnType(MHRConcept.COLUMNTYPE_Amount);
 				concept.setIsEmployee(false);
 				
 				
@@ -250,19 +249,19 @@ public class HRCreateStandardConcept extends SvrProcess
 			
 			if(i == 0)
 			{
-				sql = "select hr_concept_id from hr_concept where name = 'Others' and hr_employee_group = '"+X_HR_Employee.HR_EMPLOYEE_GROUP_Management+"'";
+				sql = "select hr_concept_id from hr_concept where name = 'Others' and hr_employee_group = '"+MHREmployee.HR_EMPLOYEE_GROUP_Management+"'";
 				no = DB.getSQLValue(get_TrxName(), sql.toString());
 				if(no < 0) 
 				{
-					X_HR_Concept concept = new X_HR_Concept(getCtx(),0,get_TrxName());
+					MHRConcept concept = new MHRConcept(getCtx(),0,get_TrxName());
 					concept.setAD_Org_ID(concept.getAD_Org_ID());
 					concept.setValue(Concept_Type_Others+"_"+Employee_Group_MS);
 					concept.setName(Concept_Type_Others);
-					concept.setType(X_HR_Concept.TYPE_PercentageOfBasic);
-					concept.setAccountSign(X_HR_Concept.ACCOUNTSIGN_Debit);
-					concept.setColumnType(X_HR_Concept.COLUMNTYPE_Amount);
+					concept.setType(MHRConcept.TYPE_PercentageOfBasic);
+					concept.setAccountSign(MHRConcept.ACCOUNTSIGN_Debit);
+					concept.setColumnType(MHRConcept.COLUMNTYPE_Amount);
 					concept.setIsEmployee(false);
-					concept.setHR_Employee_Group(X_HR_Employee.HR_EMPLOYEE_GROUP_Management); //Employee group
+					concept.setHR_Employee_Group(MHREmployee.HR_EMPLOYEE_GROUP_Management); //Employee group
 					
 					if(!concept.save())
 					{
@@ -276,19 +275,19 @@ public class HRCreateStandardConcept extends SvrProcess
 			}
 			if(i == 1)
 			{
-				sql = "select hr_concept_id from hr_concept where name = 'Education' and hr_employee_group = '"+X_HR_Employee.HR_EMPLOYEE_GROUP_NonManagement+"'";
+				sql = "select hr_concept_id from hr_concept where name = 'Education' and hr_employee_group = '"+MHREmployee.HR_EMPLOYEE_GROUP_NonManagement+"'";
 				no = DB.getSQLValue(get_TrxName(), sql.toString());
 				if(no < 0) 
 				{
-					X_HR_Concept concept = new X_HR_Concept(getCtx(),0,get_TrxName());
+					MHRConcept concept = new MHRConcept(getCtx(),0,get_TrxName());
 					concept.setAD_Org_ID(concept.getAD_Org_ID());
 					concept.setValue(Concept_Type_Education+"_"+Employee_Group_NMS);
 					concept.setName(Concept_Type_Education);
-					concept.setType(X_HR_Concept.TYPE_PercentageOfBasic);
-					concept.setAccountSign(X_HR_Concept.ACCOUNTSIGN_Debit);
-					concept.setColumnType(X_HR_Concept.COLUMNTYPE_Amount);
+					concept.setType(MHRConcept.TYPE_PercentageOfBasic);
+					concept.setAccountSign(MHRConcept.ACCOUNTSIGN_Debit);
+					concept.setColumnType(MHRConcept.COLUMNTYPE_Amount);
 					concept.setIsEmployee(false);
-					concept.setHR_Employee_Group(X_HR_Employee.HR_EMPLOYEE_GROUP_NonManagement); //Employee group
+					concept.setHR_Employee_Group(MHREmployee.HR_EMPLOYEE_GROUP_NonManagement); //Employee group
 					
 					if(!concept.save())
 					{

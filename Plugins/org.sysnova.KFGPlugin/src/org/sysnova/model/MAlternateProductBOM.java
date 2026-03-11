@@ -1,8 +1,9 @@
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.sql.ResultSet;
 import java.util.Properties;
 
+import org.compiere.model.MProduct;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 

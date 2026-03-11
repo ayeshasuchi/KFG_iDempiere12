@@ -242,4 +242,27 @@ public class MInventoryLineExt extends MInventoryLine {
 	} //
 
 	// ##################### End: T20 ####################
+	
+	public static final String COLUMNNAME_MP_OT_Resource_ID = "MP_OT_Resource_ID";
+	/*
+	 * by ayesha@29sept2024@for report
+	 */
+	public void setMP_OT_Resource_ID(int MP_OT_Resource_ID) {
+		if (MP_OT_Resource_ID < 1)
+			set_ValueNoCheck(COLUMNNAME_MP_OT_Resource_ID, null);
+		else
+			set_ValueNoCheck(COLUMNNAME_MP_OT_Resource_ID,Integer.valueOf(MP_OT_Resource_ID));
+	}
+
+	/**
+	 * Get MP_OT_Resource.
+	 * 
+	 * @return MP_OT_Resource
+	 */
+	public int getMP_OT_Resource_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_MP_OT_Resource_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
 }

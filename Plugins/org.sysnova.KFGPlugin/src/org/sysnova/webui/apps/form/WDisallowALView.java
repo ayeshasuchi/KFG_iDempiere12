@@ -98,8 +98,8 @@ import org.compiere.util.DisplayType;
 import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Trx;
-import org.eevolution.model.MHREmployee;
-import org.eevolution.model.X_HR_Period;
+import org.sysnova.model.MHREmployee;
+import org.sysnova.model.MHRPeriod;
 import org.sysnova.model.X_T_DisallowAL;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -108,8 +108,7 @@ import org.zkoss.zk.ui.util.Clients;
 import org.zkoss.zul.Caption;
 import org.zkoss.zul.Groupbox;
 import org.zkoss.zul.Radio;
-import org.adempiere.model.MPromotionReward;
-import org.adempiere.webui.apps.AEnv;
+ import org.adempiere.webui.apps.AEnv;
 
 /*
  * by ayesha
@@ -253,7 +252,7 @@ public class WDisallowALView extends Window implements EventListener, ValueChang
 		row1 = rows.newRow();
 		row1.setStyle("border-width:0.1px;background:#F0F8FF");
 
-		X_HR_Period pr = new X_HR_Period(Env.getCtx(), m_period_ID, null);
+		MHRPeriod pr = new MHRPeriod(Env.getCtx(), m_period_ID, null);
 		
 		row1.appendCellChild(new Label(), 3);
 		

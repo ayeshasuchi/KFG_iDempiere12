@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -15,8 +15,8 @@ import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.X_HR_Attendance;
-import org.eevolution.model.X_HR_HOSwSummery;
+import org.sysnova.model.X_HR_Attendance;
+import org.sysnova.model.X_HR_HOSwSummery;
 /**
  * GetAttendance-Apr16-2014
  * 

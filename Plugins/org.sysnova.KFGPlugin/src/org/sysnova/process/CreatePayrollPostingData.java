@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -15,7 +15,7 @@ import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.eevolution.model.X_HR_Period;
-import org.eevolution.model.X_T_HR_PayrollPostingData;
+import org.sysnova.model.X_T_HR_PayrollPostingData;
 
 public class CreatePayrollPostingData  extends SvrProcess {
 

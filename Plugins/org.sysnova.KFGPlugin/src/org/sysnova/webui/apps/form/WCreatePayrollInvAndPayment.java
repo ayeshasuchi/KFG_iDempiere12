@@ -49,15 +49,16 @@ import org.compiere.model.MLookupFactory;
 import org.compiere.model.MOrg;
 import org.compiere.model.MPayment;
 import org.compiere.model.MPeriod;
-import org.compiere.model.X_T_PayrollProvision;
+import org.sysnova.model.MHRPeriod;
+import org.sysnova.model.MInvoiceLineExt;
+import org.sysnova.model.X_T_PayrollProvision;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
 import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Trx;
-import org.eevolution.model.X_HR_Period;
-import org.sysnova.webui.factory.EditBillInvoiceFinancing;
+ import org.sysnova.webui.factory.EditBillInvoiceFinancing;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
 import org.zkoss.zk.ui.event.Events;
@@ -555,7 +556,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 			e.printStackTrace();
 		}
 		
-		X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,null);
+		MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,null);
 		if(hrPeriod.getC_Period_ID() <= 0) {
 			FDialog.error(m_WindowNo, form, "Error", " Period not found on Selected HR Period.");
 			return;
@@ -1284,7 +1285,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 		}
 		
 		
-		X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,null);
+		MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,null);
 		if(hrPeriod.getC_Period_ID() <= 0) {
 			FDialog.error(m_WindowNo, form, "Error", " Period not found on Selected HR Period.");
 			return;
@@ -2305,7 +2306,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 			if(withhold_charge_ID > 0 && withHoldTax_Amt.compareTo(Env.ZERO) != 0) {
 				invAmt=invAmt.add(withHoldTax_Amt.negate());
 			}
-			MInvoiceLine invl=new MInvoiceLine(Env.getCtx(), 0, get_TrxName());
+			MInvoiceLineExt invl=new MInvoiceLineExt(Env.getCtx(), 0, get_TrxName());
 			invl.setC_Invoice_ID(inv.getC_Invoice_ID());
 			invl.setAD_Org_ID(org_ID);
 			if(salaryPayable_Prod_ID > 0)
@@ -2331,7 +2332,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 			}
 			
 			if(withhold_charge_ID > 0 && withHoldTax_Amt.compareTo(Env.ZERO) != 0) {
-				MInvoiceLine w_invl=new MInvoiceLine(Env.getCtx(), 0, get_TrxName());
+				MInvoiceLineExt w_invl=new MInvoiceLineExt(Env.getCtx(), 0, get_TrxName());
 				w_invl.setC_Invoice_ID(inv.getC_Invoice_ID());
 				w_invl.setAD_Org_ID(org_ID);
 				//w_invl.setC_Charge_ID(withhold_charge_ID);
@@ -2449,7 +2450,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 		cash.setAD_Org_ID(parent_org_id);
 		cash.setC_CashBook_ID(c_cashbook_id);
 		cash.setName("salary for the period: "+periodName);
-		cash.setC_BPartner_ID(bp_ID); 
+		cash.set_ValueOfColumn("C_BPartner_ID",bp_ID); //cash.setC_BPartner_ID(bp_ID); 
 		cash.setDateAcct(docDate);
 		cash.setStatementDate(docDate);
 		cash.setDescription("Payroll salary for the period: "+periodName);
@@ -2618,7 +2619,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 
 	{		
 		boolean isEmpProvisionCommit=true;
-		X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,get_TrxName());
+		MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,get_TrxName());
 		MOrg org= new MOrg (Env.getCtx(),org_id,get_TrxName());
 
 		if(amount.compareTo(Env.ZERO) != 0) {
@@ -2658,7 +2659,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 		
 		int batch_ID=0;
 		
-		X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,null);
+		MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,null);
 		Timestamp docDate=new Timestamp(System.currentTimeMillis());
 		
 		int provisionPayableAcct_ID = getProvisionPayableAcct_ID(provisionPayable_Element);
@@ -3063,7 +3064,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 			,String linedesc)
 	{		
 		boolean isJournalLineCommit=true;
-		X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,get_TrxName());
+		MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,get_TrxName());
 		MOrg org= new MOrg (Env.getCtx(),org_id,get_TrxName());
 
 		if(amount.compareTo(Env.ZERO) != 0) {

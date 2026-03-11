@@ -115,4 +115,50 @@ public class MInOutExt extends MInOut{
 	}	
 	//Rifat End Landed cost
 
+	public static final String COLUMNNAME_Vehicle_Reg_No = "Vehicle_Reg_No";	 	
+	public static final String COLUMNNAME_Vehicle_Type = "Vehicle_Type";
+    public static final String COLUMNNAME_LoadUnLoad_BP_ID = "LoadUnLoad_BP_ID";
+
+	public void setVehicle_Reg_No(String Vehicle_Reg_No) {
+		set_Value (COLUMNNAME_Vehicle_Reg_No, Vehicle_Reg_No);
+		
+	}
+
+ 	public String getVehicle_Reg_No() {
+		return (String)get_Value(COLUMNNAME_Vehicle_Reg_No);
+	}
+
+ 	public void setVehicle_Type(String Vehicle_Type) {
+		set_Value (COLUMNNAME_Vehicle_Type, Vehicle_Type);
+		
+	}
+
+ 	public String getVehicle_Type() {
+		return (String)get_Value(COLUMNNAME_Vehicle_Type);
+	}
+	
+	/** Set Business Partner .
+	@param LoadUnLoad_BP_ID
+	Identifies a Business Partner
+        */
+	public void setLoadUnLoad_BP_ID (int LoadUnLoad_BP_ID)
+	{
+		if (LoadUnLoad_BP_ID < 1) 
+			set_Value (COLUMNNAME_LoadUnLoad_BP_ID, null);
+		else 
+			set_Value (COLUMNNAME_LoadUnLoad_BP_ID, Integer.valueOf(LoadUnLoad_BP_ID));
+	}
+	
+	/** Get Business Partner .
+		@return Identifies a Business Partner
+	  */
+	public int getLoadUnLoad_BP_ID () 
+	{
+		Integer ii = (Integer)get_Value(COLUMNNAME_LoadUnLoad_BP_ID);
+		if (ii == null)
+			 return 0;
+		return ii.intValue();
+	}
+
+    
 }

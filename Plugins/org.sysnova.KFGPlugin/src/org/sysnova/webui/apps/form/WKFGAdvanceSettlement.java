@@ -54,6 +54,7 @@ import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
+import org.sysnova.model.MCashLineExt;
 import org.sysnova.webui.factory.KFGAdvanceSettlement;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -1435,7 +1436,7 @@ public class WKFGAdvanceSettlement extends KFGAdvanceSettlement implements IForm
 			cash.setDateAcct(DateTrx);
 			cash.setStatementDate(DateTrx);
 			cash.setC_CashBook_ID(C_CashBook_ID);
-			cash.setC_BPartner_ID(cashOld.getC_BPartner_ID());
+			cash.set_ValueOfColumn("C_BPartner_ID", cashOld.get_ValueAsInt("C_BPartner_ID")); //cash.setC_BPartner_ID(cashOld.getC_BPartner_ID());
 			cash.setBeginningBalance(Env.ZERO);
 			cash.setEndingBalance(Env.ZERO);
 			if(!isSelectionSelected(CReturn))
@@ -1468,7 +1469,7 @@ public class WKFGAdvanceSettlement extends KFGAdvanceSettlement implements IForm
 				return;
 			}else
 			{
-				MCashLine cashline = new MCashLine(cash);
+				MCashLineExt cashline = new MCashLineExt(cash);
 				cashline.setCashType("C");
 				cashline.setC_Currency_ID(322); //BDT
 				cashline.setC_Charge_ID(C_Charge_ID);
@@ -1502,7 +1503,7 @@ public class WKFGAdvanceSettlement extends KFGAdvanceSettlement implements IForm
 						if(isSelectionSelected(CReturn))
 						{
 							int c_cashline_id = getCashLineID(cash_old.getC_Cash_ID());
-							MCashLine cashL = new MCashLine(Env.getCtx(), c_cashline_id, get_TrxName());
+							MCashLineExt cashL = new MCashLineExt(Env.getCtx(), c_cashline_id, get_TrxName());
 							cashL.setRef_CashLine_ID(cashLineID);
 							isSave = cashL.save();
 						}

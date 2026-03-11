@@ -5,6 +5,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -19,6 +21,7 @@ import org.compiere.model.MAttributeSetInstance;
 import org.compiere.model.MBPartner;
 import org.compiere.model.MDiscountSchema;
 import org.compiere.model.MDiscountSchemaBreak;
+import org.compiere.model.MDocType;
 import org.compiere.model.MInOut;
 import org.compiere.model.MInOutLine;
 import org.compiere.model.MInvoice;
@@ -27,6 +30,7 @@ import org.compiere.model.MOrder;
 import org.compiere.model.MOrderLine;
 import org.compiere.model.MPriceList;
 import org.compiere.model.MProduct;
+import org.compiere.model.MUOM;
 import org.compiere.model.X_C_Order;
 import org.compiere.model.X_M_Product;
 import org.compiere.process.DocAction;
@@ -45,7 +49,7 @@ public class MOrderExt extends MOrder {
 		super(ctx, rs, trxName);
 		// TODO Auto-generated constructor stub
 	}
-
+ 
 	//
 	@Override
 	protected boolean beforeSave(boolean newRecord) {
@@ -147,6 +151,7 @@ public class MOrderExt extends MOrder {
 	public String completeIt() {
 		super.completeIt();
 		//
+		MDocType dt = MDocType.get(getCtx(), getC_DocType_ID());
 		/// added by shyamal 12-10-2020
 		int created = createReq_PO_Mathing();
 		log.fine("" + created + " Req-PO matching line(s) created");
@@ -314,6 +319,7 @@ public class MOrderExt extends MOrder {
 
 		//
 
+		return DocAction.STATUS_Completed;
 	}
 
 	@Override
@@ -1101,7 +1107,7 @@ public class MOrderExt extends MOrder {
 					// =========== Added by Priyanka to get charge ID from Discount Schema ======
 					String M_DiscountSchema_ID_str = (String) soDiscount_u.get(0);
 					int M_DiscountSchema_ID = Integer.parseInt(M_DiscountSchema_ID_str);
-					MDiscountSchema mDiscountSchema = new MDiscountSchema(getCtx(), M_DiscountSchema_ID, get_TrxName());
+					MDiscountSchemaExt mDiscountSchema = new MDiscountSchemaExt(getCtx(), M_DiscountSchema_ID, get_TrxName());
 
 					// ================End
 
@@ -1138,7 +1144,7 @@ public class MOrderExt extends MOrder {
 						 */
 						// if( treadTerms != null && treadTerms.toLowerCase().equals("credit")) {
 
-						MBPartner bp = new MBPartner(Env.getCtx(), getC_BPartner_ID(), get_TrxName());
+						MBPartnerExt bp = new MBPartnerExt(Env.getCtx(), getC_BPartner_ID(), get_TrxName());
 
 						if ((treadTerms != null && treadTerms.toLowerCase().equals("credit"))
 								|| bp.IsCommissionHeldUp()) {
@@ -1352,7 +1358,7 @@ public class MOrderExt extends MOrder {
 					oLine.setQtyLostSales(Env.ZERO);
 					oLine.setRRAmt(Env.ZERO);
 					/* ADD Discount Schema ID */
-					oLine.setM_DiscountSchema_ID(M_DiscountSchema_ID);
+					oLine.set_ValueOfColumn("M_DiscountSchema_ID", M_DiscountSchema_ID); //oLine.setM_DiscountSchema_ID(M_DiscountSchema_ID);
 					oLine.setDescription("Amount Discount For M_Product_ID=" + M_Product_ID + "\n"
 							+ (String) soDiscount_u.get(7) + "," + M_DiscountSchema_ID);// do not change this
 																						// Line"Amount Discount For
@@ -1370,7 +1376,7 @@ public class MOrderExt extends MOrder {
 						boolean isheldupLinesaved = false; // by ayesha
 
 						if (isHeldup && heldupAmt.signum() != 0) {
-							if (mDiscountSchema.getHeldUpCharge_ID() < 1) {
+							if (mDiscountSchema.get_ValueAsInt("HeldUpCharge_ID") < 1) {
 								log.severe("Could not found HelpUpCharge for DiscountSchema: "
 										+ mDiscountSchema.getName());
 								throw new AdempiereException(
@@ -1391,7 +1397,7 @@ public class MOrderExt extends MOrder {
 							oLineHeldup.setQtyOrdered(Env.ONE);
 							oLineHeldup.setC_Currency_ID(getC_Currency_ID());
 							oLineHeldup.setDiscount(Env.ONEHUNDRED);
-							oLineHeldup.setC_Charge_ID(mDiscountSchema.getHeldUpCharge_ID());
+							oLineHeldup.setC_Charge_ID(mDiscountSchema.get_ValueAsInt("HeldUpCharge_ID"));
 							oLineHeldup.setPriceList(heldupAmt.setScale(2, BigDecimal.ROUND_HALF_UP));
 							oLineHeldup.setPriceEntered(heldupAmt.setScale(2, BigDecimal.ROUND_HALF_UP));
 							oLineHeldup.setPriceActual(heldupAmt.setScale(2, BigDecimal.ROUND_HALF_UP));
@@ -1399,7 +1405,8 @@ public class MOrderExt extends MOrder {
 							oLineHeldup.setPriceCost(Env.ZERO);
 							oLineHeldup.setQtyLostSales(Env.ZERO);
 							oLineHeldup.setRRAmt(Env.ZERO);
-							oLineHeldup.setM_DiscountSchema_ID(M_DiscountSchema_ID);
+							//oLineHeldup.setM_DiscountSchema_ID(M_DiscountSchema_ID);
+							oLineHeldup.set_ValueOfColumn("M_DiscountSchema_ID", M_DiscountSchema_ID);
 							oLineHeldup.setDescription("Amount Discount For M_Product_ID=" + M_Product_ID + "\n"
 									+ (String) soDiscount_u.get(7) + "," + M_DiscountSchema_ID);// do not change this
 																								// Line"Amount Discount
@@ -1419,7 +1426,7 @@ public class MOrderExt extends MOrder {
 
 							//////////////////// HELDUP PAYABLE//////////////////////
 							heldupAmt = heldupAmt.negate();
-							if (mDiscountSchema.getHeldUpPayableCharge_ID() < 1) {
+							if (mDiscountSchema.get_ValueAsInt("HeldUpPayableCharge_ID") < 1) {
 								log.severe("Could not found HelpUpCharge for DiscountSchema: "
 										+ mDiscountSchema.getName());
 								throw new AdempiereException(
@@ -1442,7 +1449,7 @@ public class MOrderExt extends MOrder {
 								oLineHeldupPayable.setQtyOrdered(Env.ONE);
 								oLineHeldupPayable.setC_Currency_ID(getC_Currency_ID());
 								oLineHeldupPayable.setDiscount(Env.ONEHUNDRED);
-								oLineHeldupPayable.setC_Charge_ID(mDiscountSchema.getHeldUpPayableCharge_ID());
+								oLineHeldupPayable.setC_Charge_ID(mDiscountSchema.get_ValueAsInt("HeldUpPayableCharge_ID"));
 								oLineHeldupPayable.setPriceList(heldupAmt.setScale(2, BigDecimal.ROUND_HALF_UP));
 								oLineHeldupPayable.setPriceEntered(heldupAmt.setScale(2, BigDecimal.ROUND_HALF_UP));
 								oLineHeldupPayable.setPriceActual(heldupAmt.setScale(2, BigDecimal.ROUND_HALF_UP));
@@ -1450,7 +1457,9 @@ public class MOrderExt extends MOrder {
 								oLineHeldupPayable.setPriceCost(Env.ZERO);
 								oLineHeldupPayable.setQtyLostSales(Env.ZERO);
 								oLineHeldupPayable.setRRAmt(Env.ZERO);
-								oLineHeldupPayable.setM_DiscountSchema_ID(M_DiscountSchema_ID);
+								//oLineHeldupPayable.setM_DiscountSchema_ID(M_DiscountSchema_ID);								
+								oLineHeldupPayable.set_ValueOfColumn("M_DiscountSchema_ID", M_DiscountSchema_ID);
+								
 								oLineHeldupPayable.setDescription("Amount Discount For M_Product_ID=" + M_Product_ID
 										+ "\n" + (String) soDiscount_u.get(7) + "," + M_DiscountSchema_ID);// do not
 																											// change
@@ -1537,7 +1546,8 @@ public class MOrderExt extends MOrder {
 					// MProduct mp1= new MProduct(getCtx(), M_Product_ID,get_TrxName());
 					oLine.setDescription("System Set Discount Product Qty " + "\n" + des);
 					oLine.setAD_Org_ID(getAD_Org_ID());
-					oLine.setM_DiscountSchema_ID(M_DiscountSchema_ID);
+					//oLine.setM_DiscountSchema_ID(M_DiscountSchema_ID);
+					oLine.set_ValueOfColumn("M_DiscountSchema_ID", M_DiscountSchema_ID);
 					if (!oLine.save()) {
 						log.severe("Could not save discount line");
 					} else {
@@ -1697,8 +1707,8 @@ public class MOrderExt extends MOrder {
 						continue;
 					if (C_OrderLine_ID > 0) {
 						MOrderLine orderLine = new MOrderLine(getCtx(), C_OrderLine_ID, get_TrxName());
-						orderLine.setM_RequisitionLine_ID(M_RequisitionLine_ID);
-						if (!orderLine.save()) {
+						orderLine.set_ValueOfColumn("M_RequisitionLine_ID", M_RequisitionLine_ID);
+ 						if (!orderLine.save()) {
 							log.warning("Could not update C_Order Line - C_OrderLine Reference.M_RequisitionLine_ID="
 									+ M_RequisitionLine_ID);
 						}
@@ -2047,4 +2057,75 @@ public class MOrderExt extends MOrder {
 
 		return M_Product_ID;
 	}
+
+	//
+	public static final String COLUMNNAME_M_Batch_ID = "M_Batch_ID";
+
+	public void setM_Batch_ID(int M_Batch_ID) {
+		if (M_Batch_ID < 1)
+			set_ValueNoCheck(COLUMNNAME_M_Batch_ID, null);
+		else
+			set_ValueNoCheck(COLUMNNAME_M_Batch_ID, Integer.valueOf(M_Batch_ID));
+	}
+
+	/**
+	 * Get M_Batch.
+	 * 
+	 * @return M_Batch
+	 */
+	public int getM_Batch_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_M_Batch_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}// end
+
+	public static final String COLUMNNAME_reqRecvDate = "reqRecvDate";
+	public void setreqRecvDate(Timestamp reqRecvDate) {
+		set_Value(COLUMNNAME_reqRecvDate, reqRecvDate);
+	}
+	public Timestamp getreqRecvDate() {
+		return (Timestamp) get_Value(COLUMNNAME_reqRecvDate);
+	}
+	//
+	public static final String COLUMNNAME_T_ProformaInvoice_ID = "T_ProformaInvoice_ID";
+	/** Rifat added for Std Landed cost 
+	 * Date" 01 Nov 2021
+	 */
+	public void setT_ProformaInvoice_ID(int T_ProformaInvoice_ID) {
+		if (T_ProformaInvoice_ID < 1) 
+			set_Value (COLUMNNAME_T_ProformaInvoice_ID, null);
+		else 
+			set_Value (COLUMNNAME_T_ProformaInvoice_ID, Integer.valueOf(T_ProformaInvoice_ID));
+		
+	}
+
+	public int getT_ProformaInvoice_ID() {
+		Integer ii = (Integer)get_Value(COLUMNNAME_T_ProformaInvoice_ID);
+		if (ii == null)
+			 return 0;
+		return ii.intValue();
+	}
+	
+	 public static final String COLUMNNAME_C_RFQ_ID = "C_RFQ_ID";
+	///shyamal on 30-07-19
+	//@Override
+	public void setC_RFQ_ID(int C_RFQ_ID) {
+		if (C_RFQ_ID < 1) 
+			set_Value (COLUMNNAME_C_RFQ_ID, null);
+		else 
+			set_Value (COLUMNNAME_C_RFQ_ID, Integer.valueOf(C_RFQ_ID));
+		
+	}
+
+	//@Override
+	public int getC_RFQ_ID() {
+		Integer ii = (Integer)get_Value(COLUMNNAME_C_RFQ_ID);
+		if (ii == null)
+			 return 0;
+		return ii.intValue();
+	}
+
+	
+	
 }

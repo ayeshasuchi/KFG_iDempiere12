@@ -1,4 +1,4 @@
-package org.adempiere.webui.editor;
+package org.sysnova.webui.editor;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -26,6 +26,7 @@ import org.adempiere.webui.component.Rows;
 import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.component.Window;
+import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
 import org.adempiere.webui.window.FDialog;
@@ -547,8 +548,7 @@ public class WRepeteProductionEditor extends Window implements EventListener, Va
 				{
 					boxProductQty1 = new Hbox();
 					boxProductQty1.setWidth("100%");
-					boxProductQty1.setWidths("40%,20%,40%");
-					boxProductQty1.setStyle("border: 1px outset;");
+ 					boxProductQty1.setStyle("border: 1px outset;");
 					
 					productRow =productRows.newRow();//22-03-09
 					

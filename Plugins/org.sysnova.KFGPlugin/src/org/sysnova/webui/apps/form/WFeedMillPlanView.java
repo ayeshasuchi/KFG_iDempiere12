@@ -115,8 +115,7 @@ import org.zkoss.zul.Caption;
 import org.zkoss.zul.Groupbox;
 import org.zkoss.zul.Radio;
 import org.adempiere.exceptions.DBException;
-import org.adempiere.model.MPromotionReward;
-import org.adempiere.util.Callback;
+ import org.adempiere.util.Callback;
 import org.adempiere.webui.apps.AEnv;
 
 /*

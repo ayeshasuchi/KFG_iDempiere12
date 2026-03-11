@@ -14,8 +14,8 @@
  * Contributor(s): Oscar Gómez  www.e-evolution.com                           *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-//package org.eevolution.process;
-package org.eevolution.process;
+//package org.sysnova.process;
+package org.sysnova.process;
 
 import java.sql.Timestamp;
 import java.math.BigDecimal;
@@ -27,7 +27,7 @@ import java.util.logging.Level;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.MHRMovement;
+import org.sysnova.model.MHRMovement;
 
 /**
  *	Create Attendance for all employee under this client

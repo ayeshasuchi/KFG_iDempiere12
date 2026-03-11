@@ -61,6 +61,7 @@ import org.adempiere.webui.editor.WNumberEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
+import org.sysnova.model.MInOutExt;
 import org.sysnova.webui.factory.ShipmentforFeed;
 import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.panel.CustomForm;
@@ -1405,7 +1406,7 @@ public class WshipmentforFeed extends ShipmentforFeed implements IFormController
 				boolean isAtLeastOneSelected=false;
 				String description="";
 				MOrder mOrder=null;
-				MInOut mInout=null;
+				MInOutExt mInout=null;
 				
 				BigDecimal grandTotal=Env.ZERO;
 
@@ -1422,7 +1423,7 @@ public class WshipmentforFeed extends ShipmentforFeed implements IFormController
 			      	trx.getConnection().setAutoCommit(false);
 			      	sp1=trx.setSavepoint("sp1");
 			      	
-			      	mInout=new MInOut(Env.getCtx(), 0, trx.getTrxName());
+			      	mInout=new MInOutExt(Env.getCtx(), 0, trx.getTrxName());
 					if(description !=null && (description.equals("null") || description.equals("")))
 					{
 						description=description+"";

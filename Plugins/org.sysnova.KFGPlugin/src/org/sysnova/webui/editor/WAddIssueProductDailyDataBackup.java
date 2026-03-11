@@ -194,8 +194,7 @@ public class WAddIssueProductDailyDataBackup extends Window implements EventList
 			
 			Center center = new Center();
 			center.setParent(mainLayout);
-			center.setFlex(true);
-			center.appendChild(centerPanel);
+ 			center.appendChild(centerPanel);
 
 			centerPanel.appendChild(centerLayout);
 			centerPanel.appendChild(productLayout);

@@ -58,12 +58,13 @@ import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-//import org.adempiere.webui.editor.WPAttributeEditor1;
+//;
 import org.adempiere.webui.editor.WDateEditor;
-import org.adempiere.webui.editor.WPAttributeEditor2;
+import org.sysnova.model.MInventoryLineExt;
+import org.sysnova.webui.editor.WPAttributeEditor2;
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
-import org.adempiere.webui.editor.WViewExtraProductEditor;
+import org.sysnova.webui.editor.WViewExtraProductEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
 import org.sysnova.webui.factory.CBFConvertToKg;
@@ -74,8 +75,7 @@ import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.window.FDialog;
-import org.compiere.apps.form.KFGProductionProcess;
-import org.compiere.model.GridField;
+ import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.MAcctSchema;
@@ -2720,9 +2720,9 @@ public class WCBFPreBatchClosingAdjustment extends CBFConvertToKg
 									String productionName = "CBF Pre-Batch Closing Adjustment-" + now;
 									mp.setName(productionName);
 									mp.setMovementDate(DateTrx);
-									mp.setIsCreated(true);
+									mp.set_ValueOfColumn("IsCreated", true);
 									mp.setAD_Org_ID(AD_Org_ID);
-									mp.setM_Batch_ID(M_Batch_ID);
+									mp.set_ValueOfColumn("M_Batch_ID", M_Batch_ID); //mp.setM_Batch_ID(M_Batch_ID);
 									// mp.setDescription(Desc);
 									boolean isSaveProduction = mp.save();
 									M_Production_ID = mp.getM_Production_ID();
@@ -3222,7 +3222,7 @@ public class WCBFPreBatchClosingAdjustment extends CBFConvertToKg
 						mInventory.setC_DocType_ID(C_DocType_ID);
 						// mInventory.setDocAction(mInventory.DOCACTION_Complete);
 						mInventory.setIsApproved(true);
-						mInventory.setM_Batch_ID(M_Batch_ID);
+						mInventory.set_ValueOfColumn("M_Batch_ID", M_Batch_ID); //mInventory.setM_Batch_ID(M_Batch_ID);
 						mInventory.setDescription(
 								"System Generate CBF AVG Consumption for BatchID" +M_Batch_ID);
 						mInventory.setProcessed(false);
@@ -3248,8 +3248,8 @@ public class WCBFPreBatchClosingAdjustment extends CBFConvertToKg
 
 							for (int i = 0; i < issueshedOther.size() && isCommit; i++) {
 								Vector internaluse_ProductLine = (Vector) issueshedOther.get(i);
-								MInventoryLine mInventoryLine = null;
-								mInventoryLine = new MInventoryLine(mInventory);
+								MInventoryLineExt mInventoryLine = null;
+								mInventoryLine = new MInventoryLineExt(mInventory);
 								mInventoryLine.setM_Inventory_ID(mInventory_ID);
 								mInventoryLine.setInventoryType("C");
 								mInventoryLine.setAD_Org_ID(AD_Org_ID);

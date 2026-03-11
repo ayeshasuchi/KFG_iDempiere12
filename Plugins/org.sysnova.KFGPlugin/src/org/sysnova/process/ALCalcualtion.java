@@ -16,12 +16,12 @@ import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Util;
-import org.eevolution.model.MHRConcept;
-import org.eevolution.model.MHREmployee;
-import org.eevolution.model.MHRMovement;
-import org.eevolution.model.MHRProcess;
+import org.sysnova.model.MHRConcept;
+import org.sysnova.model.MHREmployee;
+import org.sysnova.model.MHRMovement;
+import org.sysnova.model.MHRProcess;
 import org.eevolution.model.X_HR_Period;
-import org.eevolution.model.X_T_HR_Movement;
+import org.sysnova.model.X_T_HR_Movement;
 import org.sysnova.model.X_T_HR_ALHistory;
 
 /**

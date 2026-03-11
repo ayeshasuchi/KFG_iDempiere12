@@ -30,7 +30,7 @@
  * Sponsors:                                                          *
  * - Company (http://www.site.com)                                    *
  **********************************************************************/
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.math.BigDecimal;
 

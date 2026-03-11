@@ -61,7 +61,7 @@ import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.DialogEvents;
@@ -93,7 +93,7 @@ import org.compiere.model.MProduct;
 import org.compiere.model.MRole;
 import org.compiere.model.MUser;
 import org.compiere.model.X_M_BatchLine;
-import org.compiere.model.X_T_Requisition;
+import org.sysnova.model.X_T_Requisition;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -102,6 +102,7 @@ import org.compiere.util.KeyNamePair;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
 import org.compiere.util.Util;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.ContractFarmReceive;
 import org.sysnova.webui.factory.MaterialReceiveWithTransitWH;
 import org.zkoss.util.media.Media;
@@ -1342,8 +1343,9 @@ public class WTradingMoveReceive extends ContractFarmReceive implements IFormCon
 					}
 					
 					if(category.equals("Bird") || category.equals("DOC")) {
-						int batchline_ID=0;						
-						batchline_ID= checkbatchline2(  MvLine2.getM_Movement().getM_Batch_ID(),get_TrxName());
+						int batchline_ID=0;		
+						MMovement moveDOc = new MMovement(Env.getCtx(), MvLine2.getM_Movement_ID()  ,get_TrxName());
+						batchline_ID= checkbatchline2(  moveDOc.get_ValueAsInt("M_Batch_ID"),get_TrxName());
 						if(batchline_ID>0) {
 							X_M_BatchLine batchLine = new X_M_BatchLine(Env.getCtx(),batchline_ID, get_TrxName());							
 							//=============checking diff bird code							

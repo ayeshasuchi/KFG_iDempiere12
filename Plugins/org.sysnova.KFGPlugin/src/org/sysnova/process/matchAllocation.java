@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 /*
  *  Match Allocation class will be called by fact at the time of inter or intra company decision making
 * The amount of code per non-native, non-abstract method is limited to 65536 bytes by the sizes

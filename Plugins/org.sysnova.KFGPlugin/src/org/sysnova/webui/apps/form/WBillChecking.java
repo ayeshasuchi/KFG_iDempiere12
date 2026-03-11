@@ -62,7 +62,8 @@ import org.adempiere.webui.window.FDialog;
 import org.compiere.model.MBPBankAccount;
 import org.compiere.model.MBPGroup;
 import org.compiere.model.MBPartner;
-import org.compiere.model.MBillChecking;
+import org.sysnova.model.MBillChecking;
+import org.sysnova.model.MInvoiceExt;
 import org.compiere.model.MCharge;
 import org.compiere.model.MConversionRate;
 import org.compiere.model.MDocType;
@@ -81,10 +82,10 @@ import org.compiere.model.MRequisition;
 import org.compiere.model.MRfQ;
 import org.compiere.model.MRole;
 import org.compiere.model.MUser;
-import org.compiere.model.X_T_BillTaxDeduction;
-import org.compiere.model.X_T_Bill_Checking;
-import org.compiere.model.X_T_Bill_MR;
-import org.compiere.model.X_T_MPF_Registration;
+import org.sysnova.model.X_T_BillTaxDeduction;
+import org.sysnova.model.X_T_Bill_Checking;
+import org.sysnova.model.X_T_Bill_MR;
+import org.sysnova.model.X_T_MPF_Registration;
 import org.compiere.process.ProcessInfo;
 import org.adempiere.report.jasper.ReportStarter;
 import org.compiere.util.CLogger;
@@ -2970,7 +2971,7 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 					return;				
 				}
 				
-				MInvoice minv=new MInvoice(Env.getCtx(),invoice_ID,null);
+				MInvoiceExt minv=new MInvoiceExt(Env.getCtx(),invoice_ID,null);
 				
 				for(int i=0;i<m_selectionList.size();i++){
 					
@@ -3026,7 +3027,7 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 				}
 				
 				inv_id=getMRInv(mr_ID);
-				MInvoice minv=new MInvoice(Env.getCtx(),inv_id,null);
+				MInvoiceExt minv=new MInvoiceExt(Env.getCtx(),inv_id,null);
 				
 				for(int i=0;i<m_selectionList.size();i++){
 					
@@ -3088,7 +3089,7 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 				Label mrLabel=(Label)line.get(5);
 				Label minvLabel=(Label)line.get(6);
 				Textbox paidAmt = (Textbox)line.get(7);
-				MInvoice inv=new MInvoice(Env.getCtx(),inv_id,null);
+				MInvoiceExt inv=new MInvoiceExt(Env.getCtx(),inv_id,null);
 				
 				if(inv.Isinvoicefinancing() && paymentType_ID != 7) {
 					FDialog.error(m_WindowNo, form, "Error","Bill Payment Type must be Invoice Financing WHT-Bank "
@@ -4453,7 +4454,7 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 					Textbox paidAmt = (Textbox)line.get(7);
 					Checkbox icb=(Checkbox)line.get(8);
 
-					MInvoice inv=new MInvoice(Env.getCtx(),inv_id,null);
+					MInvoiceExt inv=new MInvoiceExt(Env.getCtx(),inv_id,null);
 
 					if(inv_id<=0){
 						continue;
@@ -4640,7 +4641,7 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 					
 					if(otherDeductionCheck_ID==2)
 					{
-						if(otherdeductedAmountField.getValue() =="")
+						if(otherdeductedAmountField.getValue() == null || otherdeductedAmountField.getValue().toString().isEmpty())
 						{
 							FDialog.error(m_WindowNo, form, "Error","Please Write Comment For Not Applicable Other Deduction.");
 							isEntered = false;

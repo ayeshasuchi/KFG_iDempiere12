@@ -52,7 +52,7 @@ import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
@@ -80,6 +80,8 @@ import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
+import org.sysnova.model.MInventoryLineExt;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
 import org.zkoss.zk.ui.event.Events;
@@ -1268,8 +1270,8 @@ public class WInternaluseForm extends ADForm implements EventListener<Event>, Va
 									if (isSelectionSelected(m_selectionList.get(i)))
 									{
 									Vector internaluse_ProductLine=(Vector)productList.get(i);
-									MInventoryLine mInventoryLine=null;
-									mInventoryLine=new MInventoryLine(mInventory);
+									MInventoryLineExt mInventoryLine=null;
+									mInventoryLine=new MInventoryLineExt(mInventory);
 									mInventoryLine.setM_Inventory_ID(mInventory_ID);
 									mInventoryLine.setInventoryType("C");
 									mInventoryLine.setAD_Org_ID(AD_Org_ID);

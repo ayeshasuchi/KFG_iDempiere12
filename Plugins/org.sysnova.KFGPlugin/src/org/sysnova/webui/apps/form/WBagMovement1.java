@@ -106,7 +106,7 @@ import org.sysnova.webui.factory.BagMovement1;
  * unused packages
 import org.adempiere.webui.panel.ADTabpanel;
 import org.compiere.grid.ed.VPAttribute1;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+;
 import org.compiere.model.GridTab;
 import org.compiere.model.GridWindow;
 import org.compiere.model.MAttributeSet;

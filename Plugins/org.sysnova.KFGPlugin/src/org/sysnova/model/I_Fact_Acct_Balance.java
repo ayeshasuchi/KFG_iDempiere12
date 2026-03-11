@@ -30,10 +30,23 @@
  * Sponsors:                                                          *
  * - Company (http://www.site.com)                                    *
  **********************************************************************/
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+
+import org.compiere.model.I_C_AcctSchema;
+import org.compiere.model.I_C_Activity;
+import org.compiere.model.I_C_BPartner;
+import org.compiere.model.I_C_Campaign;
+import org.compiere.model.I_C_Project;
+import org.compiere.model.I_C_ProjectPhase;
+import org.compiere.model.I_C_ProjectTask;
+import org.compiere.model.I_C_SalesRegion;
+import org.compiere.model.I_C_SubAcct;
+import org.compiere.model.I_GL_Budget;
+import org.compiere.model.I_M_Product;
+import org.compiere.model.MTable;
 import org.compiere.util.KeyNamePair;
 
 /** Generated Interface for Fact_Acct_Balance

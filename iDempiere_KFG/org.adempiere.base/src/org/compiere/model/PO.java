@@ -2137,7 +2137,7 @@ public abstract class PO
 	 * 	Overwrite Client Org if different
 	 *	@param po source persistent object
 	 */
-	protected void setClientOrg (PO po)
+	public void setClientOrg (PO po) //protected
 	{
 		setClientOrg(po.getAD_Client_ID(), po.getAD_Org_ID());
 	}	//	setClientOrg

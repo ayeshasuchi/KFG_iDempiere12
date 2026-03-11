@@ -1127,7 +1127,7 @@ public class WConfirmAppOrder extends EditBillInvoiceFinancing implements IFormC
 					mOrder.setDatePromised(orderdate);
 					mOrder.setSalesRep_ID(AD_User_ID);
 					mOrder.setM_PriceList_ID(M_PriceList_ID); 
-					mOrder.setT_SalesOrder_ID(T_SalesOrder_ID);
+					mOrder.set_ValueOfColumn("T_SalesOrder_ID", T_SalesOrder_ID); //mOrder.setT_SalesOrder_ID(T_SalesOrder_ID);
 					mOrder.setC_Activity_ID(activity_ID);
 					
 					boolean isSaveSO=mOrder.save();
@@ -1326,7 +1326,7 @@ public class WConfirmAppOrder extends EditBillInvoiceFinancing implements IFormC
 												mOrderLine.setPriceActual(line_price);
 												mOrderLine.setPriceList(line_price);
 												mOrderLine.setPriceLimit(line_price);
-												mOrderLine.setT_SalesOrderLine_ID(salesOrderLine_ID);
+												mOrderLine.set_ValueOfColumn("T_SalesOrderLine_ID", salesOrderLine_ID); //mOrderLine.setT_SalesOrderLine_ID(salesOrderLine_ID);
 												
 												isSave_SalesOrderLine=mOrderLine.save();
 												if(!isSave_SalesOrderLine)
@@ -1500,7 +1500,7 @@ public class WConfirmAppOrder extends EditBillInvoiceFinancing implements IFormC
 												mOrderLine.setPriceActual(line_price);
 												mOrderLine.setPriceList(line_price);
 												mOrderLine.setPriceLimit(line_price);
-												mOrderLine.setT_SalesOrderLine_ID(salesOrderLine_ID);
+												mOrderLine.set_ValueOfColumn("T_SalesOrderLine_ID", salesOrderLine_ID); //mOrderLine.setT_SalesOrderLine_ID(salesOrderLine_ID);
 												
 												isSave_SalesOrderLine=mOrderLine.save();
 												if(!isSave_SalesOrderLine)
@@ -1574,7 +1574,7 @@ public class WConfirmAppOrder extends EditBillInvoiceFinancing implements IFormC
 									mOrderLine.setPriceActual(line_price);
 									mOrderLine.setPriceList(line_price);
 									mOrderLine.setPriceLimit(line_price);
-									mOrderLine.setT_SalesOrderLine_ID(salesOrderLine_ID);
+									mOrderLine.set_ValueOfColumn("T_SalesOrderLine_ID", salesOrderLine_ID); // mOrderLine.setT_SalesOrderLine_ID(salesOrderLine_ID);
 									isSave_SalesOrderLine=mOrderLine.save();
 									int mSalesOrderLineId = mOrderLine.get_ID();
 											

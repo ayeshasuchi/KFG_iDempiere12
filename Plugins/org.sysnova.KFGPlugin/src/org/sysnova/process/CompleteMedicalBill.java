@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;

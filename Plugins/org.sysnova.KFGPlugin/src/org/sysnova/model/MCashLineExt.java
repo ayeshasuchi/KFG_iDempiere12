@@ -3,6 +3,7 @@ package org.sysnova.model;
 import java.sql.ResultSet;
 import java.util.Properties;
 
+import org.compiere.model.MCash;
 import org.compiere.model.MCashLine;
 
 public class MCashLineExt extends MCashLine {
@@ -14,6 +15,11 @@ public class MCashLineExt extends MCashLine {
 
 	public MCashLineExt(Properties ctx, ResultSet rs, String trxName) {
 		super(ctx, rs, trxName);
+		// TODO Auto-generated constructor stub
+	}
+
+	public MCashLineExt(MCash cash) {
+		super(cash);
 		// TODO Auto-generated constructor stub
 	}
 
@@ -54,6 +60,33 @@ public class MCashLineExt extends MCashLine {
 	 */
 	public int getC_Activity_ID() {
 		Integer ii = (Integer) get_Value(COLUMNNAME_C_Activity_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
+
+	//
+	public static final String COLUMNNAME_Ref_CashLine_ID = "Ref_CashLine_ID";
+
+	/**
+	 * Set Activity.
+	 * 
+	 * @param C_Activity_ID Business Activity
+	 */
+	public void setRef_CashLine_ID(int Ref_CashLine_ID) {
+		if (Ref_CashLine_ID < 1)
+			set_Value(COLUMNNAME_Ref_CashLine_ID, null);
+		else
+			set_Value(COLUMNNAME_Ref_CashLine_ID, Integer.valueOf(Ref_CashLine_ID));
+	}
+
+	/**
+	 * Get Activity.
+	 * 
+	 * @return Business Activity
+	 */
+	public int getRef_CashLine_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_Ref_CashLine_ID);
 		if (ii == null)
 			return 0;
 		return ii.intValue();

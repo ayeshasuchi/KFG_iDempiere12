@@ -14,10 +14,10 @@
  * Contributor(s): Oscar Gómez  www.e-evolution.com                           *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-//package org.eevolution.process;
+//package org.sysnova.process;
 //org.eevolution.process.CopyPayrollConcept
 
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 

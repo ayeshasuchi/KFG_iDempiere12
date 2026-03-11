@@ -15,12 +15,18 @@
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
 /** Generated Model - DO NOT CHANGE */
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.util.Properties;
 
+import org.compiere.model.I_AD_PInstance;
+import org.compiere.model.I_A_Asset;
+import org.compiere.model.I_Persistent;
+import org.compiere.model.MTable;
+import org.compiere.model.PO;
+import org.compiere.model.POInfo;
 /** Generated Model for MP_Prognosis
  *  @author Adempiere (generated) 
  *  @version 360LTS.011 - $Id$ */

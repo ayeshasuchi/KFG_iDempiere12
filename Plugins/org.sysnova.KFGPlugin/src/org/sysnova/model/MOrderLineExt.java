@@ -32,6 +32,11 @@ public class MOrderLineExt extends MOrderLine {
 		// TODO Auto-generated constructor stub
 	}
 
+	public MOrderLineExt(MOrder order) {
+		super(order);
+		// TODO Auto-generated constructor stub
+	}
+
 	@Override
 	protected boolean beforeSave(boolean newRecord) {
 		// Muntasim 8 feb 2009
@@ -141,7 +146,6 @@ public class MOrderLineExt extends MOrderLine {
 		}
 
 		// Rifat End 21 April 2018
-
 
 		/**
 		 * Rifat added 12 jun 2022 TDS/VDS for Service/ product code Mail: Product,
@@ -729,4 +733,294 @@ public class MOrderLineExt extends MOrderLine {
 	}
 	/// end sysnova
 	// ##################### End: T20 ####################
+
+	//
+	// =================Start Ayesha @23/07/2020 for std cost
+
+	public static final String COLUMNNAME_NoOtherCost = "NoOtherCost";
+
+	public static final String COLUMNNAME_DutyTaxes = "DutyTaxes";
+
+	public static final String COLUMNNAME_FinancialCharge = "FinancialCharge";
+
+	public static final String COLUMNNAME_FreightInward = "FreightInward";
+
+	public static final String COLUMNNAME_ClearingExpence = "ClearingExpence";
+
+	// =================end Ayesha @23/07/2020 for std cost
+
+	// shyamal added on 15-03-2022:keep C_RfQLine_ID in order line
+	/** Column name C_RfQLine_ID */
+	public static final String COLUMNNAME_C_RfQLine_ID = "C_RfQLine_ID";
+	/**
+	 * Rifat added 12 jun 2022 TDS/VDS for Service/ product code Mail: Product,
+	 * Fixed asset and service TDS and VDS Automation Process for KFG and KFIL.
+	 */
+	/** Column name IsTariffRate */
+	public static final String COLUMNNAME_IsTariffRate = "IsTariffRate";
+	/** Column name VATRate */
+	public static final String COLUMNNAME_VATRate = "VATRate";
+
+	public static final String COLUMNNAME_TDSexempted = "TDSexempted";
+
+	/** Column name TDSIncluding */
+	public static final String COLUMNNAME_TDSIncluding = "TDSIncluding";
+
+	/** Column name TDSexcluding */
+	public static final String COLUMNNAME_TDSexcluding = "TDSexcluding";
+
+	/** Column name VDSexempted */
+	public static final String COLUMNNAME_VDSexempted = "VDSexempted";
+
+	/** Column name VDSIncluding */
+	public static final String COLUMNNAME_VDSIncluding = "VDSIncluding";
+
+	/** Column name TDSexcluding */
+	public static final String COLUMNNAME_VDSexcluding = "VDSexcluding";
+	// Rifat End
+
+	// ==============Added by Shusmita on 2022
+
+	public static final String COLUMNNAME_T_SalesOrderLine_ID = "T_SalesOrderLine_ID";
+
+	// =================Start Ayesha @23/07/2020 for std cost
+	/**
+	 * Rifat Added 21 April 2018 for batch closing
+	 */
+
+	public void setIsNoOtherCost(boolean NoOtherCost) {
+		set_Value(COLUMNNAME_NoOtherCost, Boolean.valueOf(NoOtherCost));
+	}
+
+	public boolean isNoOtherCost() {
+		Object oo = get_Value(COLUMNNAME_NoOtherCost);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	public void setIsDutyTaxes(boolean DutyTaxes) {
+		set_Value(COLUMNNAME_DutyTaxes, Boolean.valueOf(DutyTaxes));
+	}
+
+	public boolean isDutyTaxes() {
+		Object oo = get_Value(COLUMNNAME_DutyTaxes);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	public void setIsFinancialCharge(boolean FinancialCharge) {
+		set_Value(COLUMNNAME_FinancialCharge, Boolean.valueOf(FinancialCharge));
+	}
+
+	public boolean isFinancialCharge() {
+		Object oo = get_Value(COLUMNNAME_FinancialCharge);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	public void setIsFreightInward(boolean FreightInward) {
+		set_Value(COLUMNNAME_FreightInward, Boolean.valueOf(FreightInward));
+	}
+
+	public boolean isFreightInward() {
+		Object oo = get_Value(COLUMNNAME_FreightInward);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	public void setIsClearingExpence(boolean ClearingExpence) {
+		set_Value(COLUMNNAME_ClearingExpence, Boolean.valueOf(ClearingExpence));
+	}
+
+	public boolean isClearingExpence() {
+		Object oo = get_Value(COLUMNNAME_ClearingExpence);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	// =================End Ayesha @23/07/2020 for std cost
+
+	// shyamal added on 15-03-2022:keep C_RfQLine_ID in order line
+	public void setC_RfQLine_ID(int C_RfQLine_ID) {
+		if (C_RfQLine_ID < 1)
+			set_Value(COLUMNNAME_C_RfQLine_ID, null);
+		else
+			set_Value(COLUMNNAME_C_RfQLine_ID, Integer.valueOf(C_RfQLine_ID));
+	}
+
+	/**
+	 * Get C_RfQLine_ID.
+	 * 
+	 * @return C_RfQLine_ID
+	 */
+	public int getC_RfQLine_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_C_RfQLine_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
+
+	/**
+	 * Rifat added 12 jun 2022 TDS/VDS for Service/ product code Mail: Product,
+	 * Fixed asset and service TDS and VDS Automation Process for KFG and KFIL.
+	 */
+	public void setVATRate(String VATRate) {
+
+		set_Value(COLUMNNAME_VATRate, VATRate);
+	}
+
+	/**
+	 * Get VAT Rate.
+	 * 
+	 * @return VAT Rate
+	 */
+	public String getVATRate() {
+		return (String) get_Value(COLUMNNAME_VATRate);
+	}
+
+	/**
+	 * Set Is Tariff Rate.
+	 * 
+	 * @param IsTariffRate Is Tariff Rate
+	 */
+	public void setIsTariffRate(boolean IsTariffRate) {
+		set_Value(COLUMNNAME_IsTariffRate, Boolean.valueOf(IsTariffRate));
+	}
+
+	/**
+	 * Get Is Tariff Rate.
+	 * 
+	 * @return Is Tariff Rate
+	 */
+	public boolean isTariffRate() {
+		Object oo = get_Value(COLUMNNAME_IsTariffRate);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	public void setTDSexempted(boolean TDSexempted) {
+		set_ValueNoCheck(COLUMNNAME_TDSexempted, Boolean.valueOf(TDSexempted));
+	}
+
+	public boolean getTDSexempted() {
+		Object oo = get_Value(COLUMNNAME_TDSexempted);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	public void setTDSIncluding(boolean TDSIncluding) {
+		set_ValueNoCheck(COLUMNNAME_TDSIncluding, Boolean.valueOf(TDSIncluding));
+	}
+
+	public boolean getTDSIncluding() {
+		Object oo = get_Value(COLUMNNAME_TDSIncluding);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	public void setTDSexcluding(boolean TDSexcluding) {
+		set_ValueNoCheck(COLUMNNAME_TDSexcluding, Boolean.valueOf(TDSexcluding));
+	}
+
+	public boolean getTDSexcluding() {
+		Object oo = get_Value(COLUMNNAME_TDSexcluding);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	public void setVDSexempted(boolean VDSexempted) {
+		set_ValueNoCheck(COLUMNNAME_VDSexempted, Boolean.valueOf(VDSexempted));
+	}
+
+	public boolean getVDSexempted() {
+		Object oo = get_Value(COLUMNNAME_VDSexempted);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	public void setVDSIncluding(boolean VDSIncluding) {
+		set_ValueNoCheck(COLUMNNAME_VDSIncluding, Boolean.valueOf(VDSIncluding));
+	}
+
+	public boolean getVDSIncluding() {
+		Object oo = get_Value(COLUMNNAME_VDSIncluding);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	public void setVDSexcluding(boolean VDSexcluding) {
+		set_ValueNoCheck(COLUMNNAME_VDSexcluding, Boolean.valueOf(VDSexcluding));
+	}
+
+	public boolean getVDSexcluding() {
+		Object oo = get_Value(COLUMNNAME_VDSexcluding);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+	// Rifat End
+
+	// ==================Added by Shusmita on 2022-08-20
+	public void setT_SalesOrderLine_ID(int T_SalesOrderLine_ID) {
+		if (T_SalesOrderLine_ID < 1)
+			set_Value(COLUMNNAME_T_SalesOrderLine_ID, null);
+		else
+			set_Value(COLUMNNAME_T_SalesOrderLine_ID, Integer.valueOf(T_SalesOrderLine_ID));
+
+	}
+
+	public int getT_SalesOrderLine_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_T_SalesOrderLine_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
+
 }

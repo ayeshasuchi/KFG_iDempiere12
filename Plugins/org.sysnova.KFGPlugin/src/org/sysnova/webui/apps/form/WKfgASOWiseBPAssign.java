@@ -684,8 +684,7 @@ public class WKfgASOWiseBPAssign extends KfgASOWiseBPAssign implements IFormCont
 			grpSelectProd.setVisible(true);	
 			grpSelectProd.appendChild(ALLEmpListPanel);
 			ALLEmpListPanel.appendChild(ALLproductLayout);
-			ALLEmpListPanel.setAlign("top:93.5%");
-			ALLEmpListPanel.setStyle("height:89%;width:98%;left:0%;position:absolute;overflow:auto");
+ 			ALLEmpListPanel.setStyle("height:89%;width:98%;left:0%;position:absolute;overflow:auto");
 			
 			for(int i = 0;i< ALLBPList.length;i++)
 			{
@@ -771,8 +770,7 @@ public class WKfgASOWiseBPAssign extends KfgASOWiseBPAssign implements IFormCont
 			grpSelectProd.setVisible(true);
 			grpSelectProd.appendChild(ALLEmpListPanel);
 			ALLEmpListPanel.appendChild(ALLproductLayout);
-			ALLEmpListPanel.setAlign("top:93.5%");
-			ALLEmpListPanel.setStyle("height:92%;width:98%;left:0%;position:absolute;overflow:auto");
+ 			ALLEmpListPanel.setStyle("height:92%;width:98%;left:0%;position:absolute;overflow:auto");
 
 			System.out.println("size2" +ALLBPList1.size());
 			for(int i = 0;i< ALLBPList1.size();i++)

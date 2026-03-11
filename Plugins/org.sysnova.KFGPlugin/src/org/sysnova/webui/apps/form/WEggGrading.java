@@ -66,8 +66,7 @@ import org.adempiere.webui.component.Rows;
 import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
-import org.adempiere.webui.editor.WTableDirEditor;
+ import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
 import org.sysnova.webui.factory.EggGrading;
@@ -180,9 +179,7 @@ public class WEggGrading extends EggGrading implements IFormController, EventLis
 	MAttributeInstance mAttributeInstance=null;
 	int M_AttributeSetInstance_ID=0;
 	/**	List of all m_attributesetInsList		*/
-	private ArrayList<WPAttributeEditor1>	m_attributesetInsList = new ArrayList<WPAttributeEditor1>();
-	WPAttributeEditor1 productAttribute=null;
-	
+	 	
 	GridField m_gridField=null;
     //////////////////////////////////////////////
 	private int AD_Org_ID=0;
@@ -729,8 +726,7 @@ public class WEggGrading extends EggGrading implements IFormController, EventLis
 		m_C_QtyList.clear();
 		m_Br_QtyList.clear();
 		m_Cr_QtyList.clear();
-		m_attributesetInsList.clear();  //my codde 28 aug aded this line
-		summaryMap.clear();
+ 		summaryMap.clear();
 		//15 Sep 09
 		attibuteSetInstanceIDList.clear();// 20 June 09
 		productIDList.clear();// 20 June 09

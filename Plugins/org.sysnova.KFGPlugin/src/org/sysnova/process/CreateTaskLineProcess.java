@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -14,6 +14,8 @@ import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
+import org.sysnova.model.MProjectLineExt;
+import org.sysnova.model.MProjectTaskExt;
 import org.compiere.model.MAcctSchema;
 import org.compiere.model.MProduct;
 import org.compiere.model.MProjectLine;
@@ -49,7 +51,7 @@ public class CreateTaskLineProcess extends SvrProcess {
 	@Override
 	protected String doIt() throws Exception {
 
-		MProjectTask task = new MProjectTask(getCtx(), getRecord_ID(), get_TrxName());
+		MProjectTaskExt task = new MProjectTaskExt(getCtx(), getRecord_ID(), get_TrxName());
 		try {
 			if(task.getFileName()==null) {
 				throw new Exception ("No File attached.");
@@ -119,13 +121,13 @@ public class CreateTaskLineProcess extends SvrProcess {
 			
 			BigDecimal Qty =(BigDecimal)productLine.get(1);
 			BigDecimal amount =(BigDecimal)productLine.get(2);
-			MProjectLine ProjectLine = new MProjectLine(getCtx(), 0, get_TrxName());
+			MProjectLineExt ProjectLine = new MProjectLineExt(getCtx(), 0, get_TrxName());
 			ProjectLine.setAD_Org_ID(task.getAD_Org_ID());
 			ProjectLine.setM_Product_ID(m_product_id);
 			ProjectLine.setM_Product_Category_ID(product.getM_Product_Category_ID());
 			ProjectLine.setPlannedQty(Qty);
 			ProjectLine.setC_ProjectTask_ID(getRecord_ID());
-			ProjectLine.setC_UOM_ID(product.getC_UOM_ID());
+			ProjectLine.set_ValueOfColumn("C_UOM_ID", product.getC_UOM_ID());		
 			ProjectLine.setC_Project_ID(task.getC_ProjectPhase().getC_Project_ID());
 			ProjectLine.setPlannedPrice(amount);
             if(!ProjectLine.save())

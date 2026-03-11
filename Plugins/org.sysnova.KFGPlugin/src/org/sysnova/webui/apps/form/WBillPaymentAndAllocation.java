@@ -64,14 +64,18 @@ import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
 import org.adempiere.webui.window.FDialog;
-import org.adempiere.webui.window.FDialog1;
+import org.sysnova.webui.window.FDialog1;
 
 import org.compiere.model.MAllocationHdr;
 import org.compiere.model.MAllocationLine;
 import org.compiere.model.MBPartner;
 import org.compiere.model.MBank;
 import org.compiere.model.MBankAccount;
-import org.compiere.model.MBillChecking;
+import org.sysnova.model.MBillChecking;
+import org.sysnova.model.MCashLineExt;
+import org.sysnova.model.MClientExt;
+import org.sysnova.model.MInvoiceLineExt;
+import org.sysnova.model.MPaymentExt;
 import org.compiere.model.MCash;
 import org.compiere.model.MCashLine;
 import org.compiere.model.MClient;
@@ -87,8 +91,8 @@ import org.compiere.model.MPInstancePara;
 import org.compiere.model.MPayment;
 import org.compiere.model.MPeriod;
 
-import org.compiere.model.X_T_Bill_Checking;
-import org.compiere.model.X_T_Bill_MR;
+import org.sysnova.model.X_T_Bill_Checking;
+import org.sysnova.model.X_T_Bill_MR;
 import org.compiere.process.ProcessInfo;
 import org.adempiere.report.jasper.ReportStarter;
 import org.adempiere.util.Callback;
@@ -389,8 +393,7 @@ public class WBillPaymentAndAllocation extends Window implements EventListener<E
 		//row1.setSpans("1,3");
 
 		//row1.setSpans("1,1,1,1,1,1,1,3");
-		row1.setSpans("1,3,1,3,1,1,1,1");
-
+ 
 		row1.appendChild(orgLabel);
 		row1.appendChild(trxOrgField); //orgField.getComponent()
 		trxOrgField.setRows(1);
@@ -500,8 +503,7 @@ public class WBillPaymentAndAllocation extends Window implements EventListener<E
 			activityField.setEnabled(false);
 		
 		row1 = rows.newRow();
-		row1.setSpans("1,3,1,1,1,1,1,3");
-		C_BPartner_ID=bill.getC_BPartner_ID();
+ 		C_BPartner_ID=bill.getC_BPartner_ID();
 		m_C_BPartner_ID=bill.getC_BPartner_ID(); //====added on 2020-02-18
 		if(bill.getC_Order_ID() > 0 ){
 			MOrder ordr=new MOrder(Env.getCtx(),bill.getC_Order_ID(),null);
@@ -1441,7 +1443,8 @@ public class WBillPaymentAndAllocation extends Window implements EventListener<E
 				cash.setDateAcct(DateAcct);
 				cash.setStatementDate(DateAcct);
 				cash.setC_CashBook_ID(C_CashBook_ID);
-				cash.setC_BPartner_ID(C_BPartner_ID);
+				cash.set_ValueOfColumn("C_BPartner_ID", C_BPartner_ID);
+				//cash.setC_BPartner_ID(C_BPartner_ID);
 				cash.setBeginningBalance(Env.ZERO);
 				cash.setEndingBalance(Env.ZERO);
 				cash.setDescription(desc);
@@ -1497,7 +1500,7 @@ public class WBillPaymentAndAllocation extends Window implements EventListener<E
 						payamt=payamt.subtract(blmr.getVDS_Amt());
 						//===End
 						
-						MCashLine cashline = new MCashLine(cash);
+						MCashLineExt cashline = new MCashLineExt(cash);
 						cashline.setCashType("I");
 						cashline.setC_Currency_ID(322); //BDT
 						cashline.setC_Invoice_ID(invID);
@@ -2121,7 +2124,7 @@ public class WBillPaymentAndAllocation extends Window implements EventListener<E
 					//desc= billNoField.getValue()+"|"+descField.getValue();
 					//}
 
-					MPayment pay=new MPayment(Env.getCtx(), 0, get_TrxName());
+					MPaymentExt pay=new MPaymentExt(Env.getCtx(), 0, get_TrxName());
 					pay.setAD_Org_ID(AD_Org_ID);	
 					pay.setIsReceipt(IsReceipt);
 					pay.setC_BPartner_ID(C_BPartner_ID);
@@ -2488,7 +2491,7 @@ public class WBillPaymentAndAllocation extends Window implements EventListener<E
 			MBPartner bp=new MBPartner(Env.getCtx(),C_BPartner_ID,null);
 			MBankAccount bnc=new MBankAccount(Env.getCtx(),C_Bank_Account_ID,null);
 			MBank bnk=new MBank(Env.getCtx(),bnc.getC_Bank_ID(),null);
-			MClient client = MClient.get(Env.getCtx(), Env.getAD_Client_ID(Env.getCtx()));
+			MClientExt client = new MClientExt (Env.getCtx(), Env.getAD_Client_ID(Env.getCtx()), get_TrxName());
 			//MMailText mailtext = new MMailText(Env.getCtx(),getNode().getR_MailText_ID(),null);
 	
 			String subject = "Positive Pay Instruction" ;
@@ -2515,7 +2518,7 @@ public class WBillPaymentAndAllocation extends Window implements EventListener<E
 			
 		
 									
-			String to = bnk.getEMail(); //bnk.getDescription();
+			String to = bnk.get_ValueAsString("EMail");
 			
 			if(to!=null && !to.equals("")){
 				if(!to.contains("@")){
@@ -3587,7 +3590,7 @@ public class WBillPaymentAndAllocation extends Window implements EventListener<E
 		else{
 			info=info+ptype+" Credit Memo Invoice : "+ invoice.getDocumentNo();
 			
-			MInvoiceLine invoiceline = new MInvoiceLine (invoice);
+			MInvoiceLineExt invoiceline = new MInvoiceLineExt (invoice);
 			
 			//invoiceline.setC_Charge_ID(chargeID);  
 			invoiceline.setM_Product_ID(chargeID);  

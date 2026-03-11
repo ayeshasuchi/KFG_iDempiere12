@@ -1,4 +1,4 @@
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -8,8 +8,7 @@ import java.util.Properties;
 import java.util.logging.Level;
 import java.text.SimpleDateFormat;
 
-import org.compiere.model.X_Vehicle_KplTransaction;
-import org.compiere.util.CLogger;
+ import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 
 

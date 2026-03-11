@@ -65,7 +65,7 @@ import org.compiere.model.MLookupFactory;
 import org.compiere.model.MOrg;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MSalesRegion;
-import org.compiere.model.X_T_SupervisorAssignment;
+import org.sysnova.model.X_T_SupervisorAssignment;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -270,8 +270,7 @@ public class WKfgTerrOfficerAssignment extends KfgTerrOfficerAssignment implemen
 		
 		row1 = rows.newRow();	
 		//row1.setSpans("1,3,1,3");
-		row1.setSpans("2,2,1,2");
-		
+ 		
 		territoryField.setRows(1);
 		territoryField.setMold("select");
 		territoryField.setWidth("150px");

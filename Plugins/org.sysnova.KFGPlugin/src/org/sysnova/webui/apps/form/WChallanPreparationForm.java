@@ -40,7 +40,8 @@ import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.window.FDialog;
 import org.compiere.model.MBPartner;
-import org.compiere.model.MChallan;
+import org.sysnova.model.MChallan;
+import org.sysnova.model.MInvoiceLineExt;
 import org.compiere.model.MInvoiceLine;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
@@ -48,10 +49,10 @@ import org.compiere.model.MOrg;
 import org.compiere.model.MOrgInfo;
 import org.compiere.model.MQuery;
 import org.compiere.model.MUser;
-import org.compiere.model.X_T_Bill_Checking;
-import org.compiere.model.X_T_Challan;
-import org.compiere.model.X_T_ChallanLine;
-import org.compiere.model.X_T_ChallanLine_InvoiceLine;
+import org.sysnova.model.X_T_Bill_Checking;
+import org.sysnova.model.X_T_Challan;
+import org.sysnova.model.X_T_ChallanLine;
+import org.sysnova.model.X_T_ChallanLine_InvoiceLine;
 import org.compiere.process.ProcessInfo;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
@@ -370,8 +371,7 @@ public class WChallanPreparationForm implements IFormController, EventListener<E
 		
 		productColRow = productRows.newRow();
 		productColRow.setStyle("background:#F5F5F5");
-		productColRow.setSpans("1,1,1,2,1");
-		
+ 		
 		productColRow.appendCellChild(lHistory,1);
 		productColRow.appendCellChild(fHistory,6);
 		lHistory.setStyle("font-weight:bold");
@@ -1811,7 +1811,7 @@ public class WChallanPreparationForm implements IFormController, EventListener<E
 										
 										if(C_InvoiceLine_ID > 0)
 										{
-											MInvoiceLine invLine = new MInvoiceLine(Env.getCtx(), C_InvoiceLine_ID, null);
+											MInvoiceLineExt invLine = new MInvoiceLineExt(Env.getCtx(), C_InvoiceLine_ID, null);
 											
 											X_T_ChallanLine_InvoiceLine challanInvoiceLine = new X_T_ChallanLine_InvoiceLine(Env.getCtx(), 0, get_TrxName());
 											challanInvoiceLine.setC_InvoiceLine_ID(C_InvoiceLine_ID);

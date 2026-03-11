@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -22,7 +22,7 @@ import java.util.Vector;
 import java.util.logging.Level;
 
 import org.compiere.model.MRun;
-import org.compiere.model.MRunIngredient;
+import org.sysnova.model.MRunIngredient;
 import org.compiere.model.PO;
 import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;

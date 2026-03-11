@@ -1,4 +1,4 @@
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.io.File;
 import java.math.BigDecimal;
@@ -14,16 +14,15 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 import org.adempiere.exceptions.FillMandatoryException;
+import org.compiere.model.MDocType;
+import org.compiere.model.ModelValidationEngine;
+import org.compiere.model.ModelValidator;
 import org.compiere.process.DocAction;
 import org.compiere.process.DocumentEngine;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Msg;
-import org.eevolution.model.MHREmployee;
-import org.eevolution.model.X_HR_History;
-import org.eevolution.model.X_T_LeaveApplication;
-import org.eevolution.process.HRHistoryProcessing;
-
+ 
 public class MICGeneral extends X_T_ICGeneral implements DocAction{
 
 	protected String m_processMsg = null;

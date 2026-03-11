@@ -11,7 +11,7 @@
  * All parts are Copyright (C) 1999-2005 ComPiere, Inc.  All Rights Reserved.
  * Contributor(s): ______________________________________.
  *****************************************************************************/
-package org.eevolution.model;
+package org.sysnova.callout;
 
 import java.math.*;
 import java.sql.*;
@@ -19,71 +19,102 @@ import java.util.*;
 import java.util.logging.*;
 
 import org.compiere.util.*;
+import org.adempiere.base.IColumnCallout;
 import org.compiere.model.*;
-import org.compiere.model.MOrder;
 import org.eevolution.model.*;
 
 /**
- *	Payroll Callouts.
- *	org.eevolution.model.CalloutPayroll.*
- *	
- *  
- *  @version $Id: CalloutPayment.java,v 1.17 2005/11/06 01:17:27 jjanke Exp $
+ * Payroll Callouts. org.eevolution.model.CalloutPayroll.*
+ * 
+ * 
+ * @version $Id: CalloutPayment.java,v 1.17 2005/11/06 01:17:27 jjanke Exp $
  */
-public class CalloutPayroll extends CalloutEngine
-{
+public class CalloutPayroll implements IColumnCallout {
+
+	CLogger log = CLogger.getCLogger(CalloutPayroll.class);
+
+	@Override
+	public String start(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value, Object oldValue) {
+
+		int ad_tab_ID = mField.getAD_Tab_ID();
+		MTab tab = new MTab(Env.getCtx(), ad_tab_ID, null);
+		String tableName = tab.getAD_Table().getTableName();
+		String columnName = mField.getColumnName();
+
+		if (tableName.equalsIgnoreCase("HR_Attribute")) {
+
+			if (columnName.equalsIgnoreCase("HR_Concept_ID")) {
+				if (value != null) {
+					return ColumnType(ctx, WindowNo, mTab, mField, value);
+				}
+			}
+		}
+
+		if (tableName.equalsIgnoreCase("HR_Attendance")) {
+
+			if (columnName.equalsIgnoreCase("Present") || columnName.equalsIgnoreCase("UnauthorizedAbsent")
+					|| columnName.equalsIgnoreCase("WeeklyHoliday") || columnName.equalsIgnoreCase("FestivalHoliday")
+					|| columnName.equalsIgnoreCase("AnnualLeave") || columnName.equalsIgnoreCase("CasualLeave")
+					|| columnName.equalsIgnoreCase("MedicalLeave") || columnName.equalsIgnoreCase("OtherLeave1")
+					|| columnName.equalsIgnoreCase("OtherLeave2") || columnName.equalsIgnoreCase("MaternityLeave")) {
+
+				if (value != null) {
+					return totaldays(ctx, WindowNo, mTab, mField, value);
+				}
+			}
+		}
+
+		return null;
+	}
+
 	/**
-	 *  Payroll
+	 * Payroll
 	 */
-	public String ColumnType (Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value)
-	{
-		if (value == null )
+	public String ColumnType(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value) {
+		if (value == null)
 			return "";
 		Integer HR_Concept_ID = (Integer) value;
-		if ( HR_Concept_ID == null || HR_Concept_ID.intValue() == 0)
+		if (HR_Concept_ID == null || HR_Concept_ID.intValue() == 0)
 			return "";
-		mTab.setValue("ColumnType",DB.getSQLValueString("HR_Concept",
-													"SELECT ColumnType FROM HR_Concept WHERE HR_Concept_ID=?",HR_Concept_ID.intValue()) );
+		mTab.setValue("ColumnType", DB.getSQLValueString("HR_Concept",
+				"SELECT ColumnType FROM HR_Concept WHERE HR_Concept_ID=?", HR_Concept_ID.intValue()));
 		return "";
 	}
 
 	/**
-	 *	HRProcess Change - DocType.
-	 *  @param ctx      Context
-	 *  @param WindowNo current Window No
-	 *  @param mTab     Model Tab
-	 *  @param mField   Model Field
-	 *  @param value    The new value
-	 *  @return Error message or ""
+	 * HRProcess Change - DocType.
+	 * 
+	 * @param ctx      Context
+	 * @param WindowNo current Window No
+	 * @param mTab     Model Tab
+	 * @param mField   Model Field
+	 * @param value    The new value
+	 * @return Error message or ""
 	 */
-	public String docType (Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value)
-	{
-		Integer C_DocType_ID = (Integer)value;		//	Actually C_DocTypeTarget_ID
+	public String docType(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value) {
+		Integer C_DocType_ID = (Integer) value; // Actually C_DocTypeTarget_ID
 		if (C_DocType_ID == null || C_DocType_ID.intValue() == 0)
 			return "";
-		
-		//	Re-Create new DocNo, if there is a doc number already
-		//	and the existing source used a different Sequence number
-		String oldDocNo = (String)mTab.getValue("DocumentNo");
+
+		// Re-Create new DocNo, if there is a doc number already
+		// and the existing source used a different Sequence number
+		String oldDocNo = (String) mTab.getValue("DocumentNo");
 		boolean newDocNo = (oldDocNo == null);
-		
+
 		if (!newDocNo && oldDocNo.startsWith("<") && oldDocNo.endsWith(">"))
 			newDocNo = true;
-		Integer oldC_DocType_ID = (Integer)mTab.getValue("C_DocType_ID");
-		
-		String sql = "SELECT d.DocSubTypeSO,d.HasCharges,'N',"			//	1..3
-			+ "d.IsDocNoControlled,s.CurrentNext,s.CurrentNextSys,"     //  4..6
-			+ "s.AD_Sequence_ID,d.IsSOTrx "                             //	7..8
-			+ "FROM C_DocType d, AD_Sequence s "
-			+ "WHERE C_DocType_ID=?"	//	#1
-			+ " AND d.DocNoSequence_ID=s.AD_Sequence_ID(+)";
-		
-		try
-		{
+		Integer oldC_DocType_ID = (Integer) mTab.getValue("C_DocType_ID");
+
+		String sql = "SELECT d.DocSubTypeSO,d.HasCharges,'N'," // 1..3
+				+ "d.IsDocNoControlled,s.CurrentNext,s.CurrentNextSys," // 4..6
+				+ "s.AD_Sequence_ID,d.IsSOTrx " // 7..8
+				+ "FROM C_DocType d, AD_Sequence s " + "WHERE C_DocType_ID=?" // #1
+				+ " AND d.DocNoSequence_ID=s.AD_Sequence_ID(+)";
+
+		try {
 			int AD_Sequence_ID = 0;
-			//	Get old AD_SeqNo for comparison	
-			if (!newDocNo && oldC_DocType_ID.intValue() != 0)
-			{
+			// Get old AD_SeqNo for comparison
+			if (!newDocNo && oldC_DocType_ID.intValue() != 0) {
 				PreparedStatement pstmt = DB.prepareStatement(sql, null);
 				pstmt.setInt(1, oldC_DocType_ID.intValue());
 				ResultSet rs = pstmt.executeQuery();
@@ -95,44 +126,39 @@ public class CalloutPayroll extends CalloutEngine
 			PreparedStatement pstmt = DB.prepareStatement(sql, null);
 			pstmt.setInt(1, C_DocType_ID.intValue());
 			ResultSet rs = pstmt.executeQuery();
-		}
-		catch (SQLException e)
-		{
+		} catch (SQLException e) {
 			log.log(Level.SEVERE, sql, e);
 			return e.getLocalizedMessage();
 		}
 		return "";
-	}	//	docType	
-	
+	} // docType
+
 	/**
-	 *	by ayesha @19Nov2023@ totalDays of Payroll Attendance 
+	 * by ayesha @19Nov2023@ totalDays of Payroll Attendance
 	 */
-	public String totaldays (Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value)
-	{
-		if (value == null )
+	public String totaldays(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value) {
+		if (value == null)
 			return "";
-		
+
 		BigDecimal sum = Env.ZERO;
-    	
-    	BigDecimal Present = (BigDecimal)mTab.getValue("Present");
-    	BigDecimal OtherLeave1 = (BigDecimal)mTab.getValue("OtherLeave1");
-    	BigDecimal OtherLeave2 = (BigDecimal)mTab.getValue("OtherLeave2");
-    	BigDecimal AnnualLeave = (BigDecimal)mTab.getValue("AnnualLeave");
-    	BigDecimal CasualLeave = (BigDecimal)mTab.getValue("CasualLeave");
-    	BigDecimal MaternityLeave = (BigDecimal)mTab.getValue("MaternityLeave");
-    	BigDecimal FestivalHoliday = (BigDecimal)mTab.getValue("FestivalHoliday");
-    	BigDecimal MedicalLeave = (BigDecimal)mTab.getValue("MedicalLeave");
-    	BigDecimal UnauthorizedAbsent = (BigDecimal)mTab.getValue("UnauthorizedAbsent");
-    	BigDecimal WeeklyHoliday = (BigDecimal)mTab.getValue("WeeklyHoliday");
-		
-    	sum = Present.add(OtherLeave1).add(OtherLeave2).add(AnnualLeave)
-    	    	.add(CasualLeave).add(MaternityLeave)
-    	    	.add(FestivalHoliday).add(MedicalLeave).add(UnauthorizedAbsent)
-    	    	.add(WeeklyHoliday);
-    	    	
-    	mTab.setValue("Day", sum);
-	
+
+		BigDecimal Present = (BigDecimal) mTab.getValue("Present");
+		BigDecimal OtherLeave1 = (BigDecimal) mTab.getValue("OtherLeave1");
+		BigDecimal OtherLeave2 = (BigDecimal) mTab.getValue("OtherLeave2");
+		BigDecimal AnnualLeave = (BigDecimal) mTab.getValue("AnnualLeave");
+		BigDecimal CasualLeave = (BigDecimal) mTab.getValue("CasualLeave");
+		BigDecimal MaternityLeave = (BigDecimal) mTab.getValue("MaternityLeave");
+		BigDecimal FestivalHoliday = (BigDecimal) mTab.getValue("FestivalHoliday");
+		BigDecimal MedicalLeave = (BigDecimal) mTab.getValue("MedicalLeave");
+		BigDecimal UnauthorizedAbsent = (BigDecimal) mTab.getValue("UnauthorizedAbsent");
+		BigDecimal WeeklyHoliday = (BigDecimal) mTab.getValue("WeeklyHoliday");
+
+		sum = Present.add(OtherLeave1).add(OtherLeave2).add(AnnualLeave).add(CasualLeave).add(MaternityLeave)
+				.add(FestivalHoliday).add(MedicalLeave).add(UnauthorizedAbsent).add(WeeklyHoliday);
+
+		mTab.setValue("Day", sum);
+
 		return "";
-	}	
-	//end
-}	//	CalloutPayroll
+	}
+	// end
+} // CalloutPayroll

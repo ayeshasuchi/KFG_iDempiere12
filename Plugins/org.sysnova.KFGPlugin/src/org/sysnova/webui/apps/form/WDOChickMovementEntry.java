@@ -68,7 +68,7 @@ import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
 import org.compiere.model.MOrg;
 import org.compiere.model.MProduct;
-import org.compiere.model.X_T_DOC_HSMovement;
+import org.sysnova.model.X_T_DOC_HSMovement;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.Env;

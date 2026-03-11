@@ -57,7 +57,7 @@ import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
@@ -98,6 +98,7 @@ import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
+import org.sysnova.model.MMovementExt;
 import org.sysnova.webui.factory.MaterialMovementWithTransitWH;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -109,8 +110,7 @@ import org.zkoss.zul.Hbox;
 import org.zkoss.zul.Radio;
 import org.zkoss.zul.Radiogroup;
 
-import test.functional.MProductTest;
-
+ 
 
 public class WMaterialMovementWithTransitWH extends MaterialMovementWithTransitWH implements IFormController, EventListener , ValueChangeListener 
 {
@@ -180,8 +180,7 @@ public class WMaterialMovementWithTransitWH extends MaterialMovementWithTransitW
 	/**	List of all m_attributesetInsList		*/
 	//private ArrayList<WPAttributeEditor1>	m_attributesetInsList = new ArrayList<WPAttributeEditor1>();
 	private ArrayList<Integer>	m_attributesetInsList = new ArrayList<Integer>();
-	WPAttributeEditor1 productAttribute=null;
-	GridField m_gridField=null;
+ 	GridField m_gridField=null;
     //////////////////////////////////////////////
 	private int AD_Org_ID=0;
 	private int M_Locator_ID=0;
@@ -2962,8 +2961,8 @@ public class WMaterialMovementWithTransitWH extends MaterialMovementWithTransitW
 			
 			
 	
-			MMovement mMovement =null;
-			MMovement umMovement =null;
+			MMovementExt mMovement =null;
+			MMovementExt umMovement =null;
 			boolean isMovementCreated=false;
 			boolean isSecondMovementCreated=false;
 			BigDecimal TotalQty=Env.ZERO;
@@ -3051,7 +3050,7 @@ public class WMaterialMovementWithTransitWH extends MaterialMovementWithTransitW
 							int C_DocType_ID=0;
 							if(MovementQty.compareTo(Env.ZERO)==1 && !isMovementCreated)
 							{	
-								mMovement = new MMovement (Env.getCtx(), 0, get_TrxName());
+								mMovement = new MMovementExt (Env.getCtx(), 0, get_TrxName());
 								//description="Icecream Product Movement-"+now;
 								mMovement.setDescription(descriptn);
 								C_DocType_ID=1000022;//Material Movement
@@ -3171,7 +3170,7 @@ public class WMaterialMovementWithTransitWH extends MaterialMovementWithTransitW
 							{
 								if(!isSecondMovementCreated)
 								{
-									umMovement = new MMovement (Env.getCtx(), 0, get_TrxName());
+									umMovement = new MMovementExt (Env.getCtx(), 0, get_TrxName());
 									//description="Icecream Product Movement-"+now;
 									umMovement.setDescription(descriptn);
 									C_DocType_ID=1000022;//Material Movement
@@ -3338,7 +3337,7 @@ public class WMaterialMovementWithTransitWH extends MaterialMovementWithTransitW
 								int C_DocType_ID=0;
 								if(TotalMovementQty.compareTo(Env.ZERO)==1 && !isMovementCreated)
 								{	
-									mMovement = new MMovement (Env.getCtx(), 0, get_TrxName());
+									mMovement = new MMovementExt (Env.getCtx(), 0, get_TrxName());
 									//description="Icecream Product Movement-"+now;
 									mMovement.setDescription(descriptn);
 									C_DocType_ID=1000022;//Material Movement
@@ -3458,7 +3457,7 @@ public class WMaterialMovementWithTransitWH extends MaterialMovementWithTransitW
 								{
 									if(!isSecondMovementCreated)
 									{
-										umMovement = new MMovement (Env.getCtx(), 0, get_TrxName());
+										umMovement = new MMovementExt (Env.getCtx(), 0, get_TrxName());
 										//description="Icecream Product Movement-"+now;
 										umMovement.setDescription(descriptn);
 										C_DocType_ID=1000022;//Material Movement

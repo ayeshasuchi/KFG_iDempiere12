@@ -1,8 +1,8 @@
-package org.compiere.process;
+package org.sysnova.process;
 //org.eevolution.process.HREvaluationProcess
 
 import org.compiere.model.X_T_Inv;
-import org.compiere.model.X_T_ProformaInvoice;
+import org.sysnova.model.X_T_ProformaInvoice;
 import org.compiere.process.SvrProcess; 
 import org.compiere.util.DB;
 import org.compiere.util.Env;

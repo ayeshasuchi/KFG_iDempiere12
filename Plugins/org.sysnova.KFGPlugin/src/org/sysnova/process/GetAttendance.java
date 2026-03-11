@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.sql.Connection;
 import java.sql.Date;
@@ -17,7 +17,7 @@ import java.util.logging.Level;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.X_HR_HOSwSummery;
+import org.sysnova.model.X_HR_HOSwSummery;
 /**
  * GetAttendance(2nd process)
  * 

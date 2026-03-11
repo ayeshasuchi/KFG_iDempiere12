@@ -51,7 +51,7 @@ import org.compiere.model.MAssetAddition;
 import org.compiere.model.MAttachment;
 import org.compiere.model.MAttachmentEntry;
 import org.compiere.model.MBPartner;
-import org.compiere.model.MLeaveApplication;
+import org.sysnova.model.MLeaveApplication;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MRole;
@@ -66,7 +66,7 @@ import org.compiere.util.Msg;
 import org.compiere.util.Trx;
 import org.compiere.wf.MWFProcess;
 import org.compiere.wf.MWorkflow;
-import org.eevolution.model.MHREmployee;
+import org.sysnova.model.MHREmployee;
 import org.zkoss.util.media.Media;
 //import org.python.antlr.ast.Continue;
 import org.zkoss.zk.ui.event.Event;
@@ -2450,7 +2450,7 @@ public class WKFGLeaveApplicationForm extends KFGLeaveApplicationForm implements
 			//=============================end
 			
 		} else if (name.equals("dateTo")) {
-			if (LPFField.getValue() == "" || LPFField.getValue() == null) {
+			if (LPFField.getValue() == null || LPFField.getValue() == null) {
 				FDialog.warn(m_WindowNo, form, "Warning",
 						"Please fill period from date first");
 				LPTField.setValue("");

@@ -15,7 +15,7 @@
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
 /** Generated Model - DO NOT CHANGE */
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.lang.reflect.Constructor;
 import java.math.BigDecimal;
@@ -24,7 +24,12 @@ import java.util.Properties;
 import java.util.logging.Level;
 import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
-
+import org.compiere.model.I_M_Product;
+import org.compiere.model.I_Persistent;
+import org.compiere.model.I_T_Run;
+import org.compiere.model.MTable;
+import org.compiere.model.PO;
+import org.compiere.model.POInfo;
 /** Generated Model for T_RunIngredient
  *  @author Adempiere (generated) 
  *  @version Release 3.4.2s - $Id$ */

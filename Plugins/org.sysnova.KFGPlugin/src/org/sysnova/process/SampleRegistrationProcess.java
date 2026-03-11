@@ -1,8 +1,8 @@
-package org.compiere.process;
+package org.sysnova.process;
 //org.eevolution.process.HREvaluationProcess
 
-import org.compiere.model.MReceiving;
-import org.compiere.model.MSampleRegistration;
+import org.sysnova.model.MReceiving;
+import org.sysnova.model.MSampleRegistration;
 import org.compiere.process.SvrProcess; 
 import org.compiere.util.DB;
 import org.compiere.util.Env;

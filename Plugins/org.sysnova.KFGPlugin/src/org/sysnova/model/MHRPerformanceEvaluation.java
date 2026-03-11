@@ -14,15 +14,14 @@
  * Contributor(s): Oscar Gómez  www.e-evolution.com                           *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-package org.eevolution.model;
+package org.sysnova.model;
 
 import java.sql.ResultSet;
 import java.util.Properties;
 
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.X_HR_PerformanceEvaluation;
-
+ 
 
 public class MHRPerformanceEvaluation extends X_HR_PerformanceEvaluation {
 	/**

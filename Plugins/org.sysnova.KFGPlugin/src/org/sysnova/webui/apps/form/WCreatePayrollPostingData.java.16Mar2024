@@ -41,15 +41,15 @@ import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MOrg;
 import org.compiere.model.MPeriod;
-import org.compiere.model.X_T_EmpSalaryPayable;
-import org.compiere.model.X_T_PayrollProvision;
+import org.sysnova.model.X_T_EmpSalaryPayable;
+import org.sysnova.model.X_T_PayrollProvision;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
 import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Trx;
-import org.eevolution.model.X_HR_Period;
+import org.sysnova.model.MHRPeriod;
 import org.sysnova.webui.factory.EditBillInvoiceFinancing;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -687,7 +687,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 		productColRow.appendCellChild(t,2);
 		
 		if(HR_Period_ID > 0) {	
-			X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,null);
+			MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,null);
 			if(hrPeriod.IsProvision()) {
 				provmap=getOrgWisePayrollProvision();
 			}
@@ -928,7 +928,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 	private void order_isCheck() {
 		
 
-		X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,null);
+		MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,null);
 		if(hrPeriod.getC_Period_ID() <= 0) {
 			FDialog.error(m_WindowNo, form, "Error", " Period not found on Selected HR Period.");
 			return;
@@ -1795,7 +1795,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 	String global_Info="";
 	private void createOrder ()
 	{
-		X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,null);
+		MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,null);
 		if(hrPeriod.getC_Period_ID() <= 0) {
 			FDialog.error(m_WindowNo, form, "Error", " Period not found on Selected HR Period.");
 			return;
@@ -1936,7 +1936,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 			return;
 		}
 		
-		/*X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,null);
+		/*MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,null);
 		if(hrPeriod.getC_Period_ID() <= 0) {
 			FDialog.info(m_WindowNo, form, "Message", " Period not found on Selected HR Period.");
 			return;
@@ -2778,7 +2778,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 
 	{		
 		boolean isEmpProvisionCommit=true;
-		X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,get_TrxName());
+		MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,get_TrxName());
 		MOrg org= new MOrg (Env.getCtx(),org_id,get_TrxName());
 
 		if(amount.compareTo(Env.ZERO) != 0) {
@@ -2822,7 +2822,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 		
 		int batch_ID=0;
 		
-		X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,null);
+		MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,null);
 		Timestamp docDate=new Timestamp(System.currentTimeMillis());
 		
 		int provisionPayableAcct_ID = getProvisionPayableAcct_ID(provisionPayable_Element);
@@ -3126,7 +3126,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 			,String linedesc,int serviceProd_ID)
 	{		
 		boolean isJournalLineCommit=true;
-		X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,get_TrxName());
+		MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,get_TrxName());
 		MOrg org= new MOrg (Env.getCtx(),org_id,get_TrxName());
 
 		if(amount.compareTo(Env.ZERO) != 0) {
@@ -4143,7 +4143,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 		
 		int batch_ID=0;
 		
-		X_HR_Period hrPeriod= new X_HR_Period(Env.getCtx(),HR_Period_ID,null);
+		MHRPeriod hrPeriod= new MHRPeriod(Env.getCtx(),HR_Period_ID,null);
 		Timestamp docDate=new Timestamp(System.currentTimeMillis());
 		
 		int gratuityProvPayable_ID = getProvisionPayableAcct_ID(gratuityProvPayable_Element);		

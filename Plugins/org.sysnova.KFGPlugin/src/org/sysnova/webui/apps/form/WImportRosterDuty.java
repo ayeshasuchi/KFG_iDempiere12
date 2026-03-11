@@ -53,7 +53,7 @@ import org.compiere.model.MLookupFactory;
 import org.compiere.model.MOrg;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MProduct;
-import org.eevolution.model.X_T_HR_Roster;
+import org.sysnova.model.X_T_HR_Roster;
 import org.sysnova.webui.factory.RosterDutyForm;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;

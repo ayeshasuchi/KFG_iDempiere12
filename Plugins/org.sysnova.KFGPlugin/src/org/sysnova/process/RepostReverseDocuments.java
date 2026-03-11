@@ -14,7 +14,7 @@
  * ComPiere, Inc., 2620 Augustine Dr. #245, Santa Clara, CA 95054, USA        *
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.Date;
 
 import org.compiere.acct.Doc;
-import org.compiere.acct.Doc_Allocation;
 import org.compiere.acct.Doc_Cash;
 import org.compiere.acct.Doc_InOut;
 import org.compiere.acct.Doc_Invoice;

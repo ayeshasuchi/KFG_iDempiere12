@@ -1,4 +1,4 @@
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,7 +7,6 @@ import java.util.Properties;
 import java.util.logging.Level;
 import java.sql.ResultSet;
 
-import org.compiere.model.X_LT_Analysis;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.Env;

@@ -13,7 +13,7 @@
  * Copyright (C) 2003-2008 e-Evolution,SC. All Rights Reserved.               *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-package org.eevolution.process;
+package org.sysnova.process;
 //org.eevolution.process.HRCreatePayrollProcess
 
 import java.util.Map;

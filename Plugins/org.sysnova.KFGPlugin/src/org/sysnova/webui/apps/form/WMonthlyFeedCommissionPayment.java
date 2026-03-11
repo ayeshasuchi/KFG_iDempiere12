@@ -45,8 +45,9 @@ import org.compiere.model.MLookupFactory;
 import org.compiere.model.MOrg;
 
 import org.compiere.model.MPeriod;
-import org.compiere.model.X_T_FeedComProvision;
-import org.compiere.model.X_T_FeedComProvisionLine;
+import org.sysnova.model.MInvoiceLineExt;
+import org.sysnova.model.X_T_FeedComProvision;
+import org.sysnova.model.X_T_FeedComProvisionLine;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -1121,7 +1122,7 @@ public class WMonthlyFeedCommissionPayment extends EditBillInvoiceFinancing impl
 		}
 		else {
 			
-			MInvoiceLine invl=new MInvoiceLine(Env.getCtx(), 0, get_TrxName());
+			MInvoiceLineExt invl=new MInvoiceLineExt(Env.getCtx(), 0, get_TrxName());
 			invl.setC_Invoice_ID(inv.getC_Invoice_ID());
 			invl.setAD_Org_ID(org_ID);
 			invl.setM_Product_ID(prod_ID);

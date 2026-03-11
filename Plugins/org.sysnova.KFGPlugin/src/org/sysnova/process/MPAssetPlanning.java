@@ -12,7 +12,7 @@
  * 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA.                     *
  *				 															  *
  *****************************************************************************/
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -20,8 +20,10 @@ import java.sql.Timestamp;
 import java.util.Calendar;
 import java.util.logging.Level;
 
-import org.compiere.model.MMPPrognosis;
-import org.compiere.model.X_MP_Prognosis;
+import org.sysnova.model.MMPPrognosis;
+import org.sysnova.model.X_MP_Prognosis;
+import org.compiere.process.ProcessInfoParameter;
+import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 
 /**

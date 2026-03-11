@@ -18,6 +18,7 @@ import org.compiere.acct.Doc_Production;
 import org.compiere.model.I_M_ProductionPlan;
 import org.compiere.model.MAcctSchema;
 import org.compiere.model.MCostElement;
+import org.compiere.model.MCostVariance;
 import org.compiere.model.MOrg;
 import org.compiere.model.MProduction;
 import org.compiere.model.MProductionLine;

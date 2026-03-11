@@ -15,7 +15,7 @@
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  * Contributor: Carlos Ruiz - globalqss                                       *
  *****************************************************************************/
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.*;
 import java.sql.*;
@@ -24,14 +24,13 @@ import org.compiere.model.*;
 import org.compiere.util.*;
 import org.compiere.process.SvrProcess;
 import org.compiere.process.ProcessInfoParameter;
-import org.eevolution.model.MHRAttribute;
-import org.eevolution.model.MHREmployee;
+import org.sysnova.model.MHRAttribute;
+import org.sysnova.model.MHRConcept;
+import org.sysnova.model.MHREmployee;
 import org.eevolution.model.X_HR_Attribute;
-import org.eevolution.model.X_HR_Concept;
-import org.eevolution.model.X_HR_Department;
-import org.eevolution.model.X_HR_Employee;
-import org.eevolution.model.X_I_HR_Department;
-import org.eevolution.model.X_I_HR_Employee;
+ import org.eevolution.model.X_HR_Department;
+ import org.sysnova.model.X_I_HR_Department;
+import org.sysnova.model.X_I_HR_Employee;
 /**
  *	Import BPartners from I_BPartner
  *
@@ -210,14 +209,14 @@ public class ImportHREmployee extends SvrProcess
 					 * hard coded concept
 					 */
 					
-					sql = new StringBuffer("SELECT HR_Concept_ID FROM HR_Concept WHERE Type = '"+X_HR_Concept.TYPE_Basic+"' AND IsEmployee = 'Y'");
-					if(employeeGroup.equals(X_HR_Employee.HR_EMPLOYEE_GROUP_Management))
+					sql = new StringBuffer("SELECT HR_Concept_ID FROM HR_Concept WHERE Type = '"+MHRConcept.TYPE_Basic+"' AND IsEmployee = 'Y'");
+					if(employeeGroup.equals(MHREmployee.HR_EMPLOYEE_GROUP_Management))
 					{
-						sql.append(" AND HR_Employee_Group = '"+X_HR_Concept.HR_EMPLOYEE_GROUP_Management+"'");
+						sql.append(" AND HR_Employee_Group = '"+MHRConcept.HR_EMPLOYEE_GROUP_Management+"'");
 					}
 					else
 					{
-						sql.append(" AND HR_Employee_Group = '"+X_HR_Concept.HR_EMPLOYEE_GROUP_NonManagement+"'");
+						sql.append(" AND HR_Employee_Group = '"+MHRConcept.HR_EMPLOYEE_GROUP_NonManagement+"'");
 					}
 					
 					int HR_Concept_ID = DB.getSQLValue(get_TrxName(), sql.toString());
@@ -259,11 +258,11 @@ public class ImportHREmployee extends SvrProcess
 					}
 					//March 29, 2010
 					// All personnel should have 40 % of Gross as Basic
-					if(employeeGroup.equals(X_HR_Employee.HR_EMPLOYEE_GROUP_Management))
+					if(employeeGroup.equals(MHREmployee.HR_EMPLOYEE_GROUP_Management))
 					{
 						att.setAmount(rs.getBigDecimal("Amount").multiply(new BigDecimal("0.40")));
 					}
-					else if(employeeGroup.equals(X_HR_Employee.HR_EMPLOYEE_GROUP_NonManagement))
+					else if(employeeGroup.equals(MHREmployee.HR_EMPLOYEE_GROUP_NonManagement))
 					{
 						att.setAmount(rs.getBigDecimal("Amount").multiply(new BigDecimal("0.40")));
 					}

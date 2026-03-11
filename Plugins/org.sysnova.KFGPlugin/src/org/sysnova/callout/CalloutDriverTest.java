@@ -1,4 +1,4 @@
-package org.eevolution.model;
+package org.sysnova.callout;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -6,14 +6,90 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Properties;
 
+import org.adempiere.base.IColumnCallout;
 import org.compiere.model.CalloutEngine;
 import org.compiere.model.GridField;
 import org.compiere.model.GridTab;
+import org.compiere.model.MTab;
 import org.compiere.util.AdempiereSystemError;
+import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
+import org.sysnova.model.MHREmployee;
 
-public class CalloutDriverTest extends CalloutEngine {
+public class CalloutDriverTest implements IColumnCallout {
+
+	CLogger log = CLogger.getCLogger(CalloutDriverTest.class);
+
+	@Override
+	public String start(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value, Object oldValue) {
+
+		int ad_tab_ID = mField.getAD_Tab_ID();
+		MTab tab = new MTab(Env.getCtx(), ad_tab_ID, null);
+		String tableName = tab.getAD_Table().getTableName();
+		String columnName = mField.getColumnName();
+
+		if (tableName.equalsIgnoreCase("T_DriverEvaluation")) {
+
+		    if (columnName.equalsIgnoreCase("LaneManage")
+		        || columnName.equalsIgnoreCase("SeatBeltManage")
+		        || columnName.equalsIgnoreCase("CheckUpVehicle")
+		        || columnName.equalsIgnoreCase("MandatoryDoc")
+		        || columnName.equalsIgnoreCase("SafetyEquipSpareTools")
+		        || columnName.equalsIgnoreCase("UniformRefJacket")
+		        || columnName.equalsIgnoreCase("MonEngStartingPhase")
+		        || columnName.equalsIgnoreCase("SpeedManage")
+		        || columnName.equalsIgnoreCase("Overtaking")
+		        || columnName.equalsIgnoreCase("DrivingStyle")
+		        || columnName.equalsIgnoreCase("ParkingVehicle")
+		        || columnName.equalsIgnoreCase("PhysicalCondition")
+		        || columnName.equalsIgnoreCase("MentalCondition")
+		        || columnName.equalsIgnoreCase("Positiveness")
+		        || columnName.equalsIgnoreCase("Accelerator")
+		        || columnName.equalsIgnoreCase("Clutch")
+		        || columnName.equalsIgnoreCase("FootBrake")
+		        || columnName.equalsIgnoreCase("Steering")
+		        || columnName.equalsIgnoreCase("HandBrake")
+		        || columnName.equalsIgnoreCase("Turning")
+		        || columnName.equalsIgnoreCase("Gear")
+		        || columnName.equalsIgnoreCase("TrafficSignal")
+		        || columnName.equalsIgnoreCase("RoadMarking")
+		        || columnName.equalsIgnoreCase("RoadSign")
+		        || columnName.equalsIgnoreCase("PhoneManage")
+		        || columnName.equalsIgnoreCase("UseOfMirror")
+		        || columnName.equalsIgnoreCase("MonitorInsCluster")
+		        || columnName.equalsIgnoreCase("DefensiveDriving")
+		        || columnName.equalsIgnoreCase("TrimCard")
+		        || columnName.equalsIgnoreCase("RestManage")
+		        || columnName.equalsIgnoreCase("BodyLanguage")
+		        || columnName.equalsIgnoreCase("DrivingManageWeather")) {
+
+		        if (value != null) {
+		            return behaviouralMark(ctx, WindowNo, mTab, mField, value);
+		        }
+		    }
+		    
+		    if (columnName.equalsIgnoreCase("HR_Employee_ID")) {
+		        if (value != null) {
+		            return employee(ctx, WindowNo, mTab, mField, value);
+		        }
+		    }
+		}		
+		//
+		if (tableName.equalsIgnoreCase("T_ToolsEntry")) {
+		    if (columnName.equalsIgnoreCase("HR_Employee_ID")) {
+
+		        if (mField.getValue() != null) {
+		            if (value != null) {
+		                return employee(ctx, WindowNo, mTab, mField, value);
+		            }
+		        }
+
+		    }
+		}
+		
+		return null;
+	}
 
 	PreparedStatement pstmt = null;
 	ResultSet rs = null;
@@ -23,12 +99,10 @@ public class CalloutDriverTest extends CalloutEngine {
 	static int recordID = 0;
 
 	public String employee(Properties ctx, int windowNo, GridTab mTab,
-			GridField mField, Object value) throws AdempiereSystemError {
+			GridField mField, Object value)   {
 		// Integer suID = 0;
 		// Integer ssuID = 0;
-
-		if (isCalloutActive())
-			return "";
+ 
 
 		getRecordID(ctx, windowNo, mTab, mField, value);
 
@@ -52,7 +126,7 @@ public class CalloutDriverTest extends CalloutEngine {
 		 */
 		if (HR_Employee_ID == null || HR_Employee_ID.intValue() == 0)
 			return "";
-		X_HR_Employee EmpObj = new X_HR_Employee(ctx, HR_Employee_ID, null);
+		MHREmployee EmpObj = new MHREmployee(ctx, HR_Employee_ID, null);
 		mTab.setValue("Value", EmpObj.getValue());
 		mTab.setValue("HR_Department_ID",
 				new Integer(EmpObj.getHR_Department_ID()));
@@ -97,10 +171,9 @@ public class CalloutDriverTest extends CalloutEngine {
 	BigDecimal score = Env.ZERO;
 
 	public String behaviouralMark(Properties ctx, int windowNo, GridTab mTab,
-			GridField mField, Object value) throws AdempiereSystemError {
+			GridField mField, Object value)  {
 
-		if (isCalloutActive())
-			return "";
+		 
 		try {
 
 			String Accelerator = (String) mTab.getValue("Accelerator");

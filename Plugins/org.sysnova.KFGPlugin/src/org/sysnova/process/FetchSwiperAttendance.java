@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 
 /**
  * 
@@ -11,7 +11,7 @@ import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import org.compiere.process.SvrProcess;
-import org.eevolution.model.X_HR_Daily_Attendance;
+import org.sysnova.model.X_HR_Daily_Attendance;
 
 public class FetchSwiperAttendance extends SvrProcess
 {

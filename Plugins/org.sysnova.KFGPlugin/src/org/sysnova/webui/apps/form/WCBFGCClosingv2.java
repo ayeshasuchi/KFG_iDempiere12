@@ -56,15 +56,16 @@ import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-//import org.adempiere.webui.editor.WPAttributeEditor1;
+//;
 import org.adempiere.webui.editor.WDateEditor;
-import org.adempiere.webui.editor.WPAttributeEditor2;
+import org.sysnova.webui.editor.WPAttributeEditor2;
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
-import org.adempiere.webui.editor.WViewExtraProductEditor;
+import org.sysnova.webui.editor.WViewExtraProductEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
 import org.sysnova.model.CBFSendSMS;
+import org.sysnova.model.MInvoiceLineExt;
 import org.sysnova.webui.factory.CBFConvertToKg;
 import org.sysnova.webui.factory.CBFGCClosing;
 import org.sysnova.webui.factory.ConvertToKg;
@@ -75,8 +76,7 @@ import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
-import org.compiere.apps.form.KFGProductionProcess;
-import org.compiere.model.GridField;
+ import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.MAcctSchema;
@@ -4385,7 +4385,7 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 					// mInvoice.setC_Activity_ID(m_order.getC_Activity_ID());
 					mInvoice.setDocStatus(mInvoice.DOCSTATUS_Drafted);
 					mInvoice.setDocAction(mInvoice.DOCACTION_Complete);
-					mInvoice.setM_Batch_ID(M_Batch_ID);
+					mInvoice.set_ValueOfColumn("M_Batch_ID", M_Batch_ID); //mInvoice.setM_Batch_ID(M_Batch_ID);
 					boolean isSaveSO = mInvoice.save();
 					if (isSaveSO) {
 						minvoiceId = mInvoice.get_ID();
@@ -4406,9 +4406,9 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 					if (minvoiceId > 0 && isCommit) {
 						int LineNo = 10;
 						int createdLine = 0;
-						MInvoiceLine mInvoiceLine = null;
+						MInvoiceLineExt mInvoiceLine = null;
 						boolean isSave_mInoutLineLine = false;
-						mInvoiceLine = new MInvoiceLine(mInvoice);
+						mInvoiceLine = new MInvoiceLineExt(mInvoice);
 
 						mInvoiceLine.setAD_Org_ID(AD_Org_ID);
 						mInvoiceLine.setC_Charge_ID(C_Charge_ID);// Replacement/Damage for Chicks
@@ -4510,7 +4510,7 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 					// mInvoice.setC_Activity_ID(m_order.getC_Activity_ID());
 					mInvoice2.setDocStatus(mInvoice2.DOCSTATUS_Drafted);
 					mInvoice2.setDocAction(mInvoice2.DOCACTION_Complete);
-					mInvoice2.setM_Batch_ID(M_Batch_ID);
+					mInvoice2.set_ValueOfColumn("M_Batch_ID", M_Batch_ID); //mInvoice2.setM_Batch_ID(M_Batch_ID);
 					boolean isSaveSO = mInvoice2.save();
 					if (isSaveSO) {
 						minvoiceId = mInvoice2.get_ID();
@@ -4531,9 +4531,9 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 					if (minvoiceId > 0 && isCommit && shortageAmt.compareTo(Env.ZERO) == 1) {
 						int LineNo = 10;
 						int createdLine = 0;
-						MInvoiceLine mInvoiceLine = null;
+						MInvoiceLineExt mInvoiceLine = null;
 						boolean isSave_mInoutLineLine = false;
-						mInvoiceLine = new MInvoiceLine(mInvoice2);
+						mInvoiceLine = new MInvoiceLineExt(mInvoice2);
 
 						mInvoiceLine.setAD_Org_ID(AD_Org_ID);
 						mInvoiceLine.setM_Product_ID(shorageBirdSP_ID);
@@ -4567,9 +4567,9 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 					if (minvoiceId > 0 && isCommit && shortageFeedAmt.compareTo(Env.ZERO) == 1) {
 						int LineNo = 10;
 						int createdLine = 0;
-						MInvoiceLine mInvoiceLine = null;
+						MInvoiceLineExt mInvoiceLine = null;
 						boolean isSave_mInoutLineLine = false;
-						mInvoiceLine = new MInvoiceLine(mInvoice2);
+						mInvoiceLine = new MInvoiceLineExt(mInvoice2);
 
 						mInvoiceLine.setAD_Org_ID(AD_Org_ID);
 						mInvoiceLine.setM_Product_ID(shorageFeedSP_ID);
@@ -4604,9 +4604,9 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 					if (minvoiceId > 0 && isCommit && AntibioticsCost.compareTo(Env.ZERO) == 1) {
 						int LineNo = 10;
 						int createdLine = 0;
-						MInvoiceLine mInvoiceLine = null;
+						MInvoiceLineExt mInvoiceLine = null;
 						boolean isSave_mInoutLineLine = false;
-						mInvoiceLine = new MInvoiceLine(mInvoice2);
+						mInvoiceLine = new MInvoiceLineExt(mInvoice2);
 
 						mInvoiceLine.setAD_Org_ID(AD_Org_ID);
 						mInvoiceLine.setM_Product_ID(shorageFeedSP_ID);
@@ -4689,7 +4689,7 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 					// mInvoice.setC_Activity_ID(m_order.getC_Activity_ID());
 					mInvoice1.setDocStatus(mInvoice1.DOCSTATUS_Drafted);
 					mInvoice1.setDocAction(mInvoice1.DOCACTION_Complete);
-					mInvoice1.setM_Batch_ID(M_Batch_ID);
+					mInvoice1.set_ValueOfColumn("M_Batch_ID", M_Batch_ID); //mInvoice1.setM_Batch_ID(M_Batch_ID);
 					isSaveSO = mInvoice1.save();
 					if (isSaveSO) {
 						minvoiceId = mInvoice1.get_ID();
@@ -4713,9 +4713,9 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 						
 						int LineNo = 10;
 						int createdLine = 0;
-						MInvoiceLine mInvoiceLine = null;
+						MInvoiceLineExt mInvoiceLine = null;
 						boolean isSave_mInoutLineLine = false;
-						mInvoiceLine = new MInvoiceLine(mInvoice1);
+						mInvoiceLine = new MInvoiceLineExt(mInvoice1);
 
 						mInvoiceLine.setAD_Org_ID(AD_Org_ID);
 						mInvoiceLine.setC_Charge_ID(C_Charge_ID);

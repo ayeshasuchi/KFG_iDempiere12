@@ -11,7 +11,7 @@
  * Copyright (C) 2005 Robert KLEIN. robeklein@gmail.com * 
  * Contributor(s): ______________________________________.
  *****************************************************************************/
-package org.idempiere.fa.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;

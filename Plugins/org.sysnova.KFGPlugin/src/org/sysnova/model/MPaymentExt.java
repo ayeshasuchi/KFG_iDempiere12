@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.Properties;
 import java.util.logging.Level;
 
@@ -32,6 +33,8 @@ public class MPaymentExt extends MPayment {
 		// TODO Auto-generated constructor stub
 	}
 
+	public static final String Payment_Type_Remuneration = "R";
+	
 	@Override
 	protected boolean beforeSave(boolean newRecord) {
 
@@ -242,4 +245,133 @@ public class MPaymentExt extends MPayment {
 		return totalInsertno;
 	}
 	// end Rifat
+
+	/** Column name isAdvancePayment */
+	public static final String COLUMNNAME_isAdvancePayment = "isAdvancePayment";
+
+	/** Column name advCharge_ID */
+	public static final String COLUMNNAME_advCharge_ID = "advCharge_ID";
+
+	public void setisAdvancePayment(String isAdvancePayment) {
+
+		set_Value(COLUMNNAME_isAdvancePayment, isAdvancePayment);
+	}
+
+	/**
+	 * Get Advance Payment ?.
+	 * 
+	 * @return Advance Payment ?
+	 */
+	public String getisAdvancePayment() {
+		return (String) get_Value(COLUMNNAME_isAdvancePayment);
+	}
+
+	/**
+	 * Set Advance Payment Charge.
+	 * 
+	 * @param advCharge_ID Additional document charges
+	 */
+	public void setadvCharge_ID(int advCharge_ID) {
+		if (advCharge_ID < 1)
+			set_Value(COLUMNNAME_advCharge_ID, null);
+		else
+			set_Value(COLUMNNAME_advCharge_ID, Integer.valueOf(advCharge_ID));
+	}
+
+	/**
+	 * Get advCharge_ID.
+	 * 
+	 * @return Additional document charges
+	 */
+	public int getadvCharge_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_advCharge_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
+
+	public static final String COLUMNNAME_mrnumber = "mrnumber";
+
+	public void setmrnumber(String mrnumber) {
+		if (mrnumber == null)
+			throw new IllegalArgumentException("mrnumber is mandatory.");
+
+		if (mrnumber.length() > 30) {
+			log.warning("Length > 30 - truncated");
+			mrnumber = mrnumber.substring(0, 30);
+		}
+		set_Value(COLUMNNAME_mrnumber, mrnumber);
+	}
+
+	/**
+	 * Get Document No.
+	 * 
+	 * @return Document sequence number of the document
+	 */
+	public String getmrnumber() {
+		return (String) get_Value(COLUMNNAME_mrnumber);
+	}
+
+	public static final String COLUMNNAME_datedeposit = "datedeposit";
+
+	public void setdatedeposit(Timestamp datedeposit) {
+		set_Value(COLUMNNAME_datedeposit, datedeposit);
+	}
+
+	public Timestamp getdatedeposit() {
+		return (Timestamp) get_Value(COLUMNNAME_datedeposit);
+	}
+
+	//
+	public static final String COLUMNNAME_DocRef = "DocRef";
+
+	public void setDocRef(String DocRef) {
+		if (DocRef.length() > 30) {
+			log.warning("Length > 30 - truncated");
+			DocRef = DocRef.substring(0, 30);
+		}
+		set_Value(COLUMNNAME_DocRef, DocRef);
+	}
+
+	/**
+	 * Get Document No.
+	 * 
+	 * @return Document sequence number of the document
+	 */
+	public String getDocRef() {
+		return (String) get_Value(COLUMNNAME_DocRef);
+	}
+	
+	public static final String COLUMNNAME_Payment_Type = "Payment_Type";
+	public void setPayment_Type (String Payment_Type)
+	{
+
+		set_Value (COLUMNNAME_Payment_Type, Payment_Type);
+	}
+
+	/** Get Tender type.
+		@return Method of Payment
+	  */
+	public String getPayment_Type() 
+	{
+		return (String)get_Value(COLUMNNAME_Payment_Type);
+	}
+
+	public static final String COLUMNNAME_T_Challan_ID = "T_Challan_ID";
+	public void setT_Challan_ID(int T_Challan_ID) {
+		// TODO Auto-generated method stub
+		if (T_Challan_ID < 1) 
+			set_Value (COLUMNNAME_T_Challan_ID, null);
+		else 
+			set_Value (COLUMNNAME_T_Challan_ID, Integer.valueOf(T_Challan_ID));
+		
+	}
+
+ 	public int getT_Challan_ID() {
+		// TODO Auto-generated method stub
+		Integer ii = (Integer)get_Value(COLUMNNAME_T_Challan_ID);
+		if (ii == null)
+			 return 0;
+		return ii.intValue();
+	}
 }

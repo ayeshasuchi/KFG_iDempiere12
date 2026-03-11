@@ -1,4 +1,4 @@
-package org.adempiere.webui.editor;
+package org.sysnova.webui.editor;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -216,8 +216,7 @@ public class WAddProductEditorfertilizer extends Window implements EventListener
 		productQty.addEventListener(Events.ON_CHANGE, this);
 		
 		boxProductQty.setWidth("100%");
-		boxProductQty.setWidths("30%, 30%, 10%, 30%");
-		boxProductQty.appendChild(lblProduct);
+ 		boxProductQty.appendChild(lblProduct);
 		boxProductQty.appendChild(productField);
 		boxProductQty.appendChild(lblQty);
 		boxProductQty.appendChild(productQty);
@@ -455,8 +454,7 @@ public class WAddProductEditorfertilizer extends Window implements EventListener
 				{
 					boxProductQty1 = new Hbox();
 					boxProductQty1.setWidth("100%");
-					boxProductQty1.setWidths("40%,20%,40%");
-					boxProductQty1.setStyle("border: 1px outset;");
+ 					boxProductQty1.setStyle("border: 1px outset;");
 					
 					productRow =productRows.newRow();//22-03-09
 					

@@ -21,9 +21,9 @@ import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.X_HR_Attendance;
+import org.sysnova.model.X_HR_Attendance;
 import org.eevolution.model.X_HR_Employee;
-import org.eevolution.model.X_HR_HOSwSummery;
+import org.sysnova.model.X_HR_HOSwSummery;
 
 
 /**

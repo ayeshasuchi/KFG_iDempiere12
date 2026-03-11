@@ -62,7 +62,7 @@ import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
@@ -73,10 +73,11 @@ import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.panel.StatusBarPanel;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
-import org.adempiere.webui.window.FDialog1;
-import org.compiere.model.C_KFG_org_parameters;
+import org.sysnova.webui.window.FDialog1;
+import org.sysnova.model.C_KFG_org_parameters;
 import org.compiere.model.GridField;
-import org.compiere.model.KfgDiscountCalc;
+import org.sysnova.model.KfgDiscountCalc;
+import org.sysnova.model.MOrderExt;
 import org.compiere.model.MAcctSchema;
 import org.compiere.model.MAttributeInstance;
 import org.compiere.model.MAttributeSet;
@@ -102,6 +103,7 @@ import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.SalesToAgent5;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -2664,7 +2666,7 @@ public class WSalesToAgent5 extends SalesToAgent5 implements IFormController, Ev
 		description=new String(desc.getValue());
 		//start saving
 		int mSalesOrderId=0;
-		MOrder mOrder=null;
+		MOrderExt mOrder=null;
 		String salesOrderDocNo_str=""; //25 Nov 09
 		BigDecimal grandTotal=Env.ZERO;
 		//	for all product lines
@@ -2689,7 +2691,7 @@ public class WSalesToAgent5 extends SalesToAgent5 implements IFormController, Ev
 				{
 			      	trx=null;
 			      	trx = Trx.get(Trx.createTrxName(trxName), true);
-					mOrder=new MOrder(Env.getCtx(), 0, trx.getTrxName());
+					mOrder=new MOrderExt(Env.getCtx(), 0, trx.getTrxName());
 					if(description !=null && (description.equals("null") || description.equals("")))
 					{
 						description=description+"";
@@ -2741,7 +2743,7 @@ public class WSalesToAgent5 extends SalesToAgent5 implements IFormController, Ev
 					{
 						mOrder.setM_Shipper_ID(M_Shipper_ID); //20 Nov 13 
 					}
-					mOrder.setOrderType(M_Locator_ID+"");//==Ayesha for shipment for intercompany sales
+					mOrder.set_ValueOfColumn("OrderType", M_Locator_ID + ""); //mOrder.setOrderType(M_Locator_ID+"");//==Ayesha for shipment for intercompany sales
 
 					boolean isSaveSO=mOrder.save();
 					/*try 

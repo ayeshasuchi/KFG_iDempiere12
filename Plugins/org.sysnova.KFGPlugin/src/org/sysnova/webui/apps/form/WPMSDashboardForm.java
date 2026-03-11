@@ -78,24 +78,24 @@ import org.compiere.model.MPInstance;
 import org.compiere.model.MPInstancePara;
 import org.compiere.model.MRole;
 import org.compiere.model.MUser;
-import org.compiere.model.X_T_KPIEmployee;
-import org.compiere.model.X_T_KPIGoalAssessment;
-import org.compiere.model.X_T_KPIKeyArea;
-import org.compiere.model.X_T_SupervisorAssignment;
+import org.sysnova.model.X_T_KPIEmployee;
+import org.sysnova.model.X_T_KPIGoalAssessment;
+import org.sysnova.model.X_T_KPIKeyArea;
+import org.sysnova.model.X_T_SupervisorAssignment;
 import org.compiere.process.ProcessInfo;
 import org.compiere.process.ProcessInfoParameter;
-import org.eevolution.model.X_T_HR_Training;
+import org.sysnova.model.X_T_HR_Training;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
 import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Trx;
-import org.eevolution.model.MHREmployee;
+import org.sysnova.model.MHREmployee;
 import org.eevolution.model.X_HR_Department;
 import org.eevolution.model.X_HR_Job;
-import org.eevolution.model.X_T_KPIB_CompetencyScore;
-import org.eevolution.model.X_T_KPIBehaviour;
+import org.sysnova.model.X_T_KPIB_CompetencyScore;
+import org.sysnova.model.X_T_KPIBehaviour;
 import org.sysnova.webui.factory.KraKpiScoreWithBehavioral;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -515,8 +515,7 @@ public class WPMSDashboardForm extends KraKpiScoreWithBehavioral implements IFor
 	//	row1.appendCellChild(termField,2);
 		termField.addActionListener(this);
 		
-		row1.setSpans("1,1,1,1,1,1,1,2,1,2");
-
+ 
 		pdesigLabel.setStyle("font-weight: bold;color:#666699");
 		KeyNamePair[] designationKeyNamePair = getDesignation();
 		pdesigField.setRows(1);

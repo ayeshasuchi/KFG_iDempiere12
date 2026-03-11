@@ -66,10 +66,11 @@ import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.OrgProductMovement;
 import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.panel.CustomForm;
@@ -460,8 +461,7 @@ public class WOrgProductMovement extends OrgProductMovement implements IFormCont
 		productCategoryField.addEventListener(Events.ON_SELECT, this);
 		
 		row1 = rows.newRow();
-		row1.setSpans("1,1,1,1,1,3");
-		//=============Added by Shusmita on 19-02-2019
+ 		//=============Added by Shusmita on 19-02-2019
 		 hatchDateField.setRows(1);
 		 hatchDateField.setMold("select");
 		 hatchDateField.setName("hatchDateField");
@@ -537,8 +537,7 @@ public class WOrgProductMovement extends OrgProductMovement implements IFormCont
 		moveOrgField.addEventListener(Events.ON_SELECT, this);
 
 		row1 = rows.newRow();
-		row1.setSpans("1,1,1,5");
-		//product 
+ 		//product 
 		productField.setRows(4);
 		productField.setMold("select");
 		productField.setName("Product");
@@ -694,8 +693,7 @@ public class WOrgProductMovement extends OrgProductMovement implements IFormCont
 		productCategoryField.addEventListener(Events.ON_SELECT, this);
 		
 		row1 = rows.newRow();
-		row1.setSpans("1,1,1,1,1,3");
-		//=============Added by Shusmita on 19-02-2019
+ 		//=============Added by Shusmita on 19-02-2019
 		 hatchDateField.setRows(1);
 		 hatchDateField.setMold("select");
 		 hatchDateField.setName("hatchDateField");
@@ -773,8 +771,7 @@ public class WOrgProductMovement extends OrgProductMovement implements IFormCont
 
 
 		row1 = rows.newRow();
-		row1.setSpans("1,1,1,5");
-		//product 
+ 		//product 
 		productField.setRows(4);
 		productField.setMold("select");
 		productField.setName("Product");
@@ -808,8 +805,7 @@ public class WOrgProductMovement extends OrgProductMovement implements IFormCont
 		desc.setMultiline(true);
 		row1.appendCellChild(descLabel,1);
 		row1.appendCellChild(desc,7);
-		row1.setSpans("1,1,2,3");
-		
+ 		
 		//==================Added by Shusmita on 2019-02-19
 		orgLabel.setStyle("font-weight:bold;color:#666699");
 		wareHouseLabel.setStyle("font-weight:bold;color:#666699");
@@ -935,8 +931,7 @@ public class WOrgProductMovement extends OrgProductMovement implements IFormCont
 		productCategoryLabel.setStyle("font-weight:bold;color:#666699");
 
 		row1 = rows.newRow();
-		row1.setSpans("1,1,1,1,1,3");
-		//=============Added by Shusmita on 19-02-2019
+ 		//=============Added by Shusmita on 19-02-2019
 		 hatchDateField.setRows(1);
 		 hatchDateField.setMold("select");
 		 hatchDateField.setName("hatchDateField");
@@ -1016,8 +1011,7 @@ public class WOrgProductMovement extends OrgProductMovement implements IFormCont
 
 		//row1 = rows.newRow();
 		row1 = rows.newRow();
-		row1.setSpans("1,1,1,5");
-		//product 
+ 		//product 
 		productField.setRows(4);
 		productField.setMold("select");
 		productField.setName("Product");

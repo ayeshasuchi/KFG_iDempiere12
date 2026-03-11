@@ -70,13 +70,14 @@ import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 import org.compiere.model.MAttachment;
 import org.compiere.model.MBPartner;
-import org.compiere.model.MBillChecking;
+import org.sysnova.model.MBillChecking;
+import org.sysnova.model.MClientExt;
 import org.compiere.model.MClient;
 import org.compiere.model.MColumn;
 import org.compiere.model.MDocType;
-import org.eevolution.model.MHRRecruitmentRequisition;
+import org.sysnova.model.MHRRecruitmentRequisition;
 import org.compiere.model.MInvoice;
-import org.compiere.model.MLeaveApplication;
+import org.sysnova.model.MLeaveApplication;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MMailText;
@@ -98,7 +99,7 @@ import org.compiere.util.Msg;
 import org.compiere.util.Trx;
 import org.compiere.wf.MWFActivity;
 import org.compiere.wf.MWFNode;
-import org.eevolution.model.MHREmployee;
+import org.sysnova.model.MHREmployee;
 import org.sysnova.webui.factory.ApprovalWorkflow;
 import org.sysnova.webui.factory.LeaveApprovalWorkflow;
 import org.zkoss.zk.ui.event.Event;
@@ -3640,7 +3641,8 @@ public class WApprovalWorkflowRR extends LeaveApprovalWorkflow  implements IForm
 			
 			if(recommender1_ID > 0) {
 				MHREmployee emp = new MHREmployee(Env.getCtx(), req.getHR_Employee_ID(), null);	
-				MClient client = MClient.get(Env.getCtx(), emp.getAD_Client_ID());
+				//MClient client = MClient.get(Env.getCtx(), emp.getAD_Client_ID());
+				MClientExt client = new MClientExt(Env.getCtx(), emp.getAD_Client_ID(), get_TrxName());
 
 				int mailText_ID=getMailTemplate("ForwardToRR",emp.getAD_Client_ID());
 				

@@ -154,8 +154,7 @@ public class WAddStatistics extends Window implements EventListener
 			
 			Center center = new Center();
 			center.setParent(mainLayout);
-			center.setFlex(true);
-			center.appendChild(centerPanel);
+ 			center.appendChild(centerPanel);
 			
 			centerPanel.appendChild(centerLayout);
 			centerPanel.appendChild(productLayout);

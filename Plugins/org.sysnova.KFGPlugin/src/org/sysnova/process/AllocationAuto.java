@@ -46,7 +46,7 @@ import org.compiere.model.MPayment;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MProcess;
 import org.compiere.model.MRole;
-import org.compiere.model.X_C_MatchPayment;
+import org.sysnova.model.X_C_MatchPayment;
 import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 //import org.compiere.model.X_m_salesdiscountline;

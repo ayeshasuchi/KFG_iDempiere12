@@ -67,7 +67,8 @@ import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 import org.compiere.model.MBPartner;
-import org.compiere.model.MBillChecking;
+import org.sysnova.model.MBillChecking;
+import org.sysnova.model.MClientExt;
 import org.compiere.model.MClient;
 import org.compiere.model.MColumn;
 import org.compiere.model.MDocType;
@@ -91,7 +92,8 @@ import org.compiere.util.Msg;
 import org.compiere.util.Trx;
 import org.compiere.wf.MWFActivity;
 import org.compiere.wf.MWFNode;
-import org.eevolution.model.MHREmployee;
+import org.sysnova.model.MHREmployee;
+import org.sysnova.model.MRequisitionExt;
 import org.sysnova.webui.factory.ApprovalWorkflow;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -513,7 +515,6 @@ public class WRequisitionVettingForm extends ApprovalWorkflow  implements IFormC
 		
 		productColRow = productRows.newRow();
 		productColRow.setStyle("background:#F5F5F5");
-		productColRow.setSpans("1,1,1,2,1");
 		
 		productColRow.appendCellChild(docNoLabel,1);
 		productColRow.appendCellChild(docNoField,1);
@@ -536,7 +537,6 @@ public class WRequisitionVettingForm extends ApprovalWorkflow  implements IFormC
 		productColRow.appendCellChild(detailBtn,2);
 		
 		productColRow = productRows.newRow();
-		productColRow.setSpans("1,6");
 
 		productColRow.appendCellChild(lHistory,1);
 		productColRow.appendCellChild(fHistory,1);
@@ -1417,7 +1417,7 @@ public class WRequisitionVettingForm extends ApprovalWorkflow  implements IFormC
 		}
 		
 		if(table.getTableName().equals("M_Requisition")){
-			MRequisition blchk = new MRequisition (Env.getCtx(),activity.getRecord_ID(),null);
+			MRequisitionExt blchk = new MRequisitionExt (Env.getCtx(),activity.getRecord_ID(),null);
 			expectedDatelabel.setValue(""+blchk.getDateRequired());	
 						
 			if(blchk.isVetted()) {
@@ -1664,7 +1664,7 @@ public class WRequisitionVettingForm extends ApprovalWorkflow  implements IFormC
 						MTable table=new MTable (Env.getCtx(),m_activity.getAD_Table_ID(),null);
 						if(table.getTableName().equals("M_Requisition")){  
 
-							MRequisition blchk=new MRequisition(Env.getCtx(),m_activity.getRecord_ID(),null);
+							MRequisitionExt blchk=new MRequisitionExt(Env.getCtx(),m_activity.getRecord_ID(),null);
 							
 							if( !blchk.isVetted() && blchk.getVettedby_ID() <= 0) {
 								fw_msg=fw_msg+"\n<font color=red size=3><b> This Document Not Vetted yet. </b> </font>" ;
@@ -2443,7 +2443,7 @@ public class WRequisitionVettingForm extends ApprovalWorkflow  implements IFormC
 					if(mactivity.getAD_Table_ID() > 0){
 						MTable table=new MTable (Env.getCtx(),mactivity.getAD_Table_ID(),get_TrxName());
 						if(table.getTableName().equals("M_Requisition")){  
-			    			MRequisition blchk=new MRequisition(Env.getCtx(),mactivity.getRecord_ID(),get_TrxName());
+							MRequisitionExt blchk=new MRequisitionExt(Env.getCtx(),mactivity.getRecord_ID(),get_TrxName());
 			    			
 			    			blchk.setIsHold(true);
 			    			blchk.setHoldMessage(textMsg);
@@ -2464,7 +2464,7 @@ public class WRequisitionVettingForm extends ApprovalWorkflow  implements IFormC
 					if(mactivity.getAD_Table_ID() > 0){
 						MTable table=new MTable (Env.getCtx(),mactivity.getAD_Table_ID(),get_TrxName());
 						if(table.getTableName().equals("M_Requisition")){  
-			    			MRequisition blchk=new MRequisition(Env.getCtx(),mactivity.getRecord_ID(),get_TrxName());
+							MRequisitionExt blchk=new MRequisitionExt(Env.getCtx(),mactivity.getRecord_ID(),get_TrxName());
 			    			
 			    			blchk.setIsVetted(true);
 			    			blchk.setIsWaitingForVetting(false);
@@ -2498,7 +2498,7 @@ public class WRequisitionVettingForm extends ApprovalWorkflow  implements IFormC
 					if(mactivity.getAD_Table_ID() > 0){
 						MTable table=new MTable (Env.getCtx(),mactivity.getAD_Table_ID(),get_TrxName());
 						if(table.getTableName().equals("M_Requisition")){  
-			    			MRequisition blchk=new MRequisition(Env.getCtx(),mactivity.getRecord_ID(),get_TrxName());
+							MRequisitionExt blchk=new MRequisitionExt(Env.getCtx(),mactivity.getRecord_ID(),get_TrxName());
 			    			
 			    			blchk.setIsVetted(false);
 			    			blchk.setIsWaitingForVetting(false);
@@ -2914,7 +2914,7 @@ public class WRequisitionVettingForm extends ApprovalWorkflow  implements IFormC
 			MUser to = new MUser(Env.getCtx(), blchk.getDoc_User_ID(), get_TrxName());
 			int AD_Client_ID=Env.getAD_Client_ID(Env.getCtx());
 			String Subject = " Waiting For Approval "+ ": " + blchk.getDocumentNo();
-			MClient client = MClient.get(Env.getCtx(),AD_Client_ID);
+			MClientExt client = new MClientExt(Env.getCtx(), AD_Client_ID, get_TrxName());
 			int mailText_ID= 0;
 			
 			mailText_ID = getMailTemplate("RequisitionForwardTo",blchk.getAD_Client_ID());

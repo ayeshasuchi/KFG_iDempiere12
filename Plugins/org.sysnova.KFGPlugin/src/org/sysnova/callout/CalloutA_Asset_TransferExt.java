@@ -2,21 +2,51 @@ package org.sysnova.callout;
 
 import java.util.Properties;
 
+import org.adempiere.base.IColumnCallout;
 import org.adempiere.model.GridTabWrapper;
 import org.compiere.model.GridField;
 import org.compiere.model.GridTab;
 import org.compiere.model.I_A_Asset_Transfer;
 import org.compiere.model.MAccount;
 import org.compiere.model.MAssetAcct;
+import org.compiere.model.MAssetTransfer;
+import org.compiere.model.MTab;
 import org.compiere.model.X_C_ValidCombination;
+import org.compiere.util.CLogger;
+import org.compiere.util.Env;
+import org.sysnova.model.X_LT_Analysis;
+import org.sysnova.model.X_LT_AnalysisLine;
 
-public class CalloutA_Asset_TransferExt {
+public class CalloutA_Asset_TransferExt implements IColumnCallout {
+
+	CLogger log = CLogger.getCLogger(CalloutA_Asset_TransferExt.class);
+
+	@Override
+	public String start(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value, Object oldValue) {
+
+		int ad_tab_ID = mField.getAD_Tab_ID();
+		MTab tab = new MTab(Env.getCtx(), ad_tab_ID, null);
+		String tableName = tab.getAD_Table().getTableName();
+		String columnName = mField.getColumnName();
+
+		if (tableName.equalsIgnoreCase(MAssetTransfer.Table_Name)) {
+			if ((columnName.equalsIgnoreCase(MAssetTransfer.COLUMNNAME_AD_Org_ID))) {
+				if (mField.getValue() != null) {
+					if (value != null) {
+						return OrgChange(ctx, WindowNo, mTab, mField, value);
+					}
+				}
+			}
+		}
+
+		return null;
+	}
 
 	static int AD_Org_ID = 0;
 
 	/// added by shyamal on 28-06-2021: by changing org acct should new change
 	public String OrgChange(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value) {
-		 
+
 		Integer Org_ID = (Integer) value;
 		if (Org_ID == null)
 			return "";

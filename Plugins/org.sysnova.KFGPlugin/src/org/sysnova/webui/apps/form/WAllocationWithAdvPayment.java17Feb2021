@@ -71,7 +71,7 @@ import org.compiere.model.MPInstance;
 import org.compiere.model.MPInstancePara;
 import org.compiere.model.MPayment;
 import org.compiere.model.MPeriod;
-import org.compiere.model.X_T_Bill_Checking;
+import org.sysnova.model.X_T_Bill_Checking;
 import org.compiere.process.ProcessInfo;
 import org.adempiere.report.jasper.ReportStarter;
 import org.adempiere.util.Callback;

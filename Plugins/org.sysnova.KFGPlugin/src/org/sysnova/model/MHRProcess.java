@@ -13,7 +13,7 @@
  * Copyright (C) 2003-2007 e-Evolution,SC. All Rights Reserved.               *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-package org.eevolution.model;
+package org.sysnova.model;
 
 import java.io.File;
 import java.math.BigDecimal;
@@ -49,7 +49,9 @@ import org.compiere.util.Env;
 import org.compiere.util.Language;
 import org.compiere.util.Trx;
 import org.compiere.util.Util;
-import org.eevolution.process.KFG_IncrementCalculation_Testing;
+import org.eevolution.model.X_HR_Period;
+import org.eevolution.model.X_HR_Process;
+import org.sysnova.process.KFG_IncrementCalculation_Testing;
 
 /**
  * HR Process Model
@@ -697,13 +699,13 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 				 */
 			
 				/*
-				 * X_HR_Concept.TYPE_ExcludeEmployee_Amount;
-				 * X_HR_Concept.TYPE_ExcludeEmployee_PercentageOfBasic
+				 * MHRConcept.TYPE_ExcludeEmployee_Amount;
+				 * MHRConcept.TYPE_ExcludeEmployee_PercentageOfBasic
 				 * for excluding employee
 				 */
 				/*
-				if(concept.getType().equals(X_HR_Concept.TYPE_Concept) ||
-						concept.getType().equals(X_HR_Concept.TYPE_ExcludeEmployee_Amount) ) // Not Rule Engine - Only put HashTable
+				if(concept.getType().equals(MHRConcept.TYPE_Concept) ||
+						concept.getType().equals(MHRConcept.TYPE_ExcludeEmployee_Amount) ) // Not Rule Engine - Only put HashTable
 				{
 					
 					
@@ -718,8 +720,8 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 					
 				}*/
 				
-				if(concept.getType().equals(X_HR_Concept.TYPE_Concept) ||
-						concept.getType().equals(X_HR_Concept.TYPE_ExcludeEmployee_Amount)) // Not Rule Engine - Only put HashTable
+				if(concept.getType().equals(MHRConcept.TYPE_Concept) ||
+						concept.getType().equals(MHRConcept.TYPE_ExcludeEmployee_Amount)) // Not Rule Engine - Only put HashTable
 				{
 					/**
 					 * Work on weekend or festivalholiday(except eid) then get 1 day gross 
@@ -838,8 +840,8 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 				 * This amount is a percentage of the basic salary.
 				 * If Basic is not defined earlier, it has no meaning. Must be employee specific.
 				 */		
-				else if(concept.getType().equals(X_HR_Concept.TYPE_PercentageOfBasic) || 
-						concept.getType().equals(X_HR_Concept.TYPE_ExcludeEmployee_PercentageOfBasic) ) // PercentageOfBasic Salary /** && concept.isEmployee()*/
+				else if(concept.getType().equals(MHRConcept.TYPE_PercentageOfBasic) || 
+						concept.getType().equals(MHRConcept.TYPE_ExcludeEmployee_PercentageOfBasic) ) // PercentageOfBasic Salary /** && concept.isEmployee()*/
 				{
 
 					/*
@@ -935,7 +937,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 					
 					BigDecimal amount = Env.ZERO;
 					
-					String sql = "SELECT min(HR_History_ID) HR_History_ID FROM HR_History his WHERE his.Type = '"+X_HR_Concept.TYPE_Loan+"' " +
+					String sql = "SELECT min(HR_History_ID) HR_History_ID FROM HR_History his WHERE his.Type = '"+MHRConcept.TYPE_Loan+"' " +
 							" AND IsActive = 'Y' and servicedate<='"+m_dateTo+"' and loanstatus='IP' and loantype='"+concept.getValue().trim()+"' AND HR_Employee_ID = "+employee.getHR_Employee_ID(); //HR_Attribute_ID = "+att.getHR_Attribute_ID();  //and loanstatus='IP'
 				
 					int HR_History_ID = DB.getSQLValue(get_TrxName(), sql);				
@@ -1024,7 +1026,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 					 */
 				}	//Attendance
 				
-				else if(concept.getType().equals(X_HR_Concept.TYPE_UnauthorizedAbsent) )
+				else if(concept.getType().equals(MHRConcept.TYPE_UnauthorizedAbsent) )
 				{
 					/**OLD:: Get the absent days of this employee. If it is > 0, then deduct from salary. */
 					
@@ -1116,7 +1118,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 					}
 				} //TYPE_UnauthorizedAbsent
 				
-				else if(concept.getType().equals(X_HR_Concept.TYPE_OtherLeaveUnpaid) )
+				else if(concept.getType().equals(MHRConcept.TYPE_OtherLeaveUnpaid) )
 				{
 					/**OLD:: Get the absent days of this employee. If it is > 0, then deduct from salary. */
 					
@@ -2018,7 +2020,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 //				"WHERE c.Type = 'B' AND c.isEmployee='Y' AND a.C_Bpartner_ID = "+C_BPartner_ID;
 		
 		String sql = "SELECT a.HR_Attribute_ID FROM HR_Attribute a INNER JOIN HR_Concept c ON (a.HR_Concept_ID = c.HR_Concept_ID) " +
-			"WHERE c.Type = '"+X_HR_Concept.TYPE_Basic+"' AND c.isEmployee='Y' AND a.C_Bpartner_ID = "+C_BPartner_ID;
+			"WHERE c.Type = '"+MHRConcept.TYPE_Basic+"' AND c.isEmployee='Y' AND a.C_Bpartner_ID = "+C_BPartner_ID;
 		int HR_Attribute_ID = DB.getSQLValue(get_TrxName(), sql);
 		if(HR_Attribute_ID < 1)
 		{
@@ -2080,7 +2082,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 					" WHERE pc.HR_Payroll_ID=? "+
 					" AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID in("+getAD_Client_ID()+",0) AND (IsReceipt = 'Y' or isPaid ='Y')) " +
 					" AND c.accountsign = 'D' "+ //added by shyamal on 31-05-16
-					" AND c.Type IN ('"+X_HR_Concept.TYPE_Basic+"','"+X_HR_Concept.TYPE_Concept+"') " +
+					" AND c.Type IN ('"+MHRConcept.TYPE_Basic+"','"+MHRConcept.TYPE_Concept+"') " +
 					" AND "+m_From + ">= att.ValidFrom AND (" + m_To + " <= att.ValidTo OR att.ValidTo IS NULL)";
 			BigDecimal personal = DB.getSQLValueBD(get_TrxName(), sql, e.getHR_Payroll_ID());
 			
@@ -2091,7 +2093,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 				  " JOIN HR_Attribute att ON (pc.HR_Concept_ID = att.HR_Concept_ID AND att.C_BPartner_ID IS NULL AND pc.IsActive = 'Y') " +
 				  " JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID AND c.Accountsign IN ('D','C','N') AND c.isEmployee = 'N' AND att.IsActive = 'Y') " +
 				  " WHERE  " +
-				  " c.Type = '"+X_HR_Concept.TYPE_Concept+"'" +
+				  " c.Type = '"+MHRConcept.TYPE_Concept+"'" +
 				  " AND pc.HR_Payroll_ID=? "+
 				  " AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID in("+getAD_Client_ID()+",0) AND (IsReceipt = 'Y' or isPaid ='Y')) " +
 				  " AND c.accountsign = 'D' "+ //added by shyamal on 31-05-16
@@ -2107,7 +2109,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 				  " FROM HR_PayrollConcept pc " +
 				  " JOIN  HR_Attribute att ON (pc.HR_Concept_ID = att.HR_Concept_ID AND att.C_BPartner_ID IS NULL AND pc.IsActive = 'Y') " +
 				  " JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID AND c.Accountsign IN ('D','C','N') AND c.isEmployee = 'N' AND att.IsActive = 'Y') " +
-				  " WHERE c.Type = '"+X_HR_Concept.TYPE_PercentageOfBasic+"' " +
+				  " WHERE c.Type = '"+MHRConcept.TYPE_PercentageOfBasic+"' " +
 				  " AND pc.HR_Payroll_ID=? " +
 				  " AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID in("+getAD_Client_ID()+",0) AND (IsReceipt = 'Y' or isPaid ='Y')) " +
 				  " AND c.accountsign = 'D' "+ //added by shyamal on 31-05-16
@@ -2125,7 +2127,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 			      " FROM HR_PayrollConcept pc " +
 			      " JOIN  HR_Attribute att ON (pc.HR_Concept_ID = att.HR_Concept_ID AND att.C_BPartner_ID = "+e.getC_BPartner_ID()+" AND pc.IsActive = 'Y') " +
 			      " JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID AND c.Accountsign IN ('D','C','N') AND c.isEmployee = 'Y' AND att.IsActive = 'Y') " +
-			      " WHERE c.Type = '"+X_HR_Concept.TYPE_PercentageOfBasic+"' " +
+			      " WHERE c.Type = '"+MHRConcept.TYPE_PercentageOfBasic+"' " +
 			      " AND pc.HR_Payroll_ID=? " +
 			      " AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID in("+getAD_Client_ID()+",0) AND (IsReceipt = 'Y' or isPaid ='Y')) " +
 			      " AND c.accountsign = 'D' "+ //added by shyamal on 31-05-16
@@ -2165,7 +2167,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 					" WHERE pc.HR_Payroll_ID=? "+
 					" AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID in("+getAD_Client_ID()+",0) AND (IsReceipt = 'Y' or isPaid ='Y')) " +
 					" AND c.accountsign = 'D' "+ //added by shyamal on 31-05-16
-					" AND c.Type IN ('"+X_HR_Concept.TYPE_Concept+"') " +
+					" AND c.Type IN ('"+MHRConcept.TYPE_Concept+"') " +
 					" AND "+m_From + ">= att.ValidFrom AND (" + m_To + " <= att.ValidTo OR att.ValidTo IS NULL)";
 			BigDecimal personal = DB.getSQLValueBD(get_TrxName(), sql, e.getHR_Payroll_ID());
 			
@@ -2176,7 +2178,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 				  " JOIN HR_Attribute att ON (pc.HR_Concept_ID = att.HR_Concept_ID AND att.C_BPartner_ID IS NULL AND pc.IsActive = 'Y') " +
 				  " JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID AND c.Accountsign IN ('D','C','N') AND c.isEmployee = 'N' AND att.IsActive = 'Y') " +
 				  " WHERE  " +
-				  " c.Type = '"+X_HR_Concept.TYPE_Concept+"'" +
+				  " c.Type = '"+MHRConcept.TYPE_Concept+"'" +
 				  " AND pc.HR_Payroll_ID=? "+
 				  " AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID in("+getAD_Client_ID()+",0) AND (IsReceipt = 'Y' or isPaid ='Y')) " +
 				  " AND c.accountsign = 'D' "+ //added by shyamal on 31-05-16
@@ -2192,7 +2194,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 				  " FROM HR_PayrollConcept pc " +
 				  " JOIN  HR_Attribute att ON (pc.HR_Concept_ID = att.HR_Concept_ID AND att.C_BPartner_ID IS NULL AND pc.IsActive = 'Y') " +
 				  " JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID AND c.Accountsign IN ('D','C','N') AND c.isEmployee = 'N' AND att.IsActive = 'Y') " +
-				  " WHERE c.Type = '"+X_HR_Concept.TYPE_PercentageOfBasic+"' " +
+				  " WHERE c.Type = '"+MHRConcept.TYPE_PercentageOfBasic+"' " +
 				  " AND pc.HR_Payroll_ID=? " +
 				  " AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID in("+getAD_Client_ID()+",0) AND (IsReceipt = 'Y' or isPaid ='Y')) " +
 				  " AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID in("+getAD_Client_ID()+",0) AND value in('5001','5002','5003')) " +
@@ -2211,7 +2213,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 			      " FROM HR_PayrollConcept pc " +
 			      " JOIN  HR_Attribute att ON (pc.HR_Concept_ID = att.HR_Concept_ID AND att.C_BPartner_ID = "+e.getC_BPartner_ID()+" AND pc.IsActive = 'Y') " +
 			      " JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID AND c.Accountsign IN ('D','C','N') AND c.isEmployee = 'Y' AND att.IsActive = 'Y') " +
-			      " WHERE c.Type = '"+X_HR_Concept.TYPE_PercentageOfBasic+"' " +
+			      " WHERE c.Type = '"+MHRConcept.TYPE_PercentageOfBasic+"' " +
 			      " AND pc.HR_Payroll_ID=? " +
 			      " AND pc.HR_Concept_ID NOT IN (SELECT HR_Concept_ID FROM HR_Concept WHERE AD_Client_ID in("+getAD_Client_ID()+",0) AND (IsReceipt = 'Y' or isPaid ='Y')) " +
 			      " AND c.accountsign = 'D' "+ //added by shyamal on 31-05-16
@@ -2320,7 +2322,7 @@ public class MHRProcess extends X_HR_Process implements DocAction {
 	        			 		" LEFT JOIN HR_Attribute att ON (e.C_BPartner_ID = att.C_BPartner_ID) " +
 	        			 		" LEFT JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID) " + 
 	        			 " WHERE  " +
-	        			 		" (c.Type = '"+X_HR_Concept.TYPE_Basic+"' OR att.HR_Concept_ID IS NULL) " +
+	        			 		" (c.Type = '"+MHRConcept.TYPE_Basic+"' OR att.HR_Concept_ID IS NULL) " +
 	        			 		" AND att.C_BPartner_ID IS NULL and e.isactive='Y' " +
 	        			 		" AND e.AD_Client_ID = "+getAD_Client_ID()+ 
 	        			 		" AND e.AD_Org_ID = "+process.getAD_Org_ID();
@@ -2485,5 +2487,34 @@ public class MHRProcess extends X_HR_Process implements DocAction {
  		return  IsPFEligible;
   	}
     //end
+	
+	  public static final String COLUMNNAME_IsTest = "IsTest";
+	/**
+	 *September 15,2009
+	 *Asad @ Sysnova 
+	 */
+	/** Set Test.
+	@param IsTest 
+	Execute in Test Mode
+  */
+	public void setIsTest (boolean IsTest)
+	{
+		set_Value (COLUMNNAME_IsTest, Boolean.valueOf(IsTest));
+	}
+
+	/** Get Test.
+		@return Execute in Test Mode
+	 */
+	public boolean isTest () 
+	{
+		Object oo = get_Value(COLUMNNAME_IsTest);
+		if (oo != null) 
+		{
+			if (oo instanceof Boolean) 
+				return ((Boolean)oo).booleanValue(); 
+			return "Y".equals(oo);
+		}
+		return false;
+	}
     
 }	//	MHRProcess

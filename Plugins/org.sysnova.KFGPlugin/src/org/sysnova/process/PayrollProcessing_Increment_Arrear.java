@@ -1,4 +1,4 @@
-package org.eevolution.process; 
+package org.sysnova.process; 
  	
 import java.util.logging.Level; 
 import org.compiere.model.MPInstance;
@@ -8,7 +8,7 @@ import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess; 
 import org.compiere.util.DB;
 import org.compiere.util.Trx;
-import org.eevolution.model.MHRProcess;
+import org.sysnova.model.MHRProcess;
 import org.eevolution.model.X_HR_Period; 
  	
 public class PayrollProcessing_Increment_Arrear extends SvrProcess 

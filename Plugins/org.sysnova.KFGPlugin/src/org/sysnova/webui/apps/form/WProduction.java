@@ -58,11 +58,12 @@ import org.adempiere.webui.component.Panel;
 import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 //import org.adempiere.webui.component.WStatusBar;
-import org.adempiere.webui.editor.WAddProductEditor;
+import org.sysnova.webui.editor.WAddProductEditor;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WLocatorEditor;
 import org.adempiere.webui.editor.WPAttributeEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
@@ -364,7 +365,7 @@ public class WProduction extends Production implements IFormController, EventLis
 		
 		
 		m_gridController = new ADTabpanel();
-		m_gridController.init(null, m_WindowNo, m_mTab, m_mWindow);
+		m_gridController.init(null, m_mTab);
 		m_gridController.switchRowPresentation();
 		//Center center = new Center();
 		//mainLayout.appendChild(center);
@@ -476,20 +477,17 @@ public class WProduction extends Production implements IFormController, EventLis
 
 		Hbox boxOrg = new Hbox();
 		boxOrg.setWidth("100%");
-		boxOrg.setWidths("35%, 75%");
-		boxOrg.appendChild(orgLabel);
+ 		boxOrg.appendChild(orgLabel);
 		boxOrg.appendChild(orgField.getComponent());
 
 		Hbox boxLocator = new Hbox();
 		boxLocator.setWidth("100%");
-		boxLocator.setWidths("35%, 75%");
-		boxLocator.appendChild(locatorLabel);
+ 		boxLocator.appendChild(locatorLabel);
 		boxLocator.appendChild(locatorField.getComponent());
 
 		VerticalBox boxCol1 = new VerticalBox();
 		boxCol1.setWidth("100%");
-		boxCol1.setWidths("35%,40%,25%");
-		boxCol1.appendChild(boxOrg);
+ 		boxCol1.appendChild(boxOrg);
 		boxCol1.appendChild(boxLocator);
 		selectionPanel.appendChild(boxCol1);
 
@@ -516,8 +514,7 @@ public class WProduction extends Production implements IFormController, EventLis
 		productQty.addEventListener(Events.ON_CHANGE, this);
 		
 		boxProductQty.setWidth("100%");
-		boxProductQty.setWidths("30%, 30%, 10%, 30%");
-		boxProductQty.appendChild(lblProduct);
+ 		boxProductQty.appendChild(lblProduct);
 		boxProductQty.appendChild(productField);
 		boxProductQty.appendChild(lblQty);
 		boxProductQty.appendChild(productQty);
@@ -731,8 +728,7 @@ public class WProduction extends Production implements IFormController, EventLis
 		
 		Hbox boxQty = new Hbox();
 		boxQty.setWidth("100%");
-		boxQty.setWidths("10%, 40%, 50%");
-		
+ 		
 		if (MProductBOM.BOMTYPE_StandardPart.equals(bomType))
 		{
 			String title = "";
@@ -1260,7 +1256,7 @@ public class WProduction extends Production implements IFormController, EventLis
 		MProduction mp=new MProduction(Env.getCtx(),M_Production_ID,null);
 		mp.setName("production-"+now);
 		mp.setMovementDate(now);
-		mp.setIsCreated(true);
+		mp.set_ValueOfColumn("IsCreated", true);
 		mp.setAD_Org_ID(AD_Org_ID);
 		boolean isSaveProduction=mp.save();
 //		M_Production_ID=mp.1

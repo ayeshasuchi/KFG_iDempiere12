@@ -193,8 +193,7 @@ public class WAddIssueProductDailyData15Janbackup extends Window implements Even
 			
 			Center center = new Center();
 			center.setParent(mainLayout);
-			center.setFlex(true);
-			center.appendChild(centerPanel);
+ 			center.appendChild(centerPanel);
 
 			centerPanel.appendChild(centerLayout);
 			centerPanel.appendChild(productLayout);

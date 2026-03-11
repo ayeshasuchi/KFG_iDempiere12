@@ -14,12 +14,12 @@
  * Contributor(s): Oscar Gómez  www.e-evolution.com                           *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-//package org.eevolution.process;
-package org.eevolution.process;
+//package org.sysnova.process;
+package org.sysnova.process;
 
 import org.compiere.process.SvrProcess;
 import org.compiere.util.Msg;
-import org.eevolution.model.MHRYear;
+import org.sysnova.model.MHRYear;
 
 /**
  *	Create Periods of Payroll

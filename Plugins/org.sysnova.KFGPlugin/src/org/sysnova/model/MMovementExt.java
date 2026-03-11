@@ -4,12 +4,15 @@ import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Properties;
 import java.util.logging.Level;
 
+import org.compiere.model.MDocType;
 import org.compiere.model.MMovement;
 import org.compiere.model.MMovementLine;
+import org.compiere.model.MPeriod;
 import org.compiere.model.MProduct;
 import org.compiere.model.MUser;
 import org.compiere.process.DocAction;
@@ -211,25 +214,161 @@ public class MMovementExt extends MMovement {
 		System.out.println("avlQty_str:" + avlQty_str + "isProductAvailable::" + isProductAvailable);
 		return isProductAvailable;
 	}
-	
+
 	//
-	
+
 	public static final String COLUMNNAME_M_Batch_ID = "M_Batch_ID";
+
+	public void setM_Batch_ID(int M_Batch_ID) {
+		if (M_Batch_ID < 1)
+			set_Value(COLUMNNAME_M_Batch_ID, null);
+		else
+			set_Value(COLUMNNAME_M_Batch_ID, Integer.valueOf(M_Batch_ID));
+
+	}
+
+	public int getM_Batch_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_M_Batch_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
+
+	/**
+	 * Check if the accounting period is opened/closed
+	 * 
+	 * @author Muntasim
+	 * @date 23 May 09
+	 */
+	private String isPeriodOpen() throws Exception {
+		// Muntasim 20 May
+		String isPeriodOpen = "";
+		Timestamp DateTrx = getMovementDate();
+		System.out.println("DateTrx::" + DateTrx);
+		if (!MPeriod.isOpen(Env.getCtx(), DateTrx, MDocType.DOCBASETYPE_MaterialMovement)) {
+			isPeriodOpen = "Error : PeriodClosed ";
+
+		}
+		return isPeriodOpen;
+	}
+
+	public static final String COLUMNNAME_T_Requisition_ID = "T_Requisition_ID";
+
+	// Driver info
+	public static final String COLUMNNAME_DriverHelper = "DriverHelper";
+
+	public static final String COLUMNNAME_MobileNumber = "MobileNumber";
+
+	public static final String COLUMNNAME_Vehicle_Reg_No = "Vehicle_Reg_No";
+
+	public static final String COLUMNNAME_Vehicle_Type = "Vehicle_Type";
+
+	public static final String COLUMNNAME_VehicleCapacity = "VehicleCapacity";
+	// end
+	// 2024-07-07 added by shanzida
+	/** Column name LoadUnLoad_BP_ID */
+	public static final String COLUMNNAME_LoadUnLoad_BP_ID = "LoadUnLoad_BP_ID";
+
+	public void setT_Requisition_ID(int T_Requisition_ID) {
+		if (T_Requisition_ID < 1)
+			set_Value(COLUMNNAME_T_Requisition_ID, null);
+		else
+			set_Value(COLUMNNAME_T_Requisition_ID, Integer.valueOf(T_Requisition_ID));
+
+	}
+
+	public int getT_Requisition_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_T_Requisition_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
+
+	// =====================
+	public void setDriverHelper(String DriverHelper) {
+		set_Value(COLUMNNAME_DriverHelper, DriverHelper);
+
+	}
+
+	public String getDriverHelper() {
+		return (String) get_Value(COLUMNNAME_DriverHelper);
+	}
+
+	public void setMobileNumber(String MobileNumber) {
+		set_Value(COLUMNNAME_MobileNumber, MobileNumber);
+
+	}
+
+	public String getMobileNumber() {
+		return (String) get_Value(COLUMNNAME_MobileNumber);
+	}
+
+	public void setVehicle_Reg_No(String Vehicle_Reg_No) {
+		set_Value(COLUMNNAME_Vehicle_Reg_No, Vehicle_Reg_No);
+
+	}
+
+	public String getVehicle_Reg_No() {
+		return (String) get_Value(COLUMNNAME_Vehicle_Reg_No);
+	}
+
+	public void setVehicle_Type(String Vehicle_Type) {
+		set_Value(COLUMNNAME_Vehicle_Type, Vehicle_Type);
+
+	}
+
+	public String getVehicle_Type() {
+		return (String) get_Value(COLUMNNAME_Vehicle_Type);
+	}
+
+	public void setVehicleCapacity(String VehicleCapacity) {
+		set_Value(COLUMNNAME_VehicleCapacity, VehicleCapacity);
+
+	}
+
+	public String getVehicleCapacity() {
+		return (String) get_Value(COLUMNNAME_VehicleCapacity);
+	}
+
+	// end
+	/**
+	 * Set Business Partner .
+	 * 
+	 * @param LoadUnLoad_BP_ID Identifies a Business Partner
+	 */
+	// 2024-07-07 added by shanzida
+	public void setLoadUnLoad_BP_ID(int LoadUnLoad_BP_ID) {
+		if (LoadUnLoad_BP_ID < 1)
+			set_Value(COLUMNNAME_LoadUnLoad_BP_ID, null);
+		else
+			set_Value(COLUMNNAME_LoadUnLoad_BP_ID, Integer.valueOf(LoadUnLoad_BP_ID));
+	}
+
+	/**
+	 * Get Business Partner .
+	 * 
+	 * @return Identifies a Business Partner
+	 */
+	public int getLoadUnLoad_BP_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_LoadUnLoad_BP_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
 	
- 	public void setM_Batch_ID(int M_Batch_ID) {
-		if (M_Batch_ID < 1) 
-			set_Value (COLUMNNAME_M_Batch_ID, null);
+	public static final String COLUMNNAME_Ref_M_Movement_ID = "Ref_M_Movement_ID";
+	public void setRef_M_Movement_ID(int Ref_M_Movement_ID) {
+		if (Ref_M_Movement_ID < 1) 
+			set_Value (COLUMNNAME_Ref_M_Movement_ID, null);
 		else 
-			set_Value (COLUMNNAME_M_Batch_ID, Integer.valueOf(M_Batch_ID));
+			set_Value (COLUMNNAME_Ref_M_Movement_ID, Integer.valueOf(Ref_M_Movement_ID));
 		
 	}
 
- 	public int getM_Batch_ID() {
-		Integer ii = (Integer)get_Value(COLUMNNAME_M_Batch_ID);
+ 	public int getRef_M_Movement_ID() {
+		Integer ii = (Integer)get_Value(COLUMNNAME_Ref_M_Movement_ID);
 		if (ii == null)
 			 return 0;
 		return ii.intValue();
 	}
-
-
 }

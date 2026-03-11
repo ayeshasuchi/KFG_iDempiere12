@@ -339,4 +339,68 @@ public class MBPartnerExt extends MBPartner {
 		return true;
 
 	}
+
+	//
+	public static final String COLUMNNAME_IsCommissionHeldUp = "IsCommissionHeldUp";
+
+	/**
+	 * Set 1099 Vendor.
+	 * 
+	 * @param IsCommissionHeldUp 1099 Vendor
+	 */
+	public void setIsCommissionHeldUp(boolean IsCommissionHeldUp) {
+		set_Value(COLUMNNAME_IsCommissionHeldUp, Boolean.valueOf(IsCommissionHeldUp));
+	}
+
+	/**
+	 * Get 1099 Vendor.
+	 * 
+	 * @return 1099 Vendor
+	 */
+	public boolean IsCommissionHeldUp() {
+		Object oo = get_Value(COLUMNNAME_IsCommissionHeldUp);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	// @18nov2024 ayesha for Auto EmployeeID
+	public static final String COLUMNNAME_JoiningDate = "JoiningDate";
+
+	/**
+	 * Set Joining Date.
+	 * 
+	 * @param JoiningDate Joining Date
+	 */
+	public void setJoiningDate(Timestamp JoiningDate) {
+		set_Value(COLUMNNAME_JoiningDate, JoiningDate);
+	}
+
+	/**
+	 * Get Joining Date.
+	 * 
+	 * @return Joining Date
+	 */
+	public Timestamp getJoiningDate() {
+		return (Timestamp) get_Value(COLUMNNAME_JoiningDate);
+	}
+
+	public static final String COLUMNNAME_binno = "binno";
+
+	public void setbinno(String binno) {
+		set_Value(COLUMNNAME_binno, binno);
+	}
+
+	/**
+	 * Get BIN No..
+	 * 
+	 * @return Partner Business Identification Number
+	 */
+	public String getbinno() {
+		return (String) get_Value(COLUMNNAME_binno);
+	}
+
 }

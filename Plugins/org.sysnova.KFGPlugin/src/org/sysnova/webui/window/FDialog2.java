@@ -15,14 +15,14 @@
  * or via info@posterita.org or http://www.posterita.org/                     *
  *****************************************************************************/
 
-package org.adempiere.webui.window;
+package org.sysnova.webui.window;
 
 import java.util.Properties;
 import java.util.logging.Level;
 
 import org.adempiere.util.Callback;
 import org.adempiere.webui.apps.AEnv;
-import org.adempiere.webui.component.Messagebox2;
+import org.sysnova.webui.window.Messagebox2;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
 import org.adempiere.webui.editor.WSearchEditor;

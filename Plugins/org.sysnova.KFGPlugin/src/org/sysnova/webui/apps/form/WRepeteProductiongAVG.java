@@ -64,11 +64,12 @@ import org.adempiere.webui.component.Row;
 import org.adempiere.webui.component.Rows;
 import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
-import org.adempiere.webui.editor.WAddProductEditor1;
+import org.sysnova.webui.editor.WAddProductEditor1;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
-import org.adempiere.webui.editor.WRepeteProductionEditor;
+ 
+import org.sysnova.webui.editor.WRepeteProductionEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.DialogEvents;
 import org.adempiere.webui.event.ValueChangeEvent;
@@ -77,7 +78,7 @@ import org.adempiere.webui.panel.ADForm;
 //import org.adempiere.webui.panel.ADTabpanel;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
-import org.compiere.apps.form.KFGProductionProcess;
+import org.sysnova.process.KFGProductionProcess;
 import org.compiere.minigrid.IDColumn;
 import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
@@ -1463,7 +1464,7 @@ public class WRepeteProductiongAVG extends RepeteProduction implements IFormCont
 		    	MProduction mp = new MProduction(Env.getCtx(), 0 , get_TrxName());//==============Ayesha 22/06/2020
 		    	mp.setName("production-"+now);
 		    	mp.setMovementDate(DateTrx);
-		    	mp.setIsCreated(true);
+		    	mp.set_ValueOfColumn("IsCreated", true);
 		    	mp.setAD_Org_ID(AD_Org_ID);
 		    	boolean isSaveProduction=mp.save();
 				M_Production_ID=mp.getM_Production_ID();

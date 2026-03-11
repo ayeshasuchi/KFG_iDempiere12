@@ -71,7 +71,7 @@ import org.compiere.model.MPeriod;
 import org.compiere.model.MSalesRegion;
 import org.compiere.model.MUser;
 import org.compiere.model.X_C_BPartner;
-import org.compiere.model.X_T_SupervisorAssignment;
+import org.sysnova.model.X_T_SupervisorAssignment;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -1704,8 +1704,7 @@ private int getProcessedPeriod (int periodID){
 	
 			grpSelectProd.appendChild(ALLEmpListPanel);
 			ALLEmpListPanel.appendChild(ALLproductLayout);
-			ALLEmpListPanel.setAlign("top:93.5%");
-			ALLEmpListPanel.setStyle("height:89%;width:98%;left:0%;position:absolute;overflow:auto");	
+ 			ALLEmpListPanel.setStyle("height:89%;width:98%;left:0%;position:absolute;overflow:auto");	
 		
 			if(type_id != 2 && type_id != 5  && type_id != 6  && type_id != 7 && type_id != 8 && type_id != 9 && type_id != 11 && type_id != 12) //2025-05-20
 				ALLBPList = getAllBP();
@@ -1852,8 +1851,7 @@ private int getProcessedPeriod (int periodID){
 		
 		grpSelectProd.appendChild(ALLEmpListPanel);
 		ALLEmpListPanel.appendChild(ALLproductLayout);
-		ALLEmpListPanel.setAlign("top:93.5%");
-		ALLEmpListPanel.setStyle("height:92%;width:98%;left:0%;position:absolute;overflow:auto");
+ 		ALLEmpListPanel.setStyle("height:92%;width:98%;left:0%;position:absolute;overflow:auto");
 		
 		for(int i = 0;i< ALLBPList1.size();i++)
 		{

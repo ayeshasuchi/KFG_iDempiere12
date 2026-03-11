@@ -26,9 +26,9 @@ import org.adempiere.webui.component.Rows;
 import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.component.Window;
-import org.adempiere.webui.editor.WAddProductEditor1;
+import org.sysnova.webui.editor.WAddProductEditor1;
 import org.adempiere.webui.editor.WNumberEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
@@ -231,8 +231,7 @@ public class WAddProductEditorForChickProduction extends Window implements Event
 		Label lblbomProduct = new Label("Bom Product");
 		
 		boxProductQty.setWidth("60%");
-		boxProductQty.setWidths("50%, 50%, 50%");
-		
+ 		
 		boxProductQty.appendChild(lblbomProduct);
 		boxProductQty.appendChild(BomproductField);
 		

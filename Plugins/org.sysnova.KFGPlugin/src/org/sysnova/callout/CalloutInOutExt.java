@@ -1,8 +1,47 @@
 package org.sysnova.callout;
 
-import org.compiere.model.MBPartner;
+import java.math.BigDecimal;
+import java.util.Properties;
 
-public class CalloutInOutExt {
+import org.adempiere.base.IColumnCallout;
+import org.compiere.model.GridField;
+import org.compiere.model.GridTab;
+import org.compiere.model.MBPartner;
+import org.compiere.model.MDocType;
+import org.compiere.model.MInOut;
+import org.compiere.model.MInOutLine;
+import org.compiere.model.MOrder;
+import org.compiere.model.MOrderLine;
+import org.compiere.model.MTab;
+import org.compiere.util.CLogger;
+import org.compiere.util.DB;
+import org.compiere.util.Env;
+
+public class CalloutInOutExt implements IColumnCallout {
+
+	CLogger log = CLogger.getCLogger(CalloutInOutExt.class);
+
+	@Override
+	public String start(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value, Object oldValue) {
+
+		int ad_tab_ID = mField.getAD_Tab_ID();
+		MTab tab = new MTab(Env.getCtx(), ad_tab_ID, null);
+		String tableName = tab.getAD_Table().getTableName();
+		String columnName = mField.getColumnName();
+
+		if (tableName.equalsIgnoreCase("M_InOutLine")) {
+
+		    if (columnName.equalsIgnoreCase("MovementQty")
+		        || columnName.equalsIgnoreCase("QtyEntered")) {
+
+		        if (value != null) {
+		            return MovementQty(ctx, WindowNo, mTab, mField, value);
+		        }
+		    }
+		}
+
+		return null;
+	}
 
 	// ##################### Start: T20 ##################
 
@@ -19,7 +58,6 @@ public class CalloutInOutExt {
 	 */
 
 	public String MovementQty(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value) {
-		// mTab.setValue("C_BPartner_ID", new Integer(order.getC_BPartner_ID()));
 
 		BigDecimal qtyordered = Env.ZERO;
 		BigDecimal qtydelivered = Env.ZERO;

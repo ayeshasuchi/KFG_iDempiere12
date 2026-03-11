@@ -61,7 +61,7 @@ import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
-import org.compiere.apps.form.KFGProductionProcess;
+import org.sysnova.process.KFGProductionProcess;
 import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
@@ -93,12 +93,13 @@ import org.compiere.model.MRole;
 import org.compiere.model.MStorageOnHand;
 import org.compiere.model.PO;
 import org.compiere.model.POResultSet;
-import org.compiere.model.X_T_ProductionData;
-import org.compiere.model.X_T_ProductionDataFish;
-import org.compiere.model.X_T_ProductionDataFishIssue;
-import org.compiere.model.X_T_Product_Issue;
+import org.sysnova.model.X_T_ProductionData;
+import org.sysnova.model.X_T_ProductionDataFish;
+import org.sysnova.model.X_T_ProductionDataFishIssue;
+import org.sysnova.model.X_T_Product_Issue;
 import org.compiere.model.Query;
-import org.compiere.model.X_T_LastProductionDate;
+import org.sysnova.model.MInventoryLineExt;
+import org.sysnova.model.X_T_LastProductionDate;
 import org.libero.process.CreatePPOrderIssueAndReceipt;
 import org.compiere.model.Query;
 import org.compiere.util.CLogger;
@@ -3056,8 +3057,8 @@ public class WFishEggProductionDataApproval extends DailyProductionApproval
 
 						for (int i = 0; i < issueshedOther.size() && isCommit; i++) {
 							Vector internaluse_ProductLine = (Vector) issueshedOther.get(i);
-							MInventoryLine mInventoryLine = null;
-							mInventoryLine = new MInventoryLine(mInventory);
+							MInventoryLineExt mInventoryLine = null;
+							mInventoryLine = new MInventoryLineExt(mInventory);
 							mInventoryLine.setM_Inventory_ID(mInventory_ID);
 							mInventoryLine.setInventoryType("C");
 							mInventoryLine.setAD_Org_ID(AD_Org_ID);

@@ -2,19 +2,26 @@ package org.sysnova.model;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Properties;
+import java.util.logging.Level;
 
 import org.adempiere.exceptions.AdempiereException;
 import org.compiere.model.MAcctSchema;
+import org.compiere.model.MActivity;
+import org.compiere.model.MAttributeSetInstance;
 import org.compiere.model.MConversionRate;
 import org.compiere.model.MCurrency;
 import org.compiere.model.MInvoice;
 import org.compiere.model.MInvoiceLine;
 import org.compiere.model.MInvoiceTax;
 import org.compiere.model.MTax;
+import org.compiere.model.MUOM;
 import org.compiere.process.DocAction;
+import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Msg;
 
@@ -151,63 +158,61 @@ public class MInvoiceExt extends MInvoice {
 		return true;
 
 	}
-	
+
 	@Override
-	public String completeIt()
-	{
+	public String completeIt() {
 		super.completeIt();
 
 		/**
-		 * Rifat added 31 Oct 2022
-		 * Check sales and purchase invoice value same for inter compay trx
+		 * Rifat added 31 Oct 2022 Check sales and purchase invoice value same for inter
+		 * compay trx
 		 */
-		if(!isSOTrx()) {
-			int Ref_Invoice_ID=getRef_Invoice_ID();
-			if(Ref_Invoice_ID>1) {
-				MInvoice to = new MInvoice (getCtx(), Ref_Invoice_ID, get_TrxName());
-				BigDecimal GrandTotal= this.getGrandTotal().subtract(to.getGrandTotal());
-				BigDecimal TotalLines= this.getTotalLines().subtract(to.getTotalLines());
-				if(GrandTotal.abs().compareTo(Env.ONE)>0 && TotalLines.abs().compareTo(Env.ONE)>0) {
-					throw new IllegalStateException("GrandTotal Or TotalLines not equle for Intercompany Sales and Purchase Invoice");
+		if (!isSOTrx()) {
+			int Ref_Invoice_ID = getRef_Invoice_ID();
+			if (Ref_Invoice_ID > 1) {
+				MInvoice to = new MInvoice(getCtx(), Ref_Invoice_ID, get_TrxName());
+				BigDecimal GrandTotal = this.getGrandTotal().subtract(to.getGrandTotal());
+				BigDecimal TotalLines = this.getTotalLines().subtract(to.getTotalLines());
+				if (GrandTotal.abs().compareTo(Env.ONE) > 0 && TotalLines.abs().compareTo(Env.ONE) > 0) {
+					throw new IllegalStateException(
+							"GrandTotal Or TotalLines not equle for Intercompany Sales and Purchase Invoice");
 				}
 			}
 		}
 		// end Rifat
-		//##################### Start: T20 ##################
+		// ##################### Start: T20 ##################
 		/**
 		 * @author Rifat@ Sysnova
 		 * @Date 10 sept 2014
-		 * @Cause: 
-		 * This code is writing for send sms to customer when sales order is completed.
-		 * if customer's mobile number is found then only sent sms.
+		 * @Cause: This code is writing for send sms to customer when sales order is
+		 *         completed. if customer's mobile number is found then only sent sms.
 		 * @mail susbect: SMS of agent regarding credit feed delivery from
 		 * 
 		 */
 		// Added by Shohorab to send sms confirmation during invoice complete.
-		try{
-			if(isSOTrx()){
-				int insert=sendConfirmationSMS();
+		try {
+			if (isSOTrx()) {
+				int insert = sendConfirmationSMS();
 				log.fine("" + insert + " sms sent.");
 			}
-		}
-		catch (Exception e) {
+		} catch (Exception e) {
 			// TODO: handle exception
 		}
-		//rifat End
-		//##################### End: T20 ####################
-		
+		// rifat End
+		// ##################### End: T20 ####################
+
 		/*
 		 * by ayesha for update AD_OrgTrx @11oct2023@
 		 */
 		if (isSOTrx()) {
-			for (int i = 0; i < lines.length; i++)
-			{
+			MInvoiceLine[] lines = getLines(false);
+			for (int i = 0; i < lines.length; i++) {
 				MInvoiceLine line = lines[i];
-				if(line.getM_AttributeSetInstance_ID() > 0) {
+				if (line.getM_AttributeSetInstance_ID() > 0) {
 					MAttributeSetInstance attr = new MAttributeSetInstance(Env.getCtx(),
 							line.getM_AttributeSetInstance_ID(), get_TrxName());
 					line.setAD_OrgTrx_ID(attr.getAD_Org_ID());
-					if(!line.save()) {
+					if (!line.save()) {
 						m_processMsg = "Line's AD_OrgTrx not update; " + line.getLine() + "_"
 								+ line.getM_Product().getValue();
 						return DocAction.STATUS_Invalid;
@@ -215,8 +220,8 @@ public class MInvoiceExt extends MInvoice {
 				}
 			}
 		}
-		//end
-		
+		// end
+
 		BigDecimal invAmt = null;
 		int baseCurrencyId = Env.getContextAsInt(getCtx(), Env.C_CURRENCY_ID);
 		/**
@@ -232,7 +237,7 @@ public class MInvoiceExt extends MInvoice {
 				return DocAction.STATUS_Invalid;
 			}
 			invAmt = conversionRate.multiply(getGrandTotal(true));
-			int stdPrecision = MCurrency.getCostingPrecision(getCtx(),getC_Currency_ID());
+			int stdPrecision = MCurrency.getCostingPrecision(getCtx(), getC_Currency_ID());
 			if (invAmt.scale() > stdPrecision)
 				invAmt = invAmt.setScale(stdPrecision, BigDecimal.ROUND_HALF_UP);
 		} else if (getC_Currency_ID() != baseCurrencyId && isOverrideCurrencyRate()) {
@@ -250,123 +255,174 @@ public class MInvoiceExt extends MInvoice {
 			// end code added by Rifat
 
 			invAmt = MConversionRate.convertBase(getCtx(), getGrandTotal(true), // CM adjusted
-					getC_Currency_ID(), getDateAcct(), getC_ConversionType_ID(),
-					getAD_Client_ID(), getAD_Org_ID());
+					getC_Currency_ID(), getDateAcct(), getC_ConversionType_ID(), getAD_Client_ID(), getAD_Org_ID());
 		}
-		// added by ayesha @02jun2025@ for transfer change to new file for BP lock issue @26Sep2023@		
-		BPBalanceUpdate bpblnc = new BPBalanceUpdate();	
-		
+		// added by ayesha @02jun2025@ for transfer change to new file for BP lock issue
+		// @26Sep2023@
+		BPBalanceUpdate bpblnc = new BPBalanceUpdate();
+
 		if (!isSOTrx())
-			invAmt=invAmt.negate();
-		
-		boolean isBPBlncUpdated = bpblnc.updateBPBalance(get_TrxName(), invAmt,getC_BPartner_ID(), getC_Activity_ID());
-		
-		if(!isBPBlncUpdated) {
+			invAmt = invAmt.negate();
+
+		boolean isBPBlncUpdated = bpblnc.updateBPBalance(get_TrxName(), invAmt, getC_BPartner_ID(), getC_Activity_ID());
+
+		if (!isBPBlncUpdated) {
 			m_processMsg = "Could not update Business Partner";
 			return DocAction.STATUS_Invalid;
 		}
-		//end 
-		return DocAction.STATUS_Completed;		
-	
-	}	
-	
-	//##################### Start: T20 ##################
+		// end
+		return DocAction.STATUS_Completed;
+
+	}
+
+	// ##################### Start: T20 ##################
 	/**
 	 * @author Rifat@ Sysnova
 	 * @Date 10 sept 2014
-	 * @Cause: 
-	 * This file is writing for send sms to customer when sales order is completed.
-	 * if customer's mobile number is found then only sent sms.
+	 * @Cause: This file is writing for send sms to customer when sales order is
+	 *         completed. if customer's mobile number is found then only sent sms.
 	 * @mail susbect: SMS of agent regarding credit feed delivery from
 	 * 
 	 */
 
-	//private final String URL = "jdbc:postgresql://192.168.152.56:5432/adempiere"; //Rifat Pc
-	private final String URL = "jdbc:postgresql://172.16.253.1:5432/sms"; //JEnoki Server
-	public int sendConfirmationSMS() throws SQLException{
-		
-		String mobile_number=" ";
-		String type="SOC";
-		MActivity activity= new MActivity(Env.getCtx(), getC_Activity_ID(), get_TrxName());
-		BigDecimal getTotal=getGrandTotal().setScale(2, BigDecimal.ROUND_CEILING);
-		
+	// private final String URL = "jdbc:postgresql://192.168.152.56:5432/adempiere";
+	// //Rifat Pc
+	private final String URL = "jdbc:postgresql://172.16.253.1:5432/sms"; // JEnoki Server
+
+	public int sendConfirmationSMS() throws SQLException {
+
+		String mobile_number = " ";
+		String type = "SOC";
+		MActivity activity = new MActivity(Env.getCtx(), getC_Activity_ID(), get_TrxName());
+		BigDecimal getTotal = getGrandTotal().setScale(2, BigDecimal.ROUND_CEILING);
+
 		StringBuffer sql1 = new StringBuffer("");
 		sql1 = new StringBuffer("");
-		sql1.append("SELECT bpl.Phone " +
-		" FROM " +
-		" C_BPartner_Location bpl " +
-		" WHERE bpl.C_BPartner_ID=" +getC_BPartner_ID()+
-		" AND bpl.IsActive='Y' AND bpl.Phone IS NOT NULL AND bpl.Phone LIKE '+8801%' AND char_length(bpl.Phone) = 14 " +
-		" AND bpl.AD_Client_ID = "+getAD_Client_ID()+" order by C_BPartner_Location_ID desc");
+		sql1.append("SELECT bpl.Phone " + " FROM " + " C_BPartner_Location bpl " + " WHERE bpl.C_BPartner_ID="
+				+ getC_BPartner_ID()
+				+ " AND bpl.IsActive='Y' AND bpl.Phone IS NOT NULL AND bpl.Phone LIKE '+8801%' AND char_length(bpl.Phone) = 14 "
+				+ " AND bpl.AD_Client_ID = " + getAD_Client_ID() + " order by C_BPartner_Location_ID desc");
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;
-			try
-			{
-				pstmt = DB.prepareStatement(sql1.toString(), null);
-				rs = pstmt.executeQuery();
-				if (rs.next ())
-				{
-					mobile_number = rs.getString(1);
-				}
-		}
-		catch (SQLException e)
-		{
+		try {
+			pstmt = DB.prepareStatement(sql1.toString(), null);
+			rs = pstmt.executeQuery();
+			if (rs.next()) {
+				mobile_number = rs.getString(1);
+			}
+		} catch (SQLException e) {
 			log.log(Level.SEVERE, sql1.toString(), e);
-		}
-		finally {
+		} finally {
 			DB.close(rs, pstmt);
 			rs = null;
 			pstmt = null;
 		}
-		if(mobile_number.length()!=14){
+		if (mobile_number.length() != 14) {
 			return 0;
 		}
-		BigDecimal totalQty=Env.ZERO;
-		String uomName="";
-		MInvoiceLine[] oLines = getLines();//(true, null);
+		BigDecimal totalQty = Env.ZERO;
+		String uomName = "";
+		MInvoiceLine[] oLines = getLines();// (true, null);
 		for (int i = 0; i < oLines.length; i++) {
 			MInvoiceLine oLine = oLines[i];
-			totalQty=totalQty.add(oLine.getQtyInvoiced());
-			MUOM uom= new MUOM (Env.getCtx(), oLine.getC_UOM_ID(), get_TrxName());
-			uomName=uom.getX12DE355();
+			totalQty = totalQty.add(oLine.getQtyInvoiced());
+			MUOM uom = new MUOM(Env.getCtx(), oLine.getC_UOM_ID(), get_TrxName());
+			uomName = uom.getX12DE355();
 		}
-		totalQty=totalQty.setScale(2, BigDecimal.ROUND_CEILING);
-		//String sms_text="Thank you for your order("+getDocumentNo()+") of Tk. "+getTotal+" for Kazi Farms "+activity.getName();
-		  String sms_text="Thank you for your order invoice ("+getDocumentNo()+") of "+totalQty+uomName+" "+activity.getName()+" @ Tk. "+getTotal+" from Kazi Farms";
-		
-		java.sql.Connection myRemote = java.sql.DriverManager.getConnection(URL,"adempiere","adempiere");
-		int table_ID=-1;
-		int totalInsertno=-1;
+		totalQty = totalQty.setScale(2, BigDecimal.ROUND_CEILING);
+		// String sms_text="Thank you for your order("+getDocumentNo()+") of Tk.
+		// "+getTotal+" for Kazi Farms "+activity.getName();
+		String sms_text = "Thank you for your order invoice (" + getDocumentNo() + ") of " + totalQty + uomName + " "
+				+ activity.getName() + " @ Tk. " + getTotal + " from Kazi Farms";
+
+		java.sql.Connection myRemote = java.sql.DriverManager.getConnection(URL, "adempiere", "adempiere");
+		int table_ID = -1;
+		int totalInsertno = -1;
 		java.sql.Connection conn = null;
 		java.sql.Statement st = null;
-		try
-		{
-			/*String sql = "SELECT nextval('outbox_id_seq')";
-			
-			java.sql.Statement stmt = myRemote.createStatement();
-			java.sql.ResultSet rset = stmt.executeQuery(sql);
-			while(rset.next())
-			{
-				table_ID = rset.getInt(1);	
-			}
-			stmt=null;
-			rset=null; */
-			if(myRemote != null) {
+		try {
+			/*
+			 * String sql = "SELECT nextval('outbox_id_seq')";
+			 * 
+			 * java.sql.Statement stmt = myRemote.createStatement(); java.sql.ResultSet rset
+			 * = stmt.executeQuery(sql); while(rset.next()) { table_ID = rset.getInt(1); }
+			 * stmt=null; rset=null;
+			 */
+			if (myRemote != null) {
 				st = myRemote.createStatement();
-			String	sql = "INSERT INTO outbox (\"number\",\"text\",\"insertdate\",\"type\") " +
-						"VALUES ('"+mobile_number+"','"+sms_text+"',TO_DATE('"+getDateAcct()+"','YYYY-MM-DD'),'"+type+"')";
-				if(st != null)
-					totalInsertno = st.executeUpdate(sql); 
+				String sql = "INSERT INTO outbox (\"number\",\"text\",\"insertdate\",\"type\") " + "VALUES ('"
+						+ mobile_number + "','" + sms_text + "',TO_DATE('" + getDateAcct() + "','YYYY-MM-DD'),'" + type
+						+ "')";
+				if (st != null)
+					totalInsertno = st.executeUpdate(sql);
 			}
-		}
-		catch (Exception e) {
+		} catch (Exception e) {
 			// TODO: handle exception
 		}
-		
+
 		return totalInsertno;
 	}
 
-		//##################### End: T20 ####################
+	// ##################### End: T20 ####################
 
+	public static final String COLUMNNAME_ConversionRate = "ConversionRate";
+
+	public void setConversionRate(BigDecimal ConversionRate) {
+		set_ValueNoCheck(COLUMNNAME_ConversionRate, ConversionRate);
+	}
+
+	/**
+	 * Get Grand Total.
+	 * 
+	 * @return Total amount of document
+	 */
+	public BigDecimal getConversionRate() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_ConversionRate);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+
+	public static final String COLUMNNAME_Isinvoicefinancing = "Isinvoicefinancing";
+
+	public void setIsinvoicefinancing(boolean Isinvoicefinancing) {
+		set_ValueNoCheck(COLUMNNAME_Isinvoicefinancing, Boolean.valueOf(Isinvoicefinancing));
+	}
+
+	public boolean Isinvoicefinancing() {
+		Object oo = get_Value(COLUMNNAME_Isinvoicefinancing);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	public static final String COLUMNNAME_Vehicle_Reg_NO = "Vehicle_Reg_NO";
+
+	public void setVehicle_Reg_NO(String CopyFrom) {
+		set_Value(COLUMNNAME_Vehicle_Reg_NO, CopyFrom);
+	}
+
+	/**
+	 * Get Copy From.
+	 * 
+	 * @return Copy From Record
+	 */
+	public String getVehicle_Reg_NO() {
+		return (String) get_Value(COLUMNNAME_Vehicle_Reg_NO);
+	}
 	
+	public static final String COLUMNNAME_DriverHelper = "DriverHelper";	
+	public void setDriverHelper (String DriverHelper)
+	{
+		set_Value (COLUMNNAME_DriverHelper, DriverHelper);
+	}
+	public String getDriverHelper () 
+	{
+		return (String)get_Value(COLUMNNAME_DriverHelper);
+	}
+
+
 }

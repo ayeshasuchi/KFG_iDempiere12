@@ -5,8 +5,7 @@ import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.util.Properties;
 import org.compiere.model.MPayment;
-import org.compiere.model.X_T_CustomerAssignment;
-import org.compiere.util.Env;
+ import org.compiere.util.Env;
 
 //=================Shanzida 2026-01-13=============
 

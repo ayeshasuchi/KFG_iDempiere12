@@ -685,7 +685,7 @@ public class InOutGenerate extends SvrProcess
 	/**
 	 * 	InOutGenerate Parameter
 	 */
-	static class SParameter
+	public static class SParameter
 	{
 		/**
 		 * 	Parameter

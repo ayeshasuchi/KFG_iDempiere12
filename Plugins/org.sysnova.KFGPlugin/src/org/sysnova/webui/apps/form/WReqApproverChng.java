@@ -67,11 +67,13 @@ import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 import org.compiere.model.MBPartner;
-import org.compiere.model.MBillChecking;
+import org.sysnova.model.MBillChecking;
+import org.sysnova.model.MClientExt;
 import org.compiere.model.MClient;
 import org.compiere.model.MColumn;
 import org.compiere.model.MDocType;
-import org.compiere.model.MLeaveApplication;
+import org.sysnova.model.MLeaveApplication;
+import org.sysnova.model.MRequisitionExt;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MMailText;
@@ -82,7 +84,8 @@ import org.compiere.model.MRole;
 import org.compiere.model.MSysConfig;
 import org.compiere.model.MTable;
 import org.compiere.model.MUser;
-import org.compiere.model.X_T_DocWiseSupervisor;
+import org.sysnova.model.X_LT_Test_Property;
+import org.sysnova.model.X_T_DocWiseSupervisor;
 import org.compiere.process.DocAction;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
@@ -93,7 +96,7 @@ import org.compiere.util.Msg;
 import org.compiere.util.Trx;
 import org.compiere.wf.MWFActivity;
 import org.compiere.wf.MWFNode;
-import org.eevolution.model.MHREmployee;
+import org.sysnova.model.MHREmployee;
 import org.sysnova.webui.factory.ApprovalWorkflow;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -898,7 +901,7 @@ public class WReqApproverChng extends ApprovalWorkflow
 										MTable table = new MTable(Env.getCtx(), mactivity.getAD_Table_ID(),
 												get_TrxName());
 										if (table.getTableName().equals("M_Requisition")) {
-											MRequisition blchk = new MRequisition(Env.getCtx(),
+											MRequisitionExt blchk = new MRequisitionExt(Env.getCtx(),
 													mactivity.getRecord_ID(), get_TrxName());
 
 											blchk.setIsHold(false);
@@ -1523,7 +1526,7 @@ public class WReqApproverChng extends ApprovalWorkflow
 		}
 
 		if (table.getTableName().equals("M_Requisition")) {
-			MRequisition blchk = new MRequisition(Env.getCtx(), activity.getRecord_ID(), null);
+			MRequisitionExt blchk = new MRequisitionExt(Env.getCtx(), activity.getRecord_ID(), null);
 			expectedDatelabel.setValue("" + blchk.getDateRequired());
 
 			if (blchk.isVetted()) {
@@ -2241,7 +2244,7 @@ public class WReqApproverChng extends ApprovalWorkflow
 										MTable table = new MTable(Env.getCtx(), mactivity.getAD_Table_ID(),
 												get_TrxName());
 										if (table.getTableName().equals("M_Requisition")) {
-											MRequisition blchk = new MRequisition(Env.getCtx(),
+											MRequisitionExt blchk = new MRequisitionExt(Env.getCtx(),
 													mactivity.getRecord_ID(), get_TrxName());
 
 											blchk.setIsHold(false);
@@ -2632,7 +2635,7 @@ public class WReqApproverChng extends ApprovalWorkflow
 		MUser to = new MUser(Env.getCtx(), blchk.getDoc_User_ID(), get_TrxName());
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 		String Subject = " Waiting For Approval " + ": " + blchk.getDocumentNo();
-		MClient client = MClient.get(Env.getCtx(), AD_Client_ID);
+		MClientExt client = new MClientExt(Env.getCtx(), AD_Client_ID, get_TrxName());
 		int mailText_ID = 0;
 
 		mailText_ID = getMailTemplate("RequisitionForwardTo", blchk.getAD_Client_ID());
@@ -2690,7 +2693,7 @@ public class WReqApproverChng extends ApprovalWorkflow
 		MUser to = new MUser(Env.getCtx(), blchk.getDoc_User_ID(), get_TrxName());
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 		String Subject = " Waiting For Approval " + ": " + blchk.getDocumentNo();
-		MClient client = MClient.get(Env.getCtx(), AD_Client_ID);
+		MClientExt client = new MClientExt(Env.getCtx(), AD_Client_ID, get_TrxName());
 		int mailText_ID = 0;
 
 		mailText_ID = getMailTemplate("RequisitionApproval", blchk.getAD_Client_ID());
@@ -2721,7 +2724,7 @@ public class WReqApproverChng extends ApprovalWorkflow
 		BP_ID = to.getC_BPartner_ID();
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 		String Subject = " Waiting For Approval " + ": " + blchk.getDocumentNo();
-		MClient client = MClient.get(Env.getCtx(), AD_Client_ID);
+		MClientExt client = new MClientExt(Env.getCtx(), AD_Client_ID, get_TrxName());
 		int mailText_ID = 0;
 
 		mailText_ID = getMailTemplate("RequisitionApproval", blchk.getAD_Client_ID());

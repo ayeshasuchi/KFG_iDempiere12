@@ -1,4 +1,4 @@
-package org.eevolution.process; 
+package org.sysnova.process; 
 //org.eevolution.process.GeneratePaySlip
  	
 import java.math.BigDecimal;
@@ -12,9 +12,9 @@ import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess; 
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.MHRProcess;
+import org.sysnova.model.MHRProcess;
 import org.eevolution.model.X_HR_Concept;
-import org.eevolution.model.X_T_HR_PaySlip;
+import org.sysnova.model.X_T_HR_PaySlip;
 
 /**
  *	Generate Pay Slip using temporary table

@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -6,16 +6,17 @@ import java.util.ArrayList;
 import java.util.Vector;
 import java.util.logging.Level;
 
-import org.compiere.model.MICComplianceIssues;
-import org.compiere.model.MICFireExtinguisher;
-import org.compiere.model.MICFireExtinguisherItems;
-import org.compiere.model.MICFireFighting;
-import org.compiere.model.MICFirstAid;
-import org.compiere.model.MICGeneral;
-import org.compiere.model.MICLicense;
-import org.compiere.model.MICManpower;
-import org.compiere.model.MICRegulatoryRegisters;
+import org.sysnova.model.MICComplianceIssues;
+import org.sysnova.model.MICFireExtinguisher;
+import org.sysnova.model.MICFireExtinguisherItems;
+import org.sysnova.model.MICFireFighting;
+import org.sysnova.model.MICFirstAid;
+import org.sysnova.model.MICGeneral;
+import org.sysnova.model.MICLicense;
+import org.sysnova.model.MICManpower;
+import org.sysnova.model.MICRegulatoryRegisters;
 import org.compiere.process.ProcessInfoParameter;
+import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 

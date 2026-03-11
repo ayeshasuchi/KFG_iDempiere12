@@ -12,7 +12,7 @@
  * 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA.                     *
  *****************************************************************************/
 
-package org.compiere.grid;
+package org.sysnova.webui.apps.form;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -34,6 +34,7 @@ import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Msg;
+import org.sysnova.model.MRfQLineExt;
 
 /**
  *  @author shyamal@sysnova.com
@@ -183,12 +184,13 @@ public class CreateFromRequisition extends CreateFrom
 				X_M_RequisitionLine rlDes=new  X_M_RequisitionLine(Env.getCtx(),reqline_id, trxName);
 				String description = rlDes.getDescription();
 
-				X_C_RfQLine rfql = new X_C_RfQLine(Env.getCtx(), 0, trxName);
+				MRfQLineExt rfql = new MRfQLineExt(Env.getCtx(), 0, trxName);
 				rfql.setC_RfQ_ID(C_RfQ_ID);
 				rfql.setLine(line);
 				rfql.setAD_Org_ID(rfq.getAD_Org_ID());
 				rfql.setM_Product_ID(M_Product_ID);
-				rfql.setM_RequisitionLine_ID(reqline_id);
+				rfql.set_ValueOfColumn("M_RequisitionLine_ID", reqline_id);
+				//rfql.setM_RequisitionLine_ID(reqline_id);
 				rfql.setDescription(description);
 				rfql.save();
 				

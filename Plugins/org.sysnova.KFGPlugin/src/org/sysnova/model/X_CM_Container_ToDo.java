@@ -14,11 +14,17 @@
  * ComPiere, Inc., 2620 Augustine Dr. #245, Santa Clara, CA 95054, USA        *
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
-package org.compiere.model;
+package org.sysnova.model;
 import java.util.*;
 import java.sql.*;
 import java.math.*;
 import org.compiere.util.*;
+
+import org.compiere.model.I_Persistent;
+import org.compiere.model.MTable;
+import org.compiere.model.PO;
+import org.compiere.model.POInfo;
+
 /** Generated Model for CM_Container_ToDo
  *  @author Jorg Janke (generated) 
  *  @version Release 2.5.3d - 2006-06-17 17:51:37.297 */

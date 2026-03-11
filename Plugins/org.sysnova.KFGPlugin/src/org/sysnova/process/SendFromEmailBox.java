@@ -1,7 +1,9 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import org.compiere.model.MClient;
-import org.compiere.model.X_T_EmailBox;
+import org.sysnova.model.MClientExt;
+import org.sysnova.model.X_T_EmailBox;
+import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 
 import org.compiere.util.DB;
@@ -50,8 +52,10 @@ public class SendFromEmailBox  extends SvrProcess{
 		
 		ArrayList mailList=getPendingEmailList();
 		int AD_Client_ID=Env.getAD_Client_ID(Env.getCtx());
-		MClient client = MClient.get(getCtx(),AD_Client_ID);
-
+		MClientExt client = new MClientExt(Env.getCtx(), AD_Client_ID, get_TrxName());
+		
+		//MClient client = MClient.get(getCtx(),AD_Client_ID);
+		
 		for(int i=0;i<mailList.size();i++) {
 			int T_EmailBox_ID=(Integer)mailList.get(i);
 			

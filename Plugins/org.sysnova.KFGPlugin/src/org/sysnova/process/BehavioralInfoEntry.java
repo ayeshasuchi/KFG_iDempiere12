@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -10,7 +10,7 @@ import java.util.logging.Level;
 import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
-import org.eevolution.model.X_T_KPIBehaviour;
+import org.sysnova.model.X_T_KPIBehaviour;
 
 public class BehavioralInfoEntry extends SvrProcess{
 	

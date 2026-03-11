@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -10,8 +10,11 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Vector;
 import java.util.logging.Level;         
-import org.compiere.model.MOrder; 
-import org.compiere.model.X_T_SalesDiscount;
+import org.compiere.model.MOrder;
+import org.compiere.process.ProcessInfoParameter;
+import org.compiere.process.SvrProcess;
+import org.sysnova.model.MOrderExt;
+import org.sysnova.model.X_T_SalesDiscount;
 
 import org.compiere.util.DB;
 import org.compiere.util.Env;
@@ -135,7 +138,7 @@ public class SalesDiscountProcess extends SvrProcess {
 	private boolean processIt(int C_Order_ID) 
 	{ 
 		
-		MOrder order = new MOrder(getCtx(), C_Order_ID, get_TrxName());		 
+		MOrderExt order = new MOrderExt(getCtx(), C_Order_ID, get_TrxName());		 
 		HashMap hm = order.KFGDiscounts();
 		BigDecimal discount = Env.ZERO;
 		int M_Product_ID = 0;

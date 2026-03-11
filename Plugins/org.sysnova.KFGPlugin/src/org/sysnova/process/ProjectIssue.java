@@ -14,7 +14,7 @@
  * ComPiere, Inc., 2620 Augustine Dr. #245, Santa Clara, CA 95054, USA        *
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -37,6 +37,8 @@ import org.compiere.model.MStorageOnHand;
 import org.compiere.model.MTimeExpense;
 import org.compiere.model.MTimeExpenseLine;
 import org.compiere.model.X_T_Gas_Cylinder;
+import org.compiere.process.ProcessInfoParameter;
+import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 
@@ -466,7 +468,8 @@ public class ProjectIssue extends SvrProcess
 			pi.setDescription(m_Description);
 		else if (pl.getDescription() != null)
 			pi.setDescription(pl.getDescription());
-		pi.setC_ProjectLine_ID(m_C_ProjectLine_ID); 		//Added by Shusmita 
+		pi.set_ValueOfColumn("C_ProjectLine_ID",m_C_ProjectLine_ID); 		//Added by Shusmita 
+		//pi.setC_ProjectLine_ID(m_C_ProjectLine_ID); 		//Added by Shusmita 
 		pi.setM_AttributeSetInstance_ID(m_M_AttributeSetInstance_ID);//Rifat added For std cost
 		//pi.process();
 		//=====Added by Shanzida on 2022-06-20 to   rollback if issue not processed

@@ -14,7 +14,7 @@
  * ComPiere, Inc., 2620 Augustine Dr. #245, Santa Clara, CA 95054, USA        *
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.Date;
 
 import org.compiere.acct.Doc;
-import org.compiere.acct.Doc_Allocation;
+import org.compiere.acct.Doc_AllocationHdr;
 import org.compiere.acct.Doc_Cash;
 import org.compiere.acct.Doc_Invoice;
 import org.compiere.model.MAcctSchema;
@@ -226,7 +226,7 @@ public class RepostIntraNInterBatchProcess extends SvrProcess {
 		if (Record_ID == 0)
 			return null;
 		MAllocationHdr alloc = new MAllocationHdr(getCtx(), Record_ID, null);
-		Doc_Allocation doc = this.getAllocationDoc(alloc);
+		Doc_AllocationHdr doc = this.getAllocationDoc(alloc);
 		
 		boolean force = false;
 		boolean repost = true;
@@ -263,11 +263,11 @@ public class RepostIntraNInterBatchProcess extends SvrProcess {
 		Doc_Cash doc = (Doc_Cash) Doc.get(ass, MCash.Table_ID, cash.getC_Cash_ID(), false, cash.get_TrxName());
 		return doc;
 	}
-	private Doc_Allocation getAllocationDoc(MAllocationHdr alloc)
+	private Doc_AllocationHdr getAllocationDoc(MAllocationHdr alloc)
 	{
 		// Get Account Schemas to create MCostDetail
 		MAcctSchema[] ass = MAcctSchema.getClientAcctSchema(getCtx(), getAD_Client_ID());
-		Doc_Allocation doc = (Doc_Allocation) Doc.get(ass, MAllocationHdr.Table_ID, alloc.getC_AllocationHdr_ID(), false, alloc.get_TrxName());
+		Doc_AllocationHdr doc = (Doc_AllocationHdr) Doc.get(ass, MAllocationHdr.Table_ID, alloc.getC_AllocationHdr_ID(), false, alloc.get_TrxName());
 		return doc; 
 	}
 	private Doc_Invoice getInvoiceDoc(MInvoice inv)

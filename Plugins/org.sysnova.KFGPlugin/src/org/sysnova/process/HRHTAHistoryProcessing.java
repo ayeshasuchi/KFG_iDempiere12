@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -13,8 +13,8 @@ import org.compiere.process.SvrProcess;
 import org.compiere.util.AdempiereUserError;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.MHREmployee;
-import org.eevolution.model.X_T_HR_HTAHistory;
+import org.sysnova.model.MHREmployee;
+import org.sysnova.model.X_T_HR_HTAHistory;
 
 /**
  *	HTA History Processing

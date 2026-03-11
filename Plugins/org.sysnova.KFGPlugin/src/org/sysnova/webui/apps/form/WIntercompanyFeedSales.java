@@ -63,7 +63,7 @@ import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
@@ -72,10 +72,10 @@ import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
-import org.adempiere.webui.window.FDialog1;
+import org.sysnova.webui.window.FDialog1;
 //import org.compiere.apps.ProcessCtl;
 //import org.compiere.apps.ProcessParameterPanel;
-import org.compiere.model.C_KFG_org_parameters;
+import org.sysnova.model.C_KFG_org_parameters;
 import org.compiere.model.GridField;
 import org.compiere.model.MAcctSchema;
 import org.compiere.model.MAttributeInstance;
@@ -93,8 +93,7 @@ import org.compiere.model.MRole;
 import org.compiere.print.ReportCtl;
 import org.compiere.print.ReportEngine;
 import org.compiere.process.ProcessInfo;
-import org.compiere.util.ASyncProcess;
-import org.compiere.util.CLogger;
+ import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
 import org.compiere.util.Env;
@@ -109,6 +108,7 @@ import org.zkoss.zul.Caption;
 import org.zkoss.zul.Groupbox;
 import org.zkoss.zul.Radio;
 import org.zkoss.zul.Radiogroup;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.IntercompanyFeedSales;
 /*
  * 
@@ -1802,7 +1802,7 @@ public class WIntercompanyFeedSales extends IntercompanyFeedSales implements IFo
 						mOrder.setDateAcct(DateTrx);
 						mOrder.setDatePromised(DateTrx);
 						mOrder.setDeliveryRule(mOrder.DELIVERYRULE_Availability); //12 May 10
-						mOrder.setOrderType(M_Locator_ID+"");
+						mOrder.set_ValueOfColumn("OrderType", M_Locator_ID + ""); //mOrder.setOrderType(M_Locator_ID+"");
 						mOrder.setSalesRep_ID(1000000);//AdminKFG
 						//18 July 10
 						int M_PriceList_ID=1000001;//KaziFarmsGroupSales as in case of intercompany no needs for checking pricelist

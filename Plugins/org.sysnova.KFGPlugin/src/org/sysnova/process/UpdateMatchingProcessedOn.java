@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 
 import java.math.BigDecimal;

@@ -1,4 +1,4 @@
-package org.eevolution.model;
+package org.sysnova.model;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

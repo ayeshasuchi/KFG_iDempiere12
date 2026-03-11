@@ -109,11 +109,11 @@ import org.compiere.model.MRole;
 import org.compiere.model.MWarehouse;
 import org.compiere.model.ProductCost;
 import org.compiere.model.Query;
-import org.compiere.model.X_T_BOLsettlement;
+import org.sysnova.model.X_T_BOLsettlement;
 import org.compiere.model.X_T_Inv;
 import org.compiere.model.X_T_Lc;
-import org.compiere.model.X_T_LcProvision;
-import org.compiere.model.X_T_Lcsettlement;
+import org.sysnova.model.X_T_LcProvision;
+import org.sysnova.model.X_T_Lcsettlement;
 import org.compiere.print.ReportCtl;
 import org.compiere.print.ReportEngine;
 import org.compiere.process.InOutCreateInvoice;
@@ -512,7 +512,7 @@ public class WLcSettlement extends LcSettlement implements IFormController, Even
 		else{
 			pfitopRow.appendChild(new Label("''"));
 			int Spans=4;
-			pfitopRow.setSpans(""+Spans);
+			//pfitopRow.setSpans(""+Spans);
 		}
 		m_InvoiceList.add(invLabel);
 		
@@ -858,7 +858,7 @@ public class WLcSettlement extends LcSettlement implements IFormController, Even
 		pfitopRow.setStyle("background-color:#ddddbb");
 		pfitopRow.appendChild(iLabel.rightAlign());
 		int d=6;
-		pfitopRow.setSpans(""+d);
+		//pfitopRow.setSpans(""+d);
 		for (int i = 0; i < fullLcItem.size(); i++){
 			Vector blLine1=(Vector)fullLcItem.get(i);
 			int product=(Integer)blLine1.get(0);
@@ -887,7 +887,7 @@ public class WLcSettlement extends LcSettlement implements IFormController, Even
 		pfitopRow.setStyle("background-color:#e6f2ff");
 		pfitopRow.appendChild(iLabel1.rightAlign());
 		int d1=6;
-		pfitopRow.setSpans(""+d1);
+		//pfitopRow.setSpans(""+d1);
 		for (int i = 0; i < fullLcItem.size(); i++){
 			Vector blLine1=(Vector)fullLcItem.get(i);
 			int product=(Integer)blLine1.get(0);
@@ -2664,8 +2664,9 @@ public class WLcSettlement extends LcSettlement implements IFormController, Even
 							mJournal.setC_Period_ID(C_Period_ID);
 							mJournal.setC_Currency_ID(setC_Currency_ID);//322-BDT/
 							//mJournal.setGL_JournalBatch_ID(mJournalBatch.get_ID());
-							mJournal.setC_Order_ID(C_order_Id);//rifat added requested by khused and shohorab vai
 							
+							mJournal.set_ValueOfColumn("C_Order_ID", C_order_Id);//rifat added requested by khused and shohorab vai
+														
 							mJournal.setC_AcctSchema_ID(setC_AcctSchema_ID);//KaziFarmsGroup UN/34 Taka
 							//mJournal.setGL_Budget_ID(GL_Budget_ID);
 							mJournal.setC_ConversionType_ID(setC_ConversionType_ID);

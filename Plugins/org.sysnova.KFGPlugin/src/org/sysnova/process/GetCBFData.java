@@ -20,7 +20,7 @@ import org.adempiere.exceptions.DBException;
 import org.compiere.model.MBPartner;
 import org.compiere.model.MProduct;
 import org.compiere.model.MRun;
-import org.compiere.model.MRunIngredient;
+import org.sysnova.model.MRunIngredient;
 import org.compiere.model.PO;
 import org.compiere.model.X_M_Batch;
 import org.compiere.model.X_M_BatchLine;

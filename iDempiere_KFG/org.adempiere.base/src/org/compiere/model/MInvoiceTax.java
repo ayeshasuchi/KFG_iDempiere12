@@ -275,7 +275,7 @@ public class MInvoiceTax extends X_C_InvoiceTax
 	 * 	Set Precision
 	 *	@param precision The precision to set.
 	 */
-	protected void setPrecision (int precision)
+	public void setPrecision (int precision) //protected 
 	{
 		m_precision = Integer.valueOf(precision);
 	}	//	setPrecision
@@ -284,7 +284,7 @@ public class MInvoiceTax extends X_C_InvoiceTax
 	 * 	Get Tax (immutable)
 	 *	@return tax
 	 */
-	protected MTax getTax()
+	public MTax getTax() //protected MTax getTax()
 	{
 		if (m_tax == null)
 			m_tax = MTax.get(getCtx(), getC_Tax_ID());

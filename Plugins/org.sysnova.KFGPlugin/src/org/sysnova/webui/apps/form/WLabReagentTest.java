@@ -107,8 +107,9 @@ import org.compiere.model.MPeriod;
 import org.compiere.model.MProduct;
 import org.compiere.model.MRole;
 import org.compiere.model.X_M_Inventory;
-import org.compiere.model.X_T_Lab_Reagent_Sales;
-import org.compiere.model.X_T_Lab_Reagent_Sales_Line;
+import org.sysnova.model.MInventoryLineExt;
+import org.sysnova.model.X_T_Lab_Reagent_Sales;
+import org.sysnova.model.X_T_Lab_Reagent_Sales_Line;
 import org.compiere.process.ProcessInfo;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
@@ -1722,7 +1723,7 @@ public class WLabReagentTest implements IFormController, EventListener<Event>, V
 										continue;
 									}
 
-									MInventoryLine mInventoryLine = new MInventoryLine(mInventory);
+									MInventoryLineExt mInventoryLine = new MInventoryLineExt(mInventory);
 									mInventoryLine.setM_Inventory_ID(mInventory_ID);
 									mInventoryLine.setInventoryType("C");
 									mInventoryLine.setAD_Org_ID(AD_Org_ID);

@@ -1,16 +1,15 @@
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.AdempiereUserError;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.MHRAttribute;
-import org.eevolution.model.MHREmployee;
-import org.eevolution.model.MHRHistory;
-import org.eevolution.model.X_HR_Concept;
-import org.eevolution.model.X_HR_Employee;
-import org.eevolution.model.X_HR_History;
+import org.sysnova.model.MHRAttribute;
+import org.sysnova.model.MHRConcept;
+import org.sysnova.model.MHREmployee;
+import org.sysnova.model.MHRHistory;
+ import org.sysnova.model.X_HR_History;
 import org.eevolution.model.X_HR_ListLine;
 
 /**
@@ -26,11 +25,11 @@ public class HRHistoryProcessingVoid  extends SvrProcess
 		
 	private String type = "";
 	
-	X_HR_Employee e=null;
+	MHREmployee e=null;
 	protected void prepare ()
 	{
 		MHRHistory history = new MHRHistory(getCtx(),getRecord_ID(),get_TrxName());
-		e = new X_HR_Employee(getCtx(),history.getHR_Employee_ID(),get_TrxName());
+		e = new MHREmployee(getCtx(),history.getHR_Employee_ID(),get_TrxName());
 		
 		type = history.getType();
 	}
@@ -118,7 +117,7 @@ public class HRHistoryProcessingVoid  extends SvrProcess
 	protected String updateSalary(MHRHistory history)
 	{
 		 String sql = "SELECT HR_Attribute_ID FROM HR_Attribute a INNER JOIN HR_Concept c ON (a.HR_Concept_id = c.HR_Concept_id) " +
-			"INNER JOIN HR_Employee e ON(a.C_BPartner_ID = e.C_BPartner_ID) WHERE c.Type = '"+X_HR_Concept.TYPE_Basic+"' AND e.HR_Employee_ID="+history.getHR_Employee_ID();
+			"INNER JOIN HR_Employee e ON(a.C_BPartner_ID = e.C_BPartner_ID) WHERE c.Type = '"+MHRConcept.TYPE_Basic+"' AND e.HR_Employee_ID="+history.getHR_Employee_ID();
 		int HR_Attribute_ID = DB.getSQLValue(get_TrxName(), sql);
 	
 		if(HR_Attribute_ID < 1)
@@ -179,7 +178,7 @@ public class HRHistoryProcessingVoid  extends SvrProcess
 		/** Now Check the salary range */
 			
 		sql = "SELECT HR_Attribute_ID FROM HR_Attribute a INNER JOIN HR_Concept c ON (a.HR_Concept_id = c.HR_Concept_id) " +
-				"INNER JOIN HR_Employee e ON(a.C_BPartner_ID = e.C_BPartner_ID) WHERE c.Type = '"+X_HR_Concept.TYPE_Basic+"' AND e.HR_Employee_ID="+history.getHR_Employee_ID();
+				"INNER JOIN HR_Employee e ON(a.C_BPartner_ID = e.C_BPartner_ID) WHERE c.Type = '"+MHRConcept.TYPE_Basic+"' AND e.HR_Employee_ID="+history.getHR_Employee_ID();
 		int HR_Attribute_ID = DB.getSQLValue(get_TrxName(), sql);
 			
 		if(HR_Attribute_ID < 1)
@@ -196,7 +195,7 @@ public class HRHistoryProcessingVoid  extends SvrProcess
 	{
 		 sms="";
 		/** If not same org or dept , Error */
-		X_HR_Employee e = new MHREmployee(getCtx(),history.getHR_Employee_ID(),get_TrxName());
+		MHREmployee e = new MHREmployee(getCtx(),history.getHR_Employee_ID(),get_TrxName());
 		if(history.getHR_Department_ID() < 1)
 		{
 			sms= "No Department Defined. HR_Employee_ID "+history.getHR_Employee_ID();
@@ -212,7 +211,7 @@ public class HRHistoryProcessingVoid  extends SvrProcess
 		
 		String sql = "SELECT HR_Attribute_ID FROM HR_Attribute a INNER JOIN HR_Concept c ON (a.HR_Concept_ID = c.HR_Concept_ID) " +
 		" INNER JOIN HR_Employee e ON(a.C_BPartner_ID = e.C_BPartner_ID) " +
-		" WHERE c.Type = '"+X_HR_Concept.TYPE_Basic+"' AND e.HR_Employee_id = "+history.getHR_Employee_ID();
+		" WHERE c.Type = '"+MHRConcept.TYPE_Basic+"' AND e.HR_Employee_id = "+history.getHR_Employee_ID();
 
 		HR_Attribute_ID = DB.getSQLValue(get_TrxName(), sql);
 		if(HR_Attribute_ID < 1)

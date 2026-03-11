@@ -14,7 +14,7 @@
  * ComPiere, Inc., 2620 Augustine Dr. #245, Santa Clara, CA 95054, USA        *
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.io.File;
 import java.math.BigDecimal;
@@ -26,6 +26,19 @@ import java.util.ArrayList;
 import java.util.Properties;
 import java.util.Vector;
 import java.util.logging.Level;
+
+import org.compiere.model.MAllocationHdr;
+import org.compiere.model.MAllocationLine;
+import org.compiere.model.MBPGroup;
+import org.compiere.model.MBPartner;
+import org.compiere.model.MDocType;
+import org.compiere.model.MInvoice;
+import org.compiere.model.MInvoiceLine;
+import org.compiere.model.MOrder;
+import org.compiere.model.MPeriod;
+import org.compiere.model.MUser;
+import org.compiere.model.ModelValidationEngine;
+import org.compiere.model.ModelValidator;
 import org.compiere.process.DocAction;
 import org.compiere.process.DocumentEngine;
 import org.compiere.util.DB;
@@ -677,7 +690,7 @@ public class MBillChecking extends X_T_Bill_Checking implements DocAction
 						int T_TDS_ID = (Integer)line1.get(4);
 						int p_Prod_ID = (Integer)line1.get(5);
 
-			        	MInvoiceLine invoiceline = new MInvoiceLine (invoice);
+			        	MInvoiceLineExt invoiceline = new MInvoiceLineExt (invoice);
 						if(p_Prod_ID > 0)
 							invoiceline.setM_Product_ID(p_Prod_ID);    
 						else
@@ -724,7 +737,7 @@ public class MBillChecking extends X_T_Bill_Checking implements DocAction
 			}
 			
 			else {
-				MInvoiceLine invoiceline = new MInvoiceLine (invoice);
+				MInvoiceLineExt invoiceline = new MInvoiceLineExt (invoice);
 				if(prod_ID > 0)
 					invoiceline.setM_Product_ID(prod_ID);    
 				else
@@ -1263,7 +1276,7 @@ public class MBillChecking extends X_T_Bill_Checking implements DocAction
 		else{
 			info=info+" Credit Memo Invoice : "+ invoice.getDocumentNo();
 			
-			MInvoiceLine invoiceline = new MInvoiceLine (invoice);
+			MInvoiceLineExt invoiceline = new MInvoiceLineExt (invoice);
 			
 			//invoiceline.setC_Charge_ID(chargeID);  
 			invoiceline.setM_Product_ID(chargeID);  

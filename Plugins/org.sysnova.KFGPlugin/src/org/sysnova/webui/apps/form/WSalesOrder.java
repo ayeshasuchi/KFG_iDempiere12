@@ -63,18 +63,19 @@ import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.SalesOrder;
 import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
-import org.adempiere.webui.window.FDialog1;
+import org.sysnova.webui.window.FDialog1;
 import org.compiere.model.GridField;
 import org.compiere.model.GridTab;
 import org.compiere.model.MAttributeInstance;
@@ -160,7 +161,7 @@ import org.adempiere.webui.apps.AEnv;
 import org.adempiere.webui.component.Button;
 import org.adempiere.webui.editor.WPAttributeEditor;
 //import org.adempiere.webui.component.WStatusBar;
-import org.adempiere.webui.editor.WAddProductEditor;
+import org.sysnova.webui.editor.WAddProductEditor;
 import org.adempiere.webui.component.NumberBox;
 
 //import org.zkforge.yuiext.grid.Column;
@@ -1279,7 +1280,7 @@ public class WSalesOrder extends SalesOrder implements IFormController,EventList
 								//mOrder.setM_PriceList_ID(1000001);
 								mOrder.setM_PriceList_ID(priceList_ID);
 								mOrder.setC_Activity_ID(1000002);//Others
-								mOrder.setOrderType(M_Locator_ID+"");//==Ayesha for shipment for intercompany sales
+								mOrder.set_ValueOfColumn("OrderType", M_Locator_ID + ""); //mOrder.setOrderType(M_Locator_ID+"");//==Ayesha for shipment for intercompany sales
 
 								boolean isSaveSO=mOrder.save();
 								mSalesOrderId=mOrder.get_ID();

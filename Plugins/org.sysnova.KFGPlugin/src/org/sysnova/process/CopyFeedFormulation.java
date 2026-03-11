@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -7,8 +7,8 @@ import java.util.ArrayList;
 import java.util.Vector;
 import java.util.logging.Level;
 
-import org.compiere.model.X_T_FM_ProductBOM;
-import org.compiere.model.X_T_FM_ProductBOMLine;
+import org.sysnova.model.X_T_FM_ProductBOM;
+import org.sysnova.model.X_T_FM_ProductBOMLine;
 import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;

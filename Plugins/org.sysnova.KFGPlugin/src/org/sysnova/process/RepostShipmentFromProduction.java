@@ -1,5 +1,5 @@
 
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -15,7 +15,7 @@ import org.compiere.acct.Doc;
 import org.compiere.acct.Doc_InOut;
 import org.compiere.acct.Doc_Invoice;
 import org.compiere.acct.Doc_Order;
-import org.compiere.model.C_KFG_org_parameters;
+import org.sysnova.model.C_KFG_org_parameters;
 import org.compiere.model.MAcctSchema;
 import org.compiere.model.MCost;
 import org.compiere.model.MInOut;
@@ -29,6 +29,8 @@ import org.compiere.model.MProduct;
 import org.compiere.model.X_C_Invoice;
 import org.compiere.model.X_C_Order;
 import org.compiere.model.X_M_InOut;
+import org.compiere.process.ProcessInfoParameter;
+import org.compiere.process.SvrProcess;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.Env;

@@ -48,7 +48,7 @@ import org.compiere.model.MOrg;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MProduct;
 import org.compiere.model.MUser;
-import org.compiere.model.X_T_CanteenMealEntry;
+import org.sysnova.model.X_T_CanteenMealEntry;
 import org.sysnova.webui.factory.CanteenMealEntry;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;

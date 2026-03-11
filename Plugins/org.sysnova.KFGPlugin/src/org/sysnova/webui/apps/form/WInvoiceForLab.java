@@ -45,9 +45,10 @@ import org.compiere.model.MPInstance;
 import org.compiere.model.MPInstancePara;
 import org.compiere.model.MPayment;
 import org.compiere.model.MProduct;
-import org.compiere.model.MReceiving;
+import org.sysnova.model.MInvoiceExt;
+import org.sysnova.model.MReceiving;
 import org.compiere.model.MRole;
-import org.compiere.model.MSampleRegistration;
+import org.sysnova.model.MSampleRegistration;
 import org.compiere.model.MUser;
 import org.compiere.process.ProcessInfo;
 import org.compiere.util.CLogger;
@@ -433,7 +434,7 @@ public class WInvoiceForLab extends InvoiceForLab implements IFormController, Ev
 	private String m_trxName = null;
 	String docNo = null;
 	int C_Invoice_ID = 0;
-	MInvoice mInvoice=null;
+	MInvoiceExt mInvoice=null;
 	private void cmd_save()
 	{
 		
@@ -480,7 +481,7 @@ public class WInvoiceForLab extends InvoiceForLab implements IFormController, Ev
 	      		
 	      		if(data != null)
 	      		{
-	      			mInvoice=new MInvoice(Env.getCtx(), 0, get_TrxName());
+	      			mInvoice=new MInvoiceExt(Env.getCtx(), 0, get_TrxName());
 			      	mInvoice.setDescription(description);
 			      	mInvoice.setIsSOTrx(IsSOTrx);
 			      	MBPartner partner = new MBPartner(Env.getCtx(), 1026992, get_TrxName()); /*Gazipur Lab Customer*/

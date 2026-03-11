@@ -66,10 +66,10 @@ import org.zkoss.zul.Separator;
 import org.zkoss.zul.Space;
 import org.compiere.model.MColumn;
 import org.compiere.model.MDocType;
-import org.compiere.model.X_MP_Maintain;
-import org.compiere.model.X_MP_OT;
-import org.compiere.model.X_MP_OT_Resource;
-import org.compiere.model.X_MP_OT_Task;
+import org.sysnova.model.X_MP_Maintain;
+import org.sysnova.model.X_MP_OT;
+import org.sysnova.model.X_MP_OT_Resource;
+import org.sysnova.model.X_MP_OT_Task;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.KeyNamePair;
@@ -250,8 +250,7 @@ public class WMPGenerateOT extends MPGenerateOT
 		center.setStyle("border: none");
 		//
 		center = new Center();
-		center.setFlex(true);
-		mainLayout.appendChild(center);
+ 		mainLayout.appendChild(center);
 		center.appendChild(prognosisPanel);
 	}   //  jbInit
 

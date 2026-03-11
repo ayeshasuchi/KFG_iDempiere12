@@ -11,7 +11,9 @@ import java.util.logging.Level;
 
 import org.adempiere.exceptions.AdempiereException;
 import org.compiere.model.MDiscountSchema;
+import org.compiere.model.MDiscountSchemaBreak;
 import org.compiere.model.MProduct;
+import org.compiere.model.MTable;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Msg;
@@ -35,13 +37,11 @@ public class MDiscountSchemaExt extends MDiscountSchema {
 		// TODO Auto-generated constructor stub
 	}
 
-	// ##################### Start: T20 ##################
-	BigDecimal additional_Transport_Discount=new BigDecimal(".2"); // 20%
+	BigDecimal additional_Transport_Discount = new BigDecimal(".2"); // 20%
 	int m_DiscountSchemaBreak_ID = 0; // 21 Jan 09
-	// ##################### End: T20 ####################
 
-	// ##################### Start: T20 ##################
-
+	private MDiscountSchemaBreak[]	m_breaks  = null;
+	
 	// Muntasim 281208
 	///////////////////////////////////////////////////////////
 	/**
@@ -271,8 +271,8 @@ public class MDiscountSchemaExt extends MDiscountSchema {
 						isPercentBased = BPartner_IsPercentBased;
 					} else {
 						discount = br.getBreakDiscount();
-						isPercentBased = br.isPercentBased();
-						IsProductBased = br.IsProductBased();// rifat added
+						isPercentBased = br.get_ValueAsBoolean("ispercentbased");
+						IsProductBased = br.get_ValueAsBoolean("isproductBased");// rifat added
 					}
 
 				}
@@ -383,8 +383,9 @@ public class MDiscountSchemaExt extends MDiscountSchema {
 						isPercentBased = BPartner_IsPercentBased;
 					} else {
 						discount = br.getBreakDiscount();
-						isPercentBased = br.isPercentBased();
-						IsProductBased = br.IsProductBased();// rifat added
+ 						
+						isPercentBased = br.get_ValueAsBoolean("ispercentbased");
+						IsProductBased = br.get_ValueAsBoolean("isproductBased");// rifat added
 					}
 					log.finer("Yes: " + br);
 				}
@@ -469,8 +470,9 @@ public class MDiscountSchemaExt extends MDiscountSchema {
 						isPercentBased = BPartner_IsPercentBased;
 					} else {
 						discount = br.getBreakDiscount();
-						isPercentBased = br.isPercentBased();
-						IsProductBased = br.IsProductBased();// rifat added
+ 						
+						isPercentBased = br.get_ValueAsBoolean("ispercentbased");
+						IsProductBased = br.get_ValueAsBoolean("isproductBased");// rifat added
 					}
 					log.finer("Yes: " + br);
 				}
@@ -598,8 +600,9 @@ public class MDiscountSchemaExt extends MDiscountSchema {
 						isPercentBased = BPartner_IsPercentBased;
 					} else {
 						discount = br.getBreakDiscount();
-						isPercentBased = br.isPercentBased();
-						IsProductBased = br.IsProductBased();// rifat added
+ 						
+						isPercentBased = br.get_ValueAsBoolean("ispercentbased");
+						IsProductBased = br.get_ValueAsBoolean("isproductBased");// rifat added
 					}
 				}
 			} // for all breaks
@@ -738,8 +741,9 @@ public class MDiscountSchemaExt extends MDiscountSchema {
 						isPercentBased = BPartner_IsPercentBased;
 					} else {
 						discount = br.getBreakDiscount();
-						isPercentBased = br.isPercentBased();
-						IsProductBased = br.IsProductBased();// rifat added
+ 						
+						isPercentBased = br.get_ValueAsBoolean("ispercentbased");
+						IsProductBased = br.get_ValueAsBoolean("isproductBased");// rifat added
 					}
 				}
 			} // for all breaks
@@ -969,5 +973,251 @@ public class MDiscountSchemaExt extends MDiscountSchema {
 	}
 
 	// ##################### End: T20 ####################
+
+	/** Column name IsPercentBased */
+	public static final String COLUMNNAME_IsPercentBased = "IsPercentBased";
+
+	/** Column name ValidTo */
+	public static final String COLUMNNAME_ValidTo = "ValidTo";
+
+	public static final String COLUMNNAME_C_Charge_ID = "C_Charge_ID";
+
+	/**
+	 * Rifat blocked for heldup amt create new line Date 22 Mar 2021
+	 *
+	 */
+	/** Column name HeldUpCharge_ID */
+	public static final String COLUMNNAME_HeldUpCharge_ID = "HeldUpCharge_ID";
+
+	/** Column name HeldUpCharge_ID */
+	public static final String COLUMNNAME_HeldUpPayableCharge_ID = "HeldUpPayableCharge_ID";
+
+	// rifat end
+	// ##################### End: T20 ####################
+
+	// =============== by ayesha
+	/** Column name M_DiscountType_ID */
+	public static final String COLUMNNAME_M_DiscountType_ID = "M_DiscountType_ID";
+
+	/** Column name IsBaseAmt */
+	public static final String COLUMNNAME_IsBaseAmt = "IsBaseAmt";
+
+	//
+	public static final String COLUMNNAME_IsMixed = "IsMixed";
+
+	//
+	////////////////////////////// m
+	// Muntasim 281208
+	/**
+	 * Set Mixed based.
+	 * 
+	 * @param IsMixed
+	 */
+	public void setIsMixed(boolean IsMixed) {
+		set_Value(COLUMNNAME_IsMixed, Boolean.valueOf(IsMixed));
+	}
+
+	/**
+	 * Get Mixed based.
+	 * 
+	 * @return Trade discount break level based on Mixed (not value)
+	 */
+	public boolean isMixed() {
+		Object oo = get_Value(COLUMNNAME_IsMixed);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	/**
+	 * Set Percent based.
+	 * 
+	 * @param IsPercentBased discount based on Percent
+	 */
+	public void setIsPercentBased(boolean IsPercentBased) {
+		set_Value(COLUMNNAME_IsPercentBased, Boolean.valueOf(IsPercentBased));
+	}
+
+	/**
+	 * Get Percent based.
+	 * 
+	 * @return discount based on Percent
+	 */
+	public boolean isPercentBased() {
+		Object oo = get_Value(COLUMNNAME_IsPercentBased);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
+	/**
+	 * Set Valid to.
+	 * 
+	 * @param ValidTo
+	 * @author Muntasim Valid to including this date (last day)
+	 */
+	public void setValidTo(Timestamp ValidTo) {
+		set_Value(COLUMNNAME_ValidTo, ValidTo);
+	}
+
+	/**
+	 * Get Valid to.
+	 * 
+	 * @author Muntasim
+	 * @return Valid to including this date (last day)
+	 */
+	public Timestamp getValidTo() {
+		return (Timestamp) get_Value(COLUMNNAME_ValidTo);
+	}
+
+	/**
+	 * Set Charge.
+	 * 
+	 * @param C_Charge_ID Charge
+	 */
+	public void setC_Charge_ID(int C_Charge_ID) {
+		if (C_Charge_ID < 1)
+			set_Value(COLUMNNAME_C_Charge_ID, null);
+		else
+			set_Value(COLUMNNAME_C_Charge_ID, Integer.valueOf(C_Charge_ID));
+	}
+
+	/**
+	 * Get Order.
+	 * 
+	 * @return Order
+	 */
+	public int getC_Charge_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_C_Charge_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
+
+	/**
+	 * Rifat blocked for heldup amt create new line Date 22 Mar 2021
+	 *
+	 */
+	public org.compiere.model.I_C_Charge getHeldUpCharge() throws RuntimeException {
+		return (org.compiere.model.I_C_Charge) MTable.get(getCtx(), org.compiere.model.I_C_Charge.Table_Name)
+				.getPO(getHeldUpCharge_ID(), get_TrxName());
+	}
+
+	/**
+	 * Set HeldUp Charge.
+	 * 
+	 * @param HeldUpCharge_ID Additional document charges
+	 */
+	public void setHeldUpCharge_ID(int HeldUpCharge_ID) {
+		if (HeldUpCharge_ID < 1)
+			set_Value(COLUMNNAME_HeldUpCharge_ID, null);
+		else
+			set_Value(COLUMNNAME_HeldUpCharge_ID, Integer.valueOf(HeldUpCharge_ID));
+	}
+
+	/**
+	 * Get HeldUp Charge.
+	 * 
+	 * @return Additional document charges
+	 */
+	public int getHeldUpCharge_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_HeldUpCharge_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
+
+	public org.compiere.model.I_C_Charge getHeldUpPayableCharge() throws RuntimeException {
+		return (org.compiere.model.I_C_Charge) MTable.get(getCtx(), org.compiere.model.I_C_Charge.Table_Name)
+				.getPO(getHeldUpPayableCharge_ID(), get_TrxName());
+	}
+
+	/**
+	 * Set HeldUp Charge.
+	 * 
+	 * @param HeldUpCharge_ID Additional document charges
+	 */
+	public void setHeldUpPayableCharge_ID(int HeldUpPayableCharge_ID) {
+		if (HeldUpPayableCharge_ID < 1)
+			set_Value(COLUMNNAME_HeldUpPayableCharge_ID, null);
+		else
+			set_Value(COLUMNNAME_HeldUpPayableCharge_ID, Integer.valueOf(HeldUpPayableCharge_ID));
+	}
+
+	/**
+	 * Get HeldUp Charge.
+	 * 
+	 * @return Additional document charges
+	 */
+	public int getHeldUpPayableCharge_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_HeldUpPayableCharge_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
+	///////////////////////////////////////////////////////////
+	// ##################### End: T20 ####################
+
+	// =============== by ayesha
+
+	public I_M_DiscountType getM_DiscountType() throws RuntimeException {
+		return (I_M_DiscountType) MTable.get(getCtx(), I_M_DiscountType.Table_Name).getPO(getM_DiscountType_ID(),
+				get_TrxName());
+	}
+
+	/**
+	 * Set M_DiscountType.
+	 * 
+	 * @param M_DiscountType_ID M_DiscountType
+	 */
+	public void setM_DiscountType_ID(int M_DiscountType_ID) {
+		if (M_DiscountType_ID < 1)
+			set_Value(COLUMNNAME_M_DiscountType_ID, null);
+		else
+			set_Value(COLUMNNAME_M_DiscountType_ID, Integer.valueOf(M_DiscountType_ID));
+	}
+
+	/**
+	 * Get M_DiscountType.
+	 * 
+	 * @return M_DiscountType
+	 */
+	public int getM_DiscountType_ID() {
+		Integer ii = (Integer) get_Value(COLUMNNAME_M_DiscountType_ID);
+		if (ii == null)
+			return 0;
+		return ii.intValue();
+	}
+
+	/**
+	 * Set Base Amount.
+	 * 
+	 * @param IsBaseAmt Base Amount
+	 */
+	public void setIsBaseAmt(boolean IsBaseAmt) {
+		set_Value(COLUMNNAME_IsBaseAmt, Boolean.valueOf(IsBaseAmt));
+	}
+
+	/**
+	 * Get Base Amount.
+	 * 
+	 * @return Base Amount
+	 */
+	public boolean isBaseAmt() {
+		Object oo = get_Value(COLUMNNAME_IsBaseAmt);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+	// ==================
 
 }

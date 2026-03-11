@@ -1,6 +1,6 @@
-package org.compiere.process;
+package org.sysnova.process;
 
-import org.compiere.model.X_T_SalesForecast;
+import org.sysnova.model.X_T_SalesForecast;
 import org.compiere.process.SvrProcess;
 import java.math.BigDecimal;
 import java.sql.Connection;

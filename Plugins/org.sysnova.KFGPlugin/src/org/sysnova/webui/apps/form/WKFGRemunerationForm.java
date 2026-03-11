@@ -54,6 +54,7 @@ import org.compiere.util.DisplayType;
 import org.compiere.util.Env;
 import org.compiere.util.KeyNamePair;
 import org.compiere.util.Trx;
+import org.sysnova.model.MPaymentExt;
 import org.sysnova.webui.factory.KFGRemunerationForm;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -358,7 +359,7 @@ public class WKFGRemunerationForm extends KFGRemunerationForm implements IFormCo
 	    				BigDecimal transferAmt = (BigDecimal)f.getValue();
 	    				
 	    				
-	    				MPayment paymentBankFrom = new MPayment(Env.getCtx(), 0 ,  get_TrxName());
+	    				MPaymentExt paymentBankFrom = new MPaymentExt(Env.getCtx(), 0 ,  get_TrxName());
 	    	    		paymentBankFrom.setC_BankAccount_ID(C_Bank_Account_ID);
 	    	    		paymentBankFrom.setDateAcct((Timestamp)trxDateField.getValue());
 	    	    		paymentBankFrom.setDateTrx((Timestamp)trxDateField.getValue());
@@ -374,7 +375,7 @@ public class WKFGRemunerationForm extends KFGRemunerationForm implements IFormCo
 	    	    		paymentBankFrom.setAD_Org_ID(org_id);
 	    	    		paymentBankFrom.setAD_OrgTrx_ID(org_id);
 	    	    		paymentBankFrom.setC_BP_BankAccount_ID(C_BP_BankAccount_id);
-	    	    		paymentBankFrom.setPayment_Type(MPayment.Payment_Type_Remuneration);
+	    	    		paymentBankFrom.setPayment_Type(MPaymentExt.Payment_Type_Remuneration);
 	    	    		paymentBankFrom.setDocRef(DocRef);
 	    	    		
 	    	    		if(!paymentBankFrom.save())

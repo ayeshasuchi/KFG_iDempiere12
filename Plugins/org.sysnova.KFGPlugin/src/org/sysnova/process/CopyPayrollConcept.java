@@ -14,10 +14,10 @@
  * Contributor(s): Oscar Gómez  www.e-evolution.com                           *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-//package org.eevolution.process;
+//package org.sysnova.process;
 //org.eevolution.process.CopyPayrollConcept
 
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -26,8 +26,8 @@ import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.MHRPayroll;
-import org.eevolution.model.MHRPayrollConcept;
+import org.sysnova.model.MHRPayroll;
+import org.sysnova.model.MHRPayrollConcept;
 
 import java.sql.ResultSet;
 

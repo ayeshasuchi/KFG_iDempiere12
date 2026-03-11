@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 //org.eevolution.process.HREvaluationProcess
 
 import java.math.BigDecimal;
@@ -18,15 +18,15 @@ import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
-import org.eevolution.model.MHREmployee;
-import org.eevolution.model.MHRPerformanceEvaluation;
-import org.eevolution.model.MHRProcess;
-import org.eevolution.model.MHRYear;
+import org.sysnova.model.MHREmployee;
+import org.sysnova.model.MHRPerformanceEvaluation;
+import org.sysnova.model.MHRProcess;
+import org.sysnova.model.MHRYear;
 import org.eevolution.model.X_HR_Concept;
 import org.eevolution.model.X_HR_Employee;
-import org.eevolution.model.X_HR_History;
+import org.sysnova.model.X_HR_History;
 import org.eevolution.model.X_HR_Job;
-import org.eevolution.model.X_HR_Leave;
+import org.sysnova.model.X_HR_Leave;
 import org.eevolution.model.X_HR_List;
 import org.eevolution.model.X_HR_ListLine;
 import org.eevolution.model.X_HR_ListVersion;

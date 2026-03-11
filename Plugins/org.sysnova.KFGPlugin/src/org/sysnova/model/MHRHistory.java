@@ -14,7 +14,7 @@
  * ComPiere, Inc., 2620 Augustine Dr. #245, Santa Clara, CA 95054, USA        *
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
-package org.eevolution.model;
+package org.sysnova.model;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -105,9 +105,9 @@ public class MHRHistory extends X_HR_History
 			{}
 			else if(getHR_Employee_ID() > 0)
 			{
-				X_HR_Employee e = new X_HR_Employee(getCtx(),getHR_Employee_ID(),get_TrxName());
+				MHREmployee e = new MHREmployee(getCtx(),getHR_Employee_ID(),get_TrxName());
 				String sql = "SELECT Amount FROM HR_Attribute att JOIN HR_Concept c ON (c.HR_Concept_ID = att.HR_Concept_ID) " +
-						" WHERE c.Type = '"+X_HR_Concept.TYPE_Basic+"' AND C_BPartner_ID = ?";
+						" WHERE c.Type = '"+MHRConcept.TYPE_Basic+"' AND C_BPartner_ID = ?";
 				
 				BigDecimal salary = DB.getSQLValueBD(get_TrxName(), sql, e.getC_BPartner_ID());
 				if(salary != null && salary.signum() == 1)

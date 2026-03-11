@@ -14,7 +14,7 @@
  * ComPiere, Inc., 2620 Augustine Dr. #245, Santa Clara, CA 95054, USA        *
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
-package org.eevolution.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -38,7 +38,8 @@ import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.MHRProcess;
+import org.sysnova.model.MHRProcess;
+import org.sysnova.model.MInvoiceLineExt;
 import org.eevolution.model.X_HR_Period;
 
 /**
@@ -236,7 +237,7 @@ public class PayrollSalaryToGL extends SvrProcess
 	
 	private void createInvoiceLine(int invoiceid, int ad_org_id, int hr_function_id, int hr_functionLine_id, int c_charge_id, BigDecimal amount)
 	{
-		MInvoiceLine invl=new MInvoiceLine(getCtx(), 0, get_TrxName());
+		MInvoiceLineExt invl=new MInvoiceLineExt(getCtx(), 0, get_TrxName());
 		invl.setC_Invoice_ID(invoiceid);
 		invl.setAD_Org_ID(ad_org_id);
 		invl.setC_Charge_ID(c_charge_id);
@@ -599,7 +600,8 @@ public class PayrollSalaryToGL extends SvrProcess
 		cash.setAD_Org_ID(org_id);
 		cash.setC_CashBook_ID(c_cashbook_id);
 		cash.setName("salary for the period: "+periodName);
-		cash.setC_BPartner_ID(1001179); //sundryPurchase
+		cash.set_ValueOfColumn("C_BPartner_ID",1001179); //sundryPurchase
+		//cash.setC_BPartner_ID(1001179); //sundryPurchase
 		cash.setDateAcct(periodEndDate);
 		cash.setStatementDate(periodEndDate);
 		cash.setDescription("Payroll salary for the period: "+periodName);

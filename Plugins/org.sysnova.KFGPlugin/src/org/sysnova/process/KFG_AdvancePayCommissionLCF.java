@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 
 import java.math.BigDecimal;
@@ -18,6 +18,7 @@ import java.util.Vector;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.compiere.process.ProcessInfoParameter;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;

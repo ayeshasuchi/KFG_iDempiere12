@@ -58,7 +58,7 @@ import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
-import org.compiere.apps.form.KFGProductionProcess;
+import org.sysnova.process.KFGProductionProcess;
 import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
@@ -89,10 +89,11 @@ import org.compiere.model.MProductionPlan;
 import org.compiere.model.MQuery;
 import org.compiere.model.MRole;
 import org.compiere.model.MStorageOnHand;
-import org.compiere.model.X_T_ProductionData;
-import org.compiere.model.X_T_Product_Issue;
+import org.sysnova.model.X_T_ProductionData;
+import org.sysnova.model.X_T_Product_Issue;
 import org.compiere.model.Query;
-import org.compiere.model.X_T_LastProductionDate;
+import org.sysnova.model.MInventoryLineExt;
+import org.sysnova.model.X_T_LastProductionDate;
 import org.libero.process.CreatePPOrderIssueAndReceipt;
 import org.compiere.model.Query;
 import org.compiere.util.CLogger;
@@ -1111,7 +1112,6 @@ public class WEggProductionDataApproval extends EggProductionDataApproval
 
 		if (data != null && data.size() > 0) {
 			productRow = productRows.newRow();
-			productRow.setSpans("1,1,1,1,1,1,6,1,1,1,1,1,1,1,1,1,1,1,1");
 			productRow.setStyle(" background-color: #b3e5fc ;color:#800000; text-align:center;border-bottom:none;");
 
 			Label lbl = new Label("Select");
@@ -4347,8 +4347,8 @@ public class WEggProductionDataApproval extends EggProductionDataApproval
 
 						for (int i = 0; i < issueshedOther.size() && isCommit; i++) {
 							Vector internaluse_ProductLine = (Vector) issueshedOther.get(i);
-							MInventoryLine mInventoryLine = null;
-							mInventoryLine = new MInventoryLine(mInventory);
+							MInventoryLineExt mInventoryLine = null;
+							mInventoryLine = new MInventoryLineExt(mInventory);
 							mInventoryLine.setM_Inventory_ID(mInventory_ID);
 							mInventoryLine.setInventoryType("C");
 							mInventoryLine.setAD_Org_ID(AD_Org_ID);

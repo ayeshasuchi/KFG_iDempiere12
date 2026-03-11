@@ -106,8 +106,7 @@ import org.zkoss.zk.ui.util.Clients;
 import org.zkoss.zul.Caption;
 import org.zkoss.zul.Groupbox;
 import org.zkoss.zul.Radio;
-import org.adempiere.model.MPromotionReward;
-import org.adempiere.webui.apps.AEnv;
+ import org.adempiere.webui.apps.AEnv;
 
 /*
  * by ayesha

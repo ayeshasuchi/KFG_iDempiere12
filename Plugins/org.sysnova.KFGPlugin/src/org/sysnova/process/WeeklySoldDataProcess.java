@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -9,8 +9,9 @@ import java.util.ArrayList;
 import java.util.Vector;
 import java.util.logging.Level;
 
-import org.compiere.model.X_T_WeeklyData;
-import org.compiere.model.X_T_WeeklyDataTmp;
+import org.sysnova.model.X_T_WeeklyData;
+import org.sysnova.model.X_T_WeeklyDataTmp;
+import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 

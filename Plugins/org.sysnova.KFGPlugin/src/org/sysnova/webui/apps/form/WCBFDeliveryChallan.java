@@ -55,7 +55,7 @@ import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
@@ -65,10 +65,11 @@ import org.adempiere.webui.panel.StatusBarPanel;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
-import org.adempiere.webui.window.FDialog1;
-import org.compiere.model.C_KFG_org_parameters;
+import org.sysnova.webui.window.FDialog1;
+import org.sysnova.model.C_KFG_org_parameters;
 import org.compiere.model.GridField;
-import org.compiere.model.KfgDiscountCalc;
+import org.sysnova.model.KfgDiscountCalc;
+import org.sysnova.model.MOrderExt;
 import org.compiere.model.MAcctSchema;
 import org.compiere.model.MAttachment;
 import org.compiere.model.MAttributeInstance;
@@ -95,8 +96,8 @@ import org.compiere.model.MProductPricing;
 import org.compiere.model.MRefList;
 import org.compiere.model.MRole;
 import org.compiere.model.MUOM;
-import org.compiere.model.X_M_BID;
-import org.compiere.model.X_M_BIDLine;
+import org.sysnova.model.X_M_BID;
+import org.sysnova.model.X_M_BIDLine;
 import org.compiere.model.X_M_BatchLine;
 import org.compiere.print.ReportCtl;
 import org.compiere.print.ReportEngine;
@@ -3638,7 +3639,7 @@ public class WCBFDeliveryChallan extends CBFSalesOrderForm implements IFormContr
 			boolean isSalesOrderCreated = false;
 
 			//===============create Sales Order
-			MOrder 	mOrder = new MOrder(Env.getCtx(), 0, get_TrxName());
+			MOrderExt 	mOrder = new MOrderExt(Env.getCtx(), 0, get_TrxName());
 			if (description != null && (description.equals("null") || description.equals(""))) {
 				description = description + "";
 			} else {
@@ -3667,7 +3668,8 @@ public class WCBFDeliveryChallan extends CBFSalesOrderForm implements IFormContr
 			mOrder.setSalesRep_ID(SalesRep_ID);
 			mOrder.setM_PriceList_ID(M_PriceList_ID);
 			mOrder.setC_Activity_ID(C_Activity_ID);
-			mOrder.setOrderType(M_Locator_ID + "");// ==Ayesha for shipment for intercompany sales
+			mOrder.set_ValueOfColumn("OrderType",M_Locator_ID + "");// ==Ayesha for shipment for intercompany sales
+			//mOrder.setOrderType(M_Locator_ID + "");// ==Ayesha for shipment for intercompany sales
 			mOrder.setM_Batch_ID(M_Batch_ID);
 			
 			boolean isSaveSO = mOrder.save();

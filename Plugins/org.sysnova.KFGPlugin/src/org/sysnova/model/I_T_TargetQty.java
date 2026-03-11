@@ -19,8 +19,7 @@ package org.sysnova.model;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 
-import org.compiere.model.I_T_SupervisorAssignment;
-import org.compiere.model.MTable;
+ import org.compiere.model.MTable;
 import org.compiere.util.KeyNamePair;
 
 /** Generated Interface for T_TargetQty

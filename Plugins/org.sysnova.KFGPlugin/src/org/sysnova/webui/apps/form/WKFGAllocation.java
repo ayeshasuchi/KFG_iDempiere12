@@ -212,8 +212,7 @@ public class WKFGAllocation extends KFGAllocation
 		row.appendChild(currencyLabel.rightAlign());
 		row.appendChild(currencyPick.getComponent());		
 		row.appendChild(multiCurrency);		
-		row.setSpans("1,1,2");
-		
+ 		
 		row = rows.newRow();
 		row.appendChild(new Space());
 		row.appendChild(autoWriteOff);
@@ -284,8 +283,7 @@ public class WKFGAllocation extends KFGAllocation
 		center.setStyle("border: none");
 		//
 		center = new Center();
-		center.setFlex(true);
-		mainLayout.appendChild(center);
+ 		mainLayout.appendChild(center);
 		center.appendChild(infoPanel);
 		
 		infoPanel.setStyle("border: none");
@@ -300,8 +298,7 @@ public class WKFGAllocation extends KFGAllocation
 		north.setSplittable(true);
 		center = new Center();
 		center.setStyle("border: none");
-		center.setFlex(true);
-		infoPanel.appendChild(center);
+ 		infoPanel.appendChild(center);
 		center.appendChild(invoicePanel);
 	}   //  jbInit
 

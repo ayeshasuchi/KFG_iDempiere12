@@ -55,10 +55,10 @@ import org.compiere.model.MColumn;
 import org.compiere.model.MDocType;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
-import org.compiere.model.X_MP_JobStandar;
-import org.compiere.model.X_MP_OT;
-import org.compiere.model.X_MP_OT_Resource;
-import org.compiere.model.X_MP_OT_Task;
+import org.sysnova.model.X_MP_JobStandar;
+import org.sysnova.model.X_MP_OT;
+import org.sysnova.model.X_MP_OT_Resource;
+import org.sysnova.model.X_MP_OT_Task;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -264,8 +264,7 @@ public class WMPRequestOT  extends MPRequestOT
 		center.setStyle("border: none");
 		//
 		center = new Center();
-		center.setFlex(true);
-		mainLayout.appendChild(center);
+ 		mainLayout.appendChild(center);
 		center.appendChild(requestPanel);//infoPanel
 		/*
 		infoPanel.setStyle("border: none");

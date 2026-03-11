@@ -1,4 +1,4 @@
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -9,8 +9,7 @@ import java.util.logging.Level;
 import java.sql.ResultSet;
 
 import org.adempiere.exceptions.DBException;
-import org.compiere.model.X_T_TripExpence;
-import org.compiere.util.CLogger;
+ import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 

@@ -16,7 +16,7 @@
  * Created by victor.perez@e-evolution.com , www.e-evolution.com
  */
 
-package org.compiere.model;
+package org.sysnova.model;
 
 import org.adempiere.exceptions.AdempiereException;
 import org.compiere.model.MDocType;
@@ -28,8 +28,7 @@ import org.compiere.process.DocAction;
 import org.compiere.process.DocumentEngine;
 import org.compiere.util.DB;
 import org.compiere.util.Msg;
-import org.compiere.model.I_DD_FreightOrderLine;
-
+ 
 import java.io.File;
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;

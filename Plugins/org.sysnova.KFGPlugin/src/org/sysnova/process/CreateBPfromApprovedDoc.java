@@ -1,4 +1,4 @@
-package org.compiere.process;
+package org.sysnova.process;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,10 +12,12 @@ import org.compiere.model.MAttachmentEntry;
 import org.compiere.model.MBPBankAccount;
 import org.compiere.model.MBPartner;
 import org.compiere.model.MBPartnerLocation;
-import org.compiere.model.X_T_BP_TaxReturn;
-import org.compiere.model.X_T_BusinessPartnerInfo;
-import org.compiere.model.X_T_BusinessPartnerShedInfo;
-import org.compiere.model.X_T_CBF_Shed;
+import org.compiere.process.SvrProcess;
+import org.sysnova.model.MBPartnerExt;
+import org.sysnova.model.X_T_BP_TaxReturn;
+import org.sysnova.model.X_T_BusinessPartnerInfo;
+import org.sysnova.model.X_T_BusinessPartnerShedInfo;
+import org.sysnova.model.X_T_CBF_Shed;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 
@@ -104,7 +106,7 @@ public class CreateBPfromApprovedDoc extends SvrProcess{
 			}
 			//end
 
-			MBPartner bp = new MBPartner(Env.getCtx(), 0, get_TrxName());
+			MBPartnerExt bp = new MBPartnerExt(Env.getCtx(), 0, get_TrxName());
 			bp.setName(bpInfo.getName());
 			bp.setName2(bpInfo.getName2());
 			bp.setDescription(bpInfo.getDescription());

@@ -123,6 +123,7 @@ import org.compiere.util.Util;
 import org.compiere.util.ValueNamePair;
 import org.compiere.wf.MWFProcess;
 import org.compiere.wf.MWorkflow;
+import org.sysnova.model.MRequisitionLineExt;
 import org.zkoss.util.media.Media;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -1925,7 +1926,7 @@ public class WViewEditRequisition extends Window implements EventListener , Valu
 	private void addDisplay_req(int sl,int reqLine_ID)
 	{		
 		
-		MRequisitionLine rql =new MRequisitionLine(Env.getCtx(),reqLine_ID,null);
+		MRequisitionLineExt rql =new MRequisitionLineExt(Env.getCtx(),reqLine_ID,null);
 		int M_Product_ID = rql.getM_Product_ID();
 		BigDecimal qty=rql.getQty();
 		int c_Charge_ID = rql.getC_Charge_ID();

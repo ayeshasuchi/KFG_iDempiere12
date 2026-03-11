@@ -6,6 +6,8 @@ import org.compiere.model.GridTab;
 import org.compiere.model.I_C_Order;
 import org.compiere.model.I_C_RfQ;
 import org.compiere.model.I_M_Inventory;
+import org.compiere.model.I_T_Inv;
+import org.sysnova.webui.apps.form.WCreateFromInv;
 import org.sysnova.webui.apps.form.WCreateFromRequisitionRFQ;
 import org.compiere.model.I_C_Invoice;
 

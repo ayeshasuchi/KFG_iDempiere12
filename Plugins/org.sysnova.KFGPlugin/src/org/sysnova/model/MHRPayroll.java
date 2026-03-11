@@ -13,13 +13,14 @@
  * Copyright (C) 2003-2007 e-Evolution,SC. All Rights Reserved.               *
  * Contributor(s): Victor Perez www.e-evolution.com                           *
  *****************************************************************************/
-package org.eevolution.model;
+package org.sysnova.model;
 
 import java.sql.*;
 import java.text.*;
 import java.util.*;
 import java.util.logging.*;
 import org.compiere.util.*;
+import org.eevolution.model.X_HR_Payroll;
 import org.compiere.model.*;
 
 /**

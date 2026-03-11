@@ -15,7 +15,7 @@
  * or via info@posterita.org or http://www.posterita.org/                     *
  *****************************************************************************/
 
-package org.adempiere.webui.window;
+package org.sysnova.webui.window;
 
 import java.util.Properties;
 
@@ -27,7 +27,7 @@ import org.compiere.util.Trace;
 
 import org.zkoss.zk.ui.Component;
 import org.adempiere.webui.apps.AEnv;
-import org.adempiere.webui.component.Messagebox1;
+import org.sysnova.webui.window.Messagebox1;
 
 /**
  * @author  <a href="mailto:muntasim@sysnova.com">Muntasim</a>

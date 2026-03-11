@@ -14,7 +14,7 @@
  * ComPiere, Inc., 2620 Augustine Dr. #245, Santa Clara, CA 95054, USA        *
  * or via info@compiere.org or http://www.compiere.org/license.html           *
  *****************************************************************************/
-package org.compiere.model;
+package org.sysnova.callout;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -26,8 +26,13 @@ import java.util.Properties;
 import java.util.logging.Level;
 
 import org.adempiere.base.Core;
+import org.adempiere.base.IColumnCallout;
 import org.adempiere.base.IProductPricing;
 import org.adempiere.model.GridTabWrapper;
+import org.compiere.model.GridField;
+import org.compiere.model.GridTab;
+import org.compiere.model.MProduct;
+import org.compiere.model.MTab;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -41,8 +46,30 @@ import org.compiere.util.Env;
  *  
  *  
  */
-public class CalloutInvLine extends CalloutEngine
-{
+public class CalloutInvLine implements IColumnCallout {
+
+	CLogger log = CLogger.getCLogger(CalloutInvLine.class);
+
+	@Override
+	public String start(Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value, Object oldValue) {
+
+		int ad_tab_ID = mField.getAD_Tab_ID();
+		MTab tab = new MTab(Env.getCtx(), ad_tab_ID, null);
+		String tableName = tab.getAD_Table().getTableName();
+		String columnName = mField.getColumnName();
+
+		if (tableName.equalsIgnoreCase("T_InvLine")) {
+		    if (columnName.equalsIgnoreCase("M_Product_ID")) {
+		        if (mField.getValue() != null) {
+		            if (value != null) {
+		                return product(ctx, WindowNo, mTab, mField, value);
+		            }
+		        }
+		    }
+		}
+
+		return null;
+	}
 
 	public String product (Properties ctx, int WindowNo, GridTab mTab, GridField mField, Object value)
 	{
@@ -53,7 +80,6 @@ public class CalloutInvLine extends CalloutEngine
 		mTab.setValue("C_UOM_ID", Integer.valueOf(product.getC_UOM_ID()));
 		
 		return "";
-
 		
 	}	//	product
 

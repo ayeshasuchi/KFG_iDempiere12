@@ -50,11 +50,12 @@ import org.adempiere.webui.component.Rows;
 import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WNumberEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.InternalProductMovement;
 import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.panel.CustomForm;
@@ -1435,7 +1436,7 @@ public class WProductConversion extends InternalProductMovement
 					String productionName = "ProductConversion-" + now;
 					mp.setName(productionName);
 					mp.setMovementDate(DateTrx);
-					mp.setIsCreated(true);
+					mp.set_ValueOfColumn("IsCreated", true);
 					mp.setIsUseProductionPlan(true);
 					mp.setAD_Org_ID(AD_Org_ID);
 					mp.setDescription(description);

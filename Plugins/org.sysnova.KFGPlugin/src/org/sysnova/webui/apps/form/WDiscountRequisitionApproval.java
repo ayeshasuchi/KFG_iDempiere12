@@ -66,10 +66,10 @@ import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.window.FDialog;
 import org.compiere.model.MBPartner;
-import org.compiere.model.MBillChecking;
-import org.compiere.model.MColumn;
-import org.compiere.model.MDiscountHeldUp;
-//import org.compiere.model.MDiscountHeldUp;
+ import org.compiere.model.MColumn;
+import org.sysnova.model.MBillChecking;
+import org.sysnova.model.MDiscountHeldUp;
+//import org.sysnova.model.MDiscountHeldUp;
 import org.compiere.model.MDocType;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
@@ -79,7 +79,7 @@ import org.compiere.model.MRole;
 import org.compiere.model.MSysConfig;
 import org.compiere.model.MTable;
 import org.compiere.model.MUser;
-import org.compiere.model.MbPartnerTerms;
+import org.sysnova.model.MbPartnerTerms;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -480,8 +480,7 @@ public class WDiscountRequisitionApproval extends ApprovalWorkflow  implements I
 		
 		productColRow = productRows.newRow();
 		productColRow.setStyle("background:#F5F5F5");
-		productColRow.setSpans("1,1,1,2,1");
-		
+ 		
 		productColRow.appendCellChild(docNoLabel,1);
 		productColRow.appendCellChild(docNoField,1);
 		docNoLabel.setStyle("font-weight:bold");
@@ -503,8 +502,7 @@ public class WDiscountRequisitionApproval extends ApprovalWorkflow  implements I
 		productColRow.appendCellChild(detailBtn,1);
 		
 		productColRow = productRows.newRow();
-		productColRow.setSpans("1,5");
-
+ 
 		productColRow.appendCellChild(lHistory,1);
 		productColRow.appendCellChild(fHistory,1);
 		lHistory.setStyle("font-weight:bold");

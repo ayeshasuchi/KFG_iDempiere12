@@ -1,9 +1,11 @@
-package org.compiere.model;
+package org.sysnova.model;
 //red1 - refactored model for both VMP and WMP GenerateOT classes
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.List;
 
+import org.compiere.model.MDocType;
+import org.compiere.model.Query;
 import org.compiere.util.Env;
 
 public class MPGenerateOT {

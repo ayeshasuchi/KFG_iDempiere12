@@ -1,4 +1,4 @@
-package org.eevolution.process; 
+package org.sysnova.process; 
 //org.eevolution.process.PayrollInitializeConcept
 
 import java.sql.PreparedStatement;
@@ -9,7 +9,7 @@ import org.adempiere.exceptions.FillMandatoryException;
 import org.compiere.process.ProcessInfoParameter; 
 import org.compiere.process.SvrProcess; 
 import org.compiere.util.DB;
-import org.eevolution.model.MHRProcess; 
+import org.sysnova.model.MHRProcess; 
 import org.eevolution.model.X_HR_Process;
  	
 

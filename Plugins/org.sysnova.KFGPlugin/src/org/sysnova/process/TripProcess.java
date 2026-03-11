@@ -1,9 +1,9 @@
-package org.compiere.process;
+package org.sysnova.process;
 //org.eevolution.process.HREvaluationProcess
 
 
-import org.compiere.model.MAnalysis;
-import org.compiere.model.MTripExpence;
+import org.sysnova.model.MAnalysis;
+import org.sysnova.model.MTripExpence;
 import org.compiere.process.SvrProcess; 
 import org.compiere.util.DB;
 import org.compiere.util.Env;

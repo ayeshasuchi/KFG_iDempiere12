@@ -70,10 +70,11 @@ import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
-import org.adempiere.webui.editor.WPAttributeEditor1;
+ 
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.EggMovement2;
 import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.panel.CustomForm;
@@ -98,8 +99,9 @@ import org.compiere.model.MMovementLine;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MProduct;
 import org.compiere.model.MRole;
-import org.compiere.model.X_M_ChickProd_Unhatched;
-import org.compiere.model.X_T_ProductionData;
+import org.sysnova.model.MInventoryLineExt;
+import org.sysnova.model.X_M_ChickProd_Unhatched;
+import org.sysnova.model.X_T_ProductionData;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -2502,8 +2504,8 @@ public class WHatcherMovement extends EggMovement2
 							}
 							if (isCommit == true && QtyInternalUse.compareTo(Env.ZERO) == 1 && mInventory_ID > 0) {
 
-								MInventoryLine mInventoryLine = null;
-								mInventoryLine = new MInventoryLine(mInventory);
+								MInventoryLineExt mInventoryLine = null;
+								mInventoryLine = new MInventoryLineExt(mInventory);
 								mInventoryLine.setM_Inventory_ID(mInventory_ID);
 								mInventoryLine.setInventoryType("C");
 								mInventoryLine.setAD_Org_ID(AD_Org_ID);

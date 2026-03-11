@@ -1,4 +1,4 @@
-package org.eevolution.process;
+package org.sysnova.process;
 import java.math.BigDecimal;
 //import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -15,7 +15,7 @@ import java.util.Vector;
 import org.compiere.process.SvrProcess;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
-import org.eevolution.model.X_KFG_WeeklyData;
+import org.sysnova.model.X_KFG_WeeklyData;
 
 
 /**

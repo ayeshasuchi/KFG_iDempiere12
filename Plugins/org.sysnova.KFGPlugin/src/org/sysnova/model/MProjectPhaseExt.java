@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.Properties;
 import java.util.logging.Level;
 
@@ -64,7 +65,7 @@ public class MProjectPhaseExt extends MProjectPhase {
 		// =========================== Update Progress Field in project before delete
 		// phase ==========================
 
-		X_C_Project project = new X_C_Project(getCtx(), getC_Project_ID(), get_TrxName());
+		MProjectExt project = new MProjectExt(getCtx(), getC_Project_ID(), get_TrxName());
 		BigDecimal existProjectProgress = Env.ZERO;
 		int existProjectTotalTask = 0;
 		BigDecimal nProjectProgress = Env.ZERO;
@@ -94,11 +95,94 @@ public class MProjectPhaseExt extends MProjectPhase {
 		if (!isSaveProject)
 			return false;
 
-		// ======================== End Update Progress Field of Project before delete phase ==========================
+		// ======================== End Update Progress Field of Project before delete
+		// phase ==========================
 
 		return super.beforeDelete();
 	}
 
 	// ##################### END: T20 ##################
 
+	/** Column name Duration */
+	public static final String COLUMNNAME_Duration = "Duration";
+ 	/** Column name Progress */
+	public static final String COLUMNNAME_Progress = "Progress";
+
+ 
+	// ================== Added by Shusmita on 30-08-14==================
+	/** Column name ActualEndDate */
+	public static final String COLUMNNAME_ActualEndDate = "actualFinishDate";
+
+	 
+	/** Column name ActualStartDate */
+	public static final String COLUMNNAME_ActualStartDate = "actualStartDate";
+
+	/**
+	 * Set Duration by Shusmita
+	 */
+	public void setDuration(BigDecimal duration) {
+		set_Value(COLUMNNAME_Duration, duration);
+	}
+
+	/**
+	 * Get Duration by Shusmita
+	 */
+	public BigDecimal getDuration() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_Duration);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+
+	public void setProgress(BigDecimal Progress) {
+		set_Value(COLUMNNAME_Progress, Progress);
+	}
+
+	/**
+	 * Get Progress Amount.
+	 * 
+	 * @return Progress amount for this project
+	 */
+	public BigDecimal getProgress() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_Progress);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+
+	// ============================ Added by Shusmta on 30-08-14
+	// =========================
+	/**
+	 * Set Actual End Date.
+	 * 
+	 * @param EndDate Last effective date (inclusive)
+	 */
+	public void setActualEndDate(Timestamp EndDate) {
+		set_Value(COLUMNNAME_ActualEndDate, EndDate);
+	}
+
+	/**
+	 * Get Actual End Date.
+	 * 
+	 * @return Last effective date (inclusive)
+	 */
+	public Timestamp getActualEndDate() {
+		return (Timestamp) get_Value(COLUMNNAME_ActualEndDate);
+	}
+
+	public Timestamp getActualStartDate() {
+		return (Timestamp) get_Value(COLUMNNAME_ActualStartDate);
+	}
+
+	/**
+	 * Set Actual Start Date.
+	 * 
+	 * @param EndDate Last effective date (inclusive)
+	 */
+	public void setActualStartDate(Timestamp StartDate) {
+		set_Value(COLUMNNAME_ActualStartDate, StartDate);
+	}
+
+	// ================================== End
+	// ================================================
 }

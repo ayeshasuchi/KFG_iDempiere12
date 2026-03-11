@@ -11,7 +11,7 @@
  * with this program; if not, write to the Free Software Foundation, Inc.,    *
  * 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA.                     *
  *****************************************************************************/
-package org.eevolution.model;
+package org.sysnova.model;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
@@ -25,19 +25,21 @@ import org.compiere.model.MUser;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Msg;
+import org.eevolution.model.I_HR_Concept;
+import org.eevolution.model.X_HR_Attribute;
 
 /**
  * HR Attribute Model
+ * 
  * @author Cristina Ghita, www.arhipac.ro
  *
  */
-public class MHRAttribute extends X_HR_Attribute
-{
+public class MHRAttribute extends X_HR_Attribute {
 	/*
 	 * Asad
 	 */
 	public static final String HR_Basic_Salary_Concept = "B";
-	//public static final String HR_Payroll_WARNING = "PayrollWarning";
+	// public static final String HR_Payroll_WARNING = "PayrollWarning";
 
 	/*
 	 * Aasd End
@@ -49,8 +51,7 @@ public class MHRAttribute extends X_HR_Attribute
 	 * @param HR_Attribute_ID
 	 * @param trxName
 	 */
-	public MHRAttribute(Properties ctx, int HR_Attribute_ID, String trxName)
-	{
+	public MHRAttribute(Properties ctx, int HR_Attribute_ID, String trxName) {
 		super(ctx, HR_Attribute_ID, trxName);
 	}
 
@@ -59,79 +60,78 @@ public class MHRAttribute extends X_HR_Attribute
 	 * @param rs
 	 * @param trxName
 	 */
-	public MHRAttribute(Properties ctx, ResultSet rs, String trxName)
-	{
+	public MHRAttribute(Properties ctx, ResultSet rs, String trxName) {
 		super(ctx, rs, trxName);
 	}
 
 	@Override
-	public I_HR_Concept getHR_Concept()
-	{
+	public I_HR_Concept getHR_Concept() {
 		return MHRConcept.get(getCtx(), getHR_Concept_ID());
 	}
+
 	/*
-	 * Asad @ Sysnova, 26 August,2009
-	 * The following method expected to call before and after save.
-	 * It should be used to update the name.
+	 * Asad @ Sysnova, 26 August,2009 The following method expected to call before
+	 * and after save. It should be used to update the name.
 	 */
-	protected boolean beforeSave (boolean newRecord)
-	{
-		
+	protected boolean beforeSave(boolean newRecord) {
+
 		/*
 		 * by ayesha for BP set Emp ID @08Feb2024@
 		 */
-		if(getC_BPartner_ID() > 0 && getHR_Employee_ID() <= 0) {
-			String sql1 = "Select coalesce(HR_Employee_ID,0) from HR_Employee where C_Bpartner_ID = "+getC_BPartner_ID();
+		if (getC_BPartner_ID() > 0 && getHR_Employee_ID() <= 0) {
+			String sql1 = "Select coalesce(HR_Employee_ID,0) from HR_Employee where C_Bpartner_ID = "
+					+ getC_BPartner_ID();
 			int emp_ID = DB.getSQLValue(get_TrxName(), sql1);
 			setHR_Employee_ID(emp_ID);
 		}
-		//end		
-		
+		// end
+
 		/*
 		 * by ayesha @02jul2023@ SelfEntryChecking
 		 */
-	 	
+
 		int login_User_ID = Env.getAD_User_ID(Env.getCtx());
-		MUser loginUser = new MUser(Env.getCtx(),login_User_ID, get_TrxName());
-		
-		String sql = "Select coalesce(HR_Employee_ID,0) from HR_Employee where C_Bpartner_ID = "+loginUser.getC_BPartner_ID();
+		MUser loginUser = new MUser(Env.getCtx(), login_User_ID, get_TrxName());
+
+		String sql = "Select coalesce(HR_Employee_ID,0) from HR_Employee where C_Bpartner_ID = "
+				+ loginUser.getC_BPartner_ID();
 		int loginUser_emp_ID = DB.getSQLValue(get_TrxName(), sql);
-		
-		if(getHR_Employee_ID() > 0) {
-			if(loginUser_emp_ID == getHR_Employee_ID() ) {
+
+		if (getHR_Employee_ID() > 0) {
+			if (loginUser_emp_ID == getHR_Employee_ID()) {
 				m_processMsg = "Self Entry not allowed.";
 				log.saveError("Error", Msg.getMsg(getCtx(), "Self Entry not allowed."));
 				return false;
 			}
-		}else {
-			if(loginUser.getC_BPartner_ID() == getC_BPartner_ID() ) {
+		} else {
+			if (loginUser.getC_BPartner_ID() == getC_BPartner_ID()) {
 				m_processMsg = "Self Entry not allowed.";
 				log.saveError("Error", Msg.getMsg(getCtx(), "Self Entry not allowed."));
 				return false;
 			}
-		}		
- 	
-		//end
-		
+		}
+
+		// end
+
 		/*
-		 * by ayesha @16Jul2023@ Amount of Attribute , Validation By role
-		 * HR Admin can enter 6 digits, others can 5 digits
+		 * by ayesha @16Jul2023@ Amount of Attribute , Validation By role HR Admin can
+		 * enter 6 digits, others can 5 digits
 		 */
-		if(getAmount() != null) {
-			int len = (""+((getAmount()).intValue())).length();
-			System.out.println("len "+len);
-			
-			int loginRole=Env.getAD_Role_ID(Env.getCtx());
-			MRole role=new MRole (Env.getCtx(),loginRole,null);
-			
-			if( role.getName().equals("HR Admin") ) {
-				if(len > 6) {
+		if (getAmount() != null) {
+			int len = ("" + ((getAmount()).intValue())).length();
+			System.out.println("len " + len);
+
+			int loginRole = Env.getAD_Role_ID(Env.getCtx());
+			MRole role = new MRole(Env.getCtx(), loginRole, null);
+
+			if (role.getName().equals("HR Admin")) {
+				if (len > 6) {
 					m_processMsg = "Amount should be less than or equal to 6 digit";
 					log.saveError("Error", Msg.getMsg(getCtx(), "Amount should be less than or equal to 6 digit"));
 					return false;
 				}
-			}else {
-				if(len > 5) {
+			} else {
+				if (len > 5) {
 					m_processMsg = "Amount should be less than or equal to 5 digit";
 					log.saveError("Error", Msg.getMsg(getCtx(), "Amount should be less than or equal to 5 digit"));
 					return false;
@@ -139,9 +139,8 @@ public class MHRAttribute extends X_HR_Attribute
 			}
 
 		}
-		//end
-		
-		
+		// end
+
 //		String sql = "SELECT HR_Concept_ID From HR_Concept WHERE HR_Concept_ID = "+getHR_Concept_ID();
 //		int HR_Concept_ID = DB.getSQLValue(get_TrxName(), sql);
 //		
@@ -272,62 +271,89 @@ public class MHRAttribute extends X_HR_Attribute
 //			}	// if
 //		} // if
 		return true;
-	}	//	beforeSave
-	
+	} // beforeSave
+
 	/*
-	 * This will be called if save() is used. But I use saveEx() method which does not call the 
-	 * before save and after save
+	 * This will be called if save() is used. But I use saveEx() method which does
+	 * not call the before save and after save
 	 */
-	protected boolean afterSave (boolean newRecord, boolean success)
-	{
+	protected boolean afterSave(boolean newRecord, boolean success) {
 		return true;
-	}	//	afterSave
+	} // afterSave
 
 	/*
 	 * by ayesha @02jul2023@ SelfEntryChecking
 	 */
 	/**
 	 * [OPTIONAL] Executed before Delete operation.
+	 * 
 	 * @return true if record can be deleted
 	 */
-	protected boolean beforeDelete () 
-	{	 	
+	protected boolean beforeDelete() {
 		int login_User_ID = Env.getAD_User_ID(Env.getCtx());
-		MUser loginUser = new MUser(Env.getCtx(),login_User_ID, get_TrxName());
-		
-		String sql = "Select coalesce(HR_Employee_ID,0) from HR_Employee where C_Bpartner_ID = "+loginUser.getC_BPartner_ID();
+		MUser loginUser = new MUser(Env.getCtx(), login_User_ID, get_TrxName());
+
+		String sql = "Select coalesce(HR_Employee_ID,0) from HR_Employee where C_Bpartner_ID = "
+				+ loginUser.getC_BPartner_ID();
 		int loginUser_emp_ID = DB.getSQLValue(get_TrxName(), sql);
-		
-		if(getHR_Employee_ID() > 0) {
-			if(loginUser_emp_ID == getHR_Employee_ID() ) {
+
+		if (getHR_Employee_ID() > 0) {
+			if (loginUser_emp_ID == getHR_Employee_ID()) {
 				m_processMsg = "Self Entry not allowed.";
 				log.saveError("Error", Msg.getMsg(getCtx(), "Self Entry not allowed."));
 				return false;
 			}
-		}else {
-			if(loginUser.getC_BPartner_ID() == getC_BPartner_ID() ) {
+		} else {
+			if (loginUser.getC_BPartner_ID() == getC_BPartner_ID()) {
 				m_processMsg = "Self Entry not allowed.";
 				log.saveError("Error", Msg.getMsg(getCtx(), "Self Entry not allowed."));
 				return false;
 			}
-		}		
-		return true;   
+		}
+		return true;
 	}
-	//end
-	
-	/* 
+	// end
+
+	/*
 	 * by ayesha for Error Message @03Sep2023@
 	 */
-	/**	Process Message 			*/
-	protected String		m_processMsg = null;
+	/** Process Message */
+	protected String m_processMsg = null;
+
 	/**
-	 * 	Get Process Message
-	 *	@return clear text error message
+	 * Get Process Message
+	 * 
+	 * @return clear text error message
 	 */
-	public String getProcessMsg()
-	{
+	public String getProcessMsg() {
 		return m_processMsg;
-	}	//	getProcessMsg
-	
-	//end
+	} // getProcessMsg
+
+	// end
+
+	/** Column name HR_Employee_Group */
+	public static final String COLUMNNAME_HR_Employee_Group = "HR_Employee_Group";
+
+	public void setHR_Employee_Group(String HR_Employee_Group) {
+
+		if (HR_Employee_Group == null || HR_Employee_Group.equals("MT") || HR_Employee_Group.equals("NM"))
+			;
+		else
+			throw new IllegalArgumentException(
+					"HR_Employee_Group Invalid value - " + HR_Employee_Group + " - Reference_ID=1000021 - MT - NM");
+		if (HR_Employee_Group != null && HR_Employee_Group.length() > 2) {
+			log.warning("Length > 2 - truncated");
+			HR_Employee_Group = HR_Employee_Group.substring(0, 2);
+		}
+		set_Value(COLUMNNAME_HR_Employee_Group, HR_Employee_Group);
+	}
+
+	/**
+	 * Get Employee Group.
+	 * 
+	 * @return Employee Group
+	 */
+	public String getHR_Employee_Group() {
+		return (String) get_Value(COLUMNNAME_HR_Employee_Group);
+	}
 }

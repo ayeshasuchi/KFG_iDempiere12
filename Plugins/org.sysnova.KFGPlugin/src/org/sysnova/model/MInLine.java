@@ -1,4 +1,4 @@
-package org.compiere.model;
+package org.sysnova.model;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,24 +7,12 @@ import java.util.Properties;
 import java.util.logging.Level;
 import java.sql.ResultSet;
 
-import org.compiere.model.X_LT_InLine;
-import org.compiere.util.CLogger;
+ import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 
 public class MInLine extends X_LT_InLine{
 	
-	/**
-	 * 
-	 */
-	
-
-	/**
-	 * 
-	 */
-
-	/**
-	 * 
-	 */
+	 
 	private static final long serialVersionUID = 1L;
 	/**	Static Logger	*/
 	private static CLogger	s_log	= CLogger.getCLogger (MInLine.class);

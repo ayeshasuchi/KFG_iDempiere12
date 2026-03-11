@@ -46,8 +46,8 @@ import org.compiere.model.MLookupFactory;
 import org.compiere.model.MOrg;
 import org.compiere.model.MPeriod;
 import org.compiere.model.X_C_Period;
-import org.compiere.model.X_T_EmpSalaryPayable;
-import org.compiere.model.X_T_PayrollProvision;
+import org.sysnova.model.X_T_EmpSalaryPayable;
+import org.sysnova.model.X_T_PayrollProvision;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
@@ -56,7 +56,7 @@ import org.compiere.util.KeyNamePair;
 import org.compiere.util.Msg;
 import org.compiere.util.Trx;
 import org.compiere.util.Util;
-import org.eevolution.model.X_HR_Period;
+import org.sysnova.model.MHRPeriod;
 import org.sysnova.webui.factory.EditBillInvoiceFinancing;
 import org.zkoss.zk.ui.event.Event;
 import org.zkoss.zk.ui.event.EventListener;
@@ -64,7 +64,7 @@ import org.zkoss.zk.ui.event.Events;
 import org.zkoss.zul.Caption;
 import org.zkoss.zul.Groupbox;
 import org.zkoss.zul.Radio;
-import org.eevolution.model.MHREmployee;
+import org.sysnova.model.MHREmployee;
 /*
  * Created By Shanzida @03July2025@
  */
