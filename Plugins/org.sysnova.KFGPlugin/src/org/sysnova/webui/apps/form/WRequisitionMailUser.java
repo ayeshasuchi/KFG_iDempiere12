@@ -48,7 +48,7 @@ import org.compiere.model.X_C_SalesRegion;
 import org.sysnova.model.X_M_DiscountType;
 import org.sysnova.model.X_T_CustomerAssignment;
 import org.sysnova.model.X_T_DiscountHeldUpLine;
-//import org.sysnova.model.X_T_DiscountHeldUpLine;
+//import org.compiere.model.X_T_DiscountHeldUpLine;
 import org.compiere.process.ProcessInfo;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
@@ -262,7 +262,15 @@ public class WRequisitionMailUser extends Window implements EventListener, Value
 				+ " left join hr_department as dept on (dept.hr_department_id = emp.hr_department_id)"
 				+ " left join ad_org as org on (org.ad_org_id = emp.ad_org_id)"
 				+ " left join hr_job as job on (job.hr_job_id = emp.hr_job_id)"
-				+ " where  dept.hr_department_id  = " + dept_ID
+				+ " where  dept.hr_department_id  in "
+				+ "( WITH RECURSIVE included_department(hr_department_id, hr_department_parent_id) AS (\n"
+				+ "    SELECT hr_department_id, hr_department_parent_id FROM hr_department WHERE hr_department_id =   \n"+dept_ID
+				+ "    UNION\n"
+				+ "    SELECT hrd.hr_department_id, hrd.hr_department_parent_id\n"
+				+ "    FROM included_department incd, hr_department hrd\n"
+				+ "    WHERE incd.hr_department_id = hrd.hr_department_parent_id)\n"
+				+ "SELECT hr_department_id\n"
+				+ "FROM included_department)"
 				+ " and emp.isactive = 'Y'"
 				+ " order by name ");
 		

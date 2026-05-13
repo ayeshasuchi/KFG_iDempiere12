@@ -31,6 +31,22 @@ public class MRequisitionExt extends MRequisition {
 		// TODO Auto-generated constructor stub
 	}
 
+	@Override
+	public boolean processIt (String processAction)
+	{
+  		super.processIt (processAction);
+  		 		
+  		MDocType dt = new MDocType(Env.getCtx(), getC_DocType_ID(), get_TrxName());
+		if (!dt.getName().equals("Purchase Requisition")
+				&& dt.getName().contains("Purchase Requisition With Workflow")) {
+			if(getDocStatus().equals("IP")) {
+				SysnovaEmail sysEmail = new SysnovaEmail();
+				sysEmail.sendMail(MRequisitionExt.Table_Name,MRequisitionExt.Table_ID, get_ID(),getAD_User_ID(),getSupervisor_ID(),"RequisitionForwardTo",  getAD_Client_ID(), get_TrxName(),"F",true);											
+			}
+		}	
+		return true;
+	}
+	
 	//
 	@Override
 	protected boolean beforeSave(boolean newRecord) {

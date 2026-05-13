@@ -178,6 +178,7 @@ public class WKfgTerrOfficerAssignment2026 extends KfgTerrOfficerAssignment impl
 				try
 				{
 					confirmPanel = new ConfirmPanel(true);
+					confirmPanel.addActionListener(Events.ON_CLICK, this); //added 2026-02-19
 					dynParameter();
 					createSelectionPanel();
 					form.appendChild(grpSelectionPanel);

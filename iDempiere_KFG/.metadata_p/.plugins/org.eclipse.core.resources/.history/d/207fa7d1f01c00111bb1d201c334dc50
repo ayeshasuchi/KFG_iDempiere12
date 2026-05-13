@@ -1,0 +1,22 @@
+package org.sysnova.model;
+
+import java.sql.ResultSet;
+import java.util.Properties;
+
+import org.eevolution.model.X_HR_Period;
+
+public class MHRPeriod extends X_HR_Period{
+
+	public MHRPeriod(Properties ctx, int HR_Period_ID, String trxName) {
+		super(ctx, HR_Period_ID, trxName);
+		// TODO Auto-generated constructor stub
+	}
+
+	
+	public MHRPeriod(Properties ctx, ResultSet rs, String trxName) {
+		super(ctx, rs, trxName);
+		// TODO Auto-generated constructor stub
+	}
+
+	
+}

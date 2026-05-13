@@ -192,6 +192,7 @@ public class WCustomerAssignment2026 extends CustomerAssignment implements IForm
 		try
 		{
 			confirmPanel = new ConfirmPanel(true);
+			confirmPanel.addActionListener(Events.ON_CLICK, this); //2026-02-19
 			dynParameter();
 			createSelectionPanel();
 			form.appendChild(grpSelectionPanel);

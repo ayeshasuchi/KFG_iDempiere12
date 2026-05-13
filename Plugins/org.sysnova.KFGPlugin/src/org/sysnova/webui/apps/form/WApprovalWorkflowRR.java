@@ -715,10 +715,10 @@ public class WApprovalWorkflowRR extends LeaveApprovalWorkflow  implements IForm
 				+ "	join hr_job hj on(hj.hr_job_id = he.hr_job_id)\n"
 				+ "	join hr_list hl on (hl.hr_list_id =hj.hr_list_id)\n"
 				+ "where \n"
-				+ "	he.isactive ='Y' and he.value in ('1830151','0915517','2203702','2202701','2208511')\n"
+				+ "	he.isactive ='Y' and he.value in ('1830151','0915517','2203702','2202701','2208511','2209301')\n"
 				+ "	and length(hl.value)<=2\n"
 				+ "order by \n"
-				+ "	hl.value::int desc "
+				+ "	he.hr_department_ID,  hl.value::int desc "
 				;		
 		
 		return DB.getKeyNamePairs(sql,true);
@@ -3641,8 +3641,7 @@ public class WApprovalWorkflowRR extends LeaveApprovalWorkflow  implements IForm
 			
 			if(recommender1_ID > 0) {
 				MHREmployee emp = new MHREmployee(Env.getCtx(), req.getHR_Employee_ID(), null);	
-				//MClient client = MClient.get(Env.getCtx(), emp.getAD_Client_ID());
-				MClientExt client = new MClientExt(Env.getCtx(), emp.getAD_Client_ID(), get_TrxName());
+				MClientExt client = new MClientExt(Env.getCtx(), emp.getAD_Client_ID(), get_TrxName()); //MClient client = MClient.get(Env.getCtx(), emp.getAD_Client_ID());
 
 				int mailText_ID=getMailTemplate("ForwardToRR",emp.getAD_Client_ID());
 				

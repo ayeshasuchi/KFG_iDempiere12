@@ -457,4 +457,110 @@ public class X_T_FeedRequest extends PO implements I_T_FeedRequest, I_Persistent
 		return ii.intValue();
 	}
 
+	//
+	/**
+	 * Set Week1Qty.
+	 * 
+	 * @param Week1Qty Week1Qty
+	 */
+	public void setWeek1Qty(BigDecimal Week1Qty) {
+		set_Value(COLUMNNAME_Week1Qty, Week1Qty);
+	}
+
+	/**
+	 * Get Week1Qty.
+	 * 
+	 * @return Week1Qty
+	 */
+	public BigDecimal getWeek1Qty() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_Week1Qty);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+
+	/**
+	 * Set Week2Qty.
+	 * 
+	 * @param Week2Qty Week2Qty
+	 */
+	public void setWeek2Qty(BigDecimal Week2Qty) {
+		set_Value(COLUMNNAME_Week2Qty, Week2Qty);
+	}
+
+	/**
+	 * Get Week2Qty.
+	 * 
+	 * @return Week2Qty
+	 */
+	public BigDecimal getWeek2Qty() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_Week2Qty);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+
+	/**
+	 * Set Week3Qty.
+	 * 
+	 * @param Week3Qty Week3Qty
+	 */
+	public void setWeek3Qty(BigDecimal Week3Qty) {
+		set_Value(COLUMNNAME_Week3Qty, Week3Qty);
+	}
+
+	/**
+	 * Get Week3Qty.
+	 * 
+	 * @return Week3Qty
+	 */
+	public BigDecimal getWeek3Qty() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_Week3Qty);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+
+	/**
+	 * Set Week4Qty.
+	 * 
+	 * @param Week4Qty Week4Qty
+	 */
+	public void setWeek4Qty(BigDecimal Week4Qty) {
+		set_Value(COLUMNNAME_Week4Qty, Week4Qty);
+	}
+
+	/**
+	 * Get Week4Qty.
+	 * 
+	 * @return Week4Qty
+	 */
+	public BigDecimal getWeek4Qty() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_Week4Qty);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+
+	/**
+	 * Set Week5Qty.
+	 * 
+	 * @param Week5Qty Week5Qty
+	 */
+	public void setWeek5Qty(BigDecimal Week5Qty) {
+		set_Value(COLUMNNAME_Week5Qty, Week5Qty);
+	}
+
+	/**
+	 * Get Week5Qty.
+	 * 
+	 * @return Week5Qty
+	 */
+	public BigDecimal getWeek5Qty() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_Week5Qty);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+
 }

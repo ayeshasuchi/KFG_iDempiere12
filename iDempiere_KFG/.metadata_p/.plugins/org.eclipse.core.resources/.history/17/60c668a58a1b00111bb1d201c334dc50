@@ -1,0 +1,22 @@
+package org.sysnova.model;
+
+import java.sql.ResultSet;
+import java.util.Properties;
+
+import org.compiere.model.MProject;
+
+public class MProjectExt extends MProject{
+
+	public MProjectExt(Properties ctx, int C_Project_ID, String trxName) {
+		super(ctx, C_Project_ID, trxName);
+		// TODO Auto-generated constructor stub
+	}
+
+	
+	public MProjectExt(Properties ctx, ResultSet rs, String trxName) {
+		super(ctx, rs, trxName);
+		// TODO Auto-generated constructor stub
+	}
+
+	
+}

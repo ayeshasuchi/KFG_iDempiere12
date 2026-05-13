@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<dirs>
+    <entry loc="/usr/lib/jvm/java-17-openjdk-amd64" stamp="1770087759605"/>
+    <entry loc="/u01/iDempiere12/eclipse_2024_03/plugins/org.eclipse.justj.openjdk.hotspot.jre.full.linux.x86_64_17.0.10.v20240120-1143" stamp="1709828694000"/>
+    <entry loc="/usr/lib/jvm/java-8-openjdk-amd64" stamp="1740037559729"/>
+    <entry loc="/usr/lib/jvm/java-21-openjdk-amd64" stamp="1770091537906"/>
+    <entry loc="/u01/iDempiere12/eclipse_2024_03/plugins/org.eclipse.justj.openjdk.hotspot.jre.full.linux.x86_64_17.0.10.v20240120-1143/jre" stamp="1709828694000"/>
+    <entry loc="/usr/lib/jvm/java-11-openjdk-amd64" stamp="1770091537269"/>
+    <entry loc="/usr/lib/jvm/java-1.17.0-openjdk-amd64" stamp="1740302942586"/>
+    <entry loc="/usr/lib/jvm/java-1.8.0-openjdk-amd64" stamp="1740034829437"/>
+</dirs>

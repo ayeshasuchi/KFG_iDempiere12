@@ -264,6 +264,7 @@ public class CostEngine
 							amt,
 							qty,
 							model.getDescription(),
+							mtrx.getMovementDate(), 0,  //for DateAcct mandatory in MCostDetails@Ayesha@26April2026
 							mtrx.get_TrxName());
 //					cd.setMovementDate(mtrx.getMovementDate());
 //					if (cost != null)
@@ -304,7 +305,7 @@ public class CostEngine
 			int M_AttributeSetInstance_ID)
 	{
 		//	Delete Unprocessed zero Differences
-		String sql = "DELETE " + MCostDetail.Table_Name
+		String sql = "DELETE FROM " + MCostDetail.Table_Name
 		+ " WHERE Processed='N' AND COALESCE(DeltaAmt,0)=0 AND COALESCE(DeltaQty,0)=0"
 		+ " AND "+model.get_TableName()+"_ID=?" 
 		+ " AND "+MCostDetail.COLUMNNAME_C_AcctSchema_ID+"=?" 
@@ -464,6 +465,7 @@ public class CostEngine
 						costs.negate(),
 						qty.negate(),
 						"", // Description,
+						cc.getMovementDate(), 0,  //for DateAcct mandatory in MCostDetails@Ayesha@26April2026
 						cc.get_TrxName());
 				cd.setPP_Cost_Collector_ID(cc.getPP_Cost_Collector_ID());
 				cd.saveEx();

@@ -1069,7 +1069,7 @@ public class WCBFCreateBatchForm extends CBFSalesOrderForm implements IFormContr
 		WNumberEditor daysBox = new WNumberEditor("daysBox", false, false, false, DisplayType.Integer, "daysBox");
 		productRow.appendCellChild(daysBox.getComponent(), 2);
 		ZKUpdateUtil.setWidth(daysBox.getComponent(),"100%");
-		daysBox.setValue("30");
+		daysBox.setValue("35"); //30 changed @07Mar2026@
 		
 		Org_ID=AD_Org_ID;
 		Vector line = new Vector();
@@ -1293,7 +1293,7 @@ public class WCBFCreateBatchForm extends CBFSalesOrderForm implements IFormContr
 		WNumberEditor daysBox = new WNumberEditor("daysBox", false, false, false, DisplayType.Integer, "daysBox");
 		productRow.appendCellChild(daysBox.getComponent(), 2);
 		ZKUpdateUtil.setWidth(daysBox.getComponent(),"100%");
-		daysBox.setValue("30");
+		daysBox.setValue("35"); //30 changed @07Mar2026@
 				
 				
 		Vector line = new Vector();

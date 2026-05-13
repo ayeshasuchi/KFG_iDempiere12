@@ -604,6 +604,7 @@ public class MProductionLine extends X_M_ProductionLine {
 							amt,
 							qty,
 							model.getDescription(),
+							mtrx.getMovementDate(), 0, //for DateAcct mandatory in MCostDetails@Ayesha@26April2026
 							get_TrxName());
 					cd.setM_ProductionLine_ID(model.get_ID());
 				}

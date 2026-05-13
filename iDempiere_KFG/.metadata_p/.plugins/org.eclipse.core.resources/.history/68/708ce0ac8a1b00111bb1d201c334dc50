@@ -1,0 +1,39 @@
+package org.sysnova.model;
+
+import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.util.Properties;
+
+import org.compiere.model.MProject;
+
+public class MProjectExt extends MProject {
+
+	public MProjectExt(Properties ctx, int C_Project_ID, String trxName) {
+		super(ctx, C_Project_ID, trxName);
+		// TODO Auto-generated constructor stub
+	}
+
+	public MProjectExt(Properties ctx, ResultSet rs, String trxName) {
+		super(ctx, rs, trxName);
+		// TODO Auto-generated constructor stub
+	}
+
+	public static final String COLUMNNAME_Progress = "Progress";
+
+	public void setProgress(BigDecimal Progress) {
+		set_Value(COLUMNNAME_Progress, Progress);
+	}
+
+	/**
+	 * Get Progress Amount.
+	 * 
+	 * @return Progress amount for this project
+	 */
+	public BigDecimal getProgress() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_Progress);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+
+}

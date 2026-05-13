@@ -299,5 +299,49 @@ public interface I_T_FeedRequest
 	public void setAD_OrgTo_ID (int AD_OrgTo_ID);
 	public int getAD_OrgTo_ID();
 
+    /** Column name Week1Qty */
+    public static final String COLUMNNAME_Week1Qty = "Week1Qty";
+
+	/** Set Week1Qty	  */
+	public void setWeek1Qty (BigDecimal Week1Qty);
+
+	/** Get Week1Qty	  */
+	public BigDecimal getWeek1Qty();
+
+    /** Column name Week2Qty */
+    public static final String COLUMNNAME_Week2Qty = "Week2Qty";
+
+	/** Set Week2Qty	  */
+	public void setWeek2Qty (BigDecimal Week2Qty);
+
+	/** Get Week2Qty	  */
+	public BigDecimal getWeek2Qty();
+
+    /** Column name Week3Qty */
+    public static final String COLUMNNAME_Week3Qty = "Week3Qty";
+
+	/** Set Week3Qty	  */
+	public void setWeek3Qty (BigDecimal Week3Qty);
+
+	/** Get Week3Qty	  */
+	public BigDecimal getWeek3Qty();
+
+    /** Column name Week4Qty */
+    public static final String COLUMNNAME_Week4Qty = "Week4Qty";
+
+	/** Set Week4Qty	  */
+	public void setWeek4Qty (BigDecimal Week4Qty);
+
+	/** Get Week4Qty	  */
+	public BigDecimal getWeek4Qty();
+
+    /** Column name Week5Qty */
+    public static final String COLUMNNAME_Week5Qty = "Week5Qty";
+
+	/** Set Week5Qty	  */
+	public void setWeek5Qty (BigDecimal Week5Qty);
+
+	/** Get Week5Qty	  */
+	public BigDecimal getWeek5Qty();
 
 }

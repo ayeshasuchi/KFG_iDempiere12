@@ -57,6 +57,7 @@ import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
+import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 import org.sysnova.process.KFGProductionProcess;
 import org.compiere.model.GridField;
@@ -250,7 +251,7 @@ public class WEggProductionDataApproval extends EggProductionDataApproval
 	private VerticalBox selectionPanel = new VerticalBox();
 	private Listbox FlockField = new Listbox();
 	private Label orgLabel = new Label();
-	private WEditor orgField;
+	private WTableDirEditor orgField;
 	private Groupbox xtaProdMainPanel = new Groupbox();
 	private Groupbox xtaProdSubPanel = new Groupbox();
 	private Label locatorLabel = new Label();
@@ -636,6 +637,11 @@ public class WEggProductionDataApproval extends EggProductionDataApproval
 		grpSelectionPanel.appendChild(caption);
 		grpSelectionPanel.appendChild(selectionPanel);
 		confirmPanel.setEnabled("Ok", false);
+		
+		ZKUpdateUtil.setWidth(orgField.getComponent(), "100%");
+		ZKUpdateUtil.setWidth(wareHouseField, "100%");
+		ZKUpdateUtil.setWidth(locatorField, "100%");
+		
 	} // createSelectionPanel
 
 	private void createSelectionPanel1() {
@@ -710,6 +716,10 @@ public class WEggProductionDataApproval extends EggProductionDataApproval
 		grpSelectionPanel.appendChild(selectionPanel);
 
 		confirmPanel.setEnabled("Ok", false);
+		
+		ZKUpdateUtil.setWidth(orgField.getComponent(), "100%");
+		ZKUpdateUtil.setWidth(wareHouseField, "100%");
+		ZKUpdateUtil.setWidth(locatorField, "100%");
 	} // createSelectionPanel1
 
 	private void createSelectionPanel2() {
@@ -782,6 +792,11 @@ public class WEggProductionDataApproval extends EggProductionDataApproval
 		grpSelectionPanel.appendChild(selectionPanel);
 
 		confirmPanel.setEnabled("Ok", false);
+		
+		ZKUpdateUtil.setWidth(orgField.getComponent(), "100%");
+		ZKUpdateUtil.setWidth(wareHouseField, "100%");
+		ZKUpdateUtil.setWidth(locatorField, "100%");
+		
 	} // createSelectionPanel2
 
 	/**************************************************************************

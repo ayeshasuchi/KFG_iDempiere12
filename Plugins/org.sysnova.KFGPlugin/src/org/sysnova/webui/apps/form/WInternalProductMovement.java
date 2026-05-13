@@ -74,6 +74,7 @@ import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
+import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 import org.compiere.model.GridField;
 import org.compiere.model.GridTab;
@@ -198,7 +199,7 @@ public class WInternalProductMovement extends InternalProductMovement implements
 	private VerticalBox selectionPanel = new VerticalBox();
 	
 	private Label orgLabel = new Label();
-	private WEditor orgField;
+	private WTableDirEditor orgField;
 	private Label locatorLabel = new Label();
 	private Label wareHouseLabel = new Label();
 	
@@ -499,7 +500,7 @@ public class WInternalProductMovement extends InternalProductMovement implements
 		//desc.setWidth("250px");
 		desc.setMultiline(true);
 		row1.appendCellChild(descLabel,1);
-		desc.setStyle("width:950px;left:0%");
+		desc.setStyle("width:100%;left:0%");
 		parameterLayout2.setVisible(true);
 		row1.appendCellChild(desc,7);
 
@@ -509,6 +510,15 @@ public class WInternalProductMovement extends InternalProductMovement implements
 		//mainLayout
 		//	Enabled in ActionPerformed
 		confirmPanel.setEnabled("Ok", false);
+		
+		//
+		ZKUpdateUtil.setWidth(orgField.getComponent(), "100%");
+		ZKUpdateUtil.setWidth(wareHouseField, "100%");
+		ZKUpdateUtil.setWidth(productCategoryField, "100%");
+		ZKUpdateUtil.setWidth(locatorField, "100%");
+		ZKUpdateUtil.setWidth(locatorField1, "100%");
+		
+		//
 	}	//	createSelectionPanel
 
 	/*
@@ -646,6 +656,15 @@ public class WInternalProductMovement extends InternalProductMovement implements
 		//	Enabled in ActionPerformed
 		//
 		confirmPanel.setEnabled("Ok", false);
+		
+		//
+		ZKUpdateUtil.setWidth(orgField.getComponent(), "100%");
+		ZKUpdateUtil.setWidth(wareHouseField, "100%");
+		ZKUpdateUtil.setWidth(productCategoryField, "100%");
+		ZKUpdateUtil.setWidth(locatorField, "100%");
+		ZKUpdateUtil.setWidth(locatorField1, "100%");
+		
+		//
 	}	//	createSelectionPanel1
 
 	
@@ -792,6 +811,15 @@ public class WInternalProductMovement extends InternalProductMovement implements
 		//mainLayout
 		//	Enabled in ActionPerformed
 		confirmPanel.setEnabled("Ok", false);
+		
+		//
+		ZKUpdateUtil.setWidth(orgField.getComponent(), "100%");
+		ZKUpdateUtil.setWidth(wareHouseField, "100%");
+		ZKUpdateUtil.setWidth(productCategoryField, "100%");
+		ZKUpdateUtil.setWidth(locatorField, "100%");
+		ZKUpdateUtil.setWidth(locatorField1, "100%");
+		
+		//
 	}	//	createSelectionPanel2
 
 	/**

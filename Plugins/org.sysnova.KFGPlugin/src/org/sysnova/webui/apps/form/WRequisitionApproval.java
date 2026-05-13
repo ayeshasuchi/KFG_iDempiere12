@@ -75,6 +75,7 @@ import org.compiere.model.MColumn;
 import org.compiere.model.MDocType;
 import org.sysnova.model.MLeaveApplication;
 import org.sysnova.model.MRequisitionExt;
+import org.sysnova.model.SysnovaEmail;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MMailText;
@@ -342,7 +343,7 @@ public class WRequisitionApproval extends ApprovalWorkflow
 	 * 
 	 * @throws Exception if Lookups cannot be initialized
 	 */
-
+	SysnovaEmail sysEmail = null;
 	private void dynParameter() throws Exception {
 		Properties ctx = Env.getCtx();
 		// Date set to Login Date
@@ -388,6 +389,8 @@ public class WRequisitionApproval extends ApprovalWorkflow
 
 		forwardField3 = new WSearchEditor("C_BPartner_ID", true, false, true, lookupBP);
 		forwardField3.addValueChangeListener(this);
+		
+		sysEmail = new SysnovaEmail();
 
 	} // dynParameter
 
@@ -2686,76 +2689,77 @@ public class WRequisitionApproval extends ApprovalWorkflow
 								logMsg = logMsg + " ;Can not forward.";
 							}
 							else {
-							if (mactivity.getAD_Table_ID() > 0) {
-								MTable table = new MTable(Env.getCtx(), mactivity.getAD_Table_ID(), get_TrxName());
-								if (table.getTableName().equals("M_Requisition")) {
-									MRequisitionExt blchk = new MRequisitionExt(Env.getCtx(), mactivity.getRecord_ID(),
-											get_TrxName());
-
-									blchk.setIsHold(false);
-									if (!blchk.save()) {
-										iscommit = false;
-										info = info
-												+ " <br> Document could not be send. Please try again. ERP Document No : "
-												+ blchk.getDocumentNo() + " , Document Status : "
-												+ blchk.getDocStatus();
-
-									}
-
-									MUser fwusr = new MUser(Env.getCtx(), forwardTo_ID, get_TrxName());
-									String fw_name = fwusr.getName();
-									if (fwusr.getC_BPartner_ID() > 0) {
-										MBPartner fw_bp = new MBPartner(Env.getCtx(), fwusr.getC_BPartner_ID(),
+								if (mactivity.getAD_Table_ID() > 0) {
+									MTable table = new MTable(Env.getCtx(), mactivity.getAD_Table_ID(), get_TrxName());
+									if (table.getTableName().equals("M_Requisition")) {
+										MRequisitionExt blchk = new MRequisitionExt(Env.getCtx(), mactivity.getRecord_ID(),
 												get_TrxName());
-										fw_name = fw_bp.getName();
+	
+										blchk.setIsHold(false);
+										if (!blchk.save()) {
+											iscommit = false;
+											info = info
+													+ " <br> Document could not be send. Please try again. ERP Document No : "
+													+ blchk.getDocumentNo() + " , Document Status : "
+													+ blchk.getDocStatus();
+	
+										}
+	
+										MUser fwusr = new MUser(Env.getCtx(), forwardTo_ID, get_TrxName());
+										String fw_name = fwusr.getName();
+										if (fwusr.getC_BPartner_ID() > 0) {
+											MBPartner fw_bp = new MBPartner(Env.getCtx(), fwusr.getC_BPartner_ID(),
+													get_TrxName());
+											fw_name = fw_bp.getName();
+										}
+										// sendMailRequisition(fwusr.getC_BPartner_ID(), blchk);
+										info = info + " Forwarded to " + fw_name + " for next approval. ERP Document No : "
+												+ docNo;
+										
+										sysEmail.sendMail(MRequisitionExt.Table_Name,MRequisitionExt.Table_ID,blchk.get_ID(), AD_User_ID ,AltforwardTo_ID,"RequisitionForwardTo",  blchk.getAD_Client_ID(), get_TrxName(),"F",false);	
 									}
-									// sendMailRequisition(fwusr.getC_BPartner_ID(), blchk);
-									info = info + " Forwarded to " + fw_name + " for next approval. ERP Document No : "
-											+ docNo;
 								}
-							}
 							}
 						}else {					 
-						
-						if (forwardTo_ID != mactivity.getAD_User_ID()) {
-							iscommit = false;
-							info = info + " Can not forward for next approval.Document No : " + docNo;
-
-							logMsg = logMsg + " ;Can not forward.";
-						} else {
 							
-							
-							
-							if (mactivity.getAD_Table_ID() > 0) {
-								MTable table = new MTable(Env.getCtx(), mactivity.getAD_Table_ID(), get_TrxName());
-								if (table.getTableName().equals("M_Requisition")) {
-									MRequisitionExt blchk = new MRequisitionExt(Env.getCtx(), mactivity.getRecord_ID(),
-											get_TrxName());
-
-									blchk.setIsHold(false);
-									if (!blchk.save()) {
-										iscommit = false;
-										info = info
-												+ " <br> Document could not be send. Please try again. ERP Document No : "
-												+ blchk.getDocumentNo() + " , Document Status : "
-												+ blchk.getDocStatus();
-
-									}
-
-									MUser fwusr = new MUser(Env.getCtx(), forwardTo_ID, get_TrxName());
-									String fw_name = fwusr.getName();
-									if (fwusr.getC_BPartner_ID() > 0) {
-										MBPartner fw_bp = new MBPartner(Env.getCtx(), fwusr.getC_BPartner_ID(),
+							if (forwardTo_ID != mactivity.getAD_User_ID()) {
+								iscommit = false;
+								info = info + " Can not forward for next approval.Document No : " + docNo;
+	
+								logMsg = logMsg + " ;Can not forward.";
+							} else {							
+								if (mactivity.getAD_Table_ID() > 0) {
+									MTable table = new MTable(Env.getCtx(), mactivity.getAD_Table_ID(), get_TrxName());
+									if (table.getTableName().equals("M_Requisition")) {
+										MRequisitionExt blchk = new MRequisitionExt(Env.getCtx(), mactivity.getRecord_ID(),
 												get_TrxName());
-										fw_name = fw_bp.getName();
+	
+										blchk.setIsHold(false);
+										if (!blchk.save()) {
+											iscommit = false;
+											info = info
+													+ " <br> Document could not be send. Please try again. ERP Document No : "
+													+ blchk.getDocumentNo() + " , Document Status : "
+													+ blchk.getDocStatus();
+	
+										}
+	
+										MUser fwusr = new MUser(Env.getCtx(), forwardTo_ID, get_TrxName());
+										String fw_name = fwusr.getName();
+										if (fwusr.getC_BPartner_ID() > 0) {
+											MBPartner fw_bp = new MBPartner(Env.getCtx(), fwusr.getC_BPartner_ID(),
+													get_TrxName());
+											fw_name = fw_bp.getName();
+										}
+										// sendMailRequisition(fwusr.getC_BPartner_ID(), blchk);
+										info = info + " Forwarded to " + fw_name + " for next approval. ERP Document No : "
+												+ docNo;
+										
+										sysEmail.sendMail(MRequisitionExt.Table_Name,MRequisitionExt.Table_ID,  blchk.get_ID(), AD_User_ID ,forwardTo_ID,"RequisitionForwardTo",  blchk.getAD_Client_ID(), get_TrxName(),"F",false);	
 									}
-									// sendMailRequisition(fwusr.getC_BPartner_ID(), blchk);
-									info = info + " Forwarded to " + fw_name + " for next approval. ERP Document No : "
-											+ docNo;
 								}
 							}
-						}
-						}
+							}
 					} else {
 						iscommit = false;
 						info = "Error. Can not forward for next approval.Document No : " + docNo;
@@ -2872,6 +2876,10 @@ public class WRequisitionApproval extends ApprovalWorkflow
 									// sendMailRequisitionReject(fwusr.getC_BPartner_ID(), blchk);
 									info = info + " <br> Document is rejected and send to " + fw_name
 											+ " for checking again.";
+									
+									//Reject-> mail to request User
+									sysEmail.sendMail(MRequisitionExt.Table_Name,MRequisitionExt.Table_ID,blchk.get_ID(),AD_User_ID,blchk.getAD_User_ID(),"RequisitionRejectFromWorkflow", blchk.getAD_Client_ID(),blchk.get_TrxName(),"R",false);
+									//
 								}
 							} else {
 								info = info + " Approved . Document No : " + docNo;

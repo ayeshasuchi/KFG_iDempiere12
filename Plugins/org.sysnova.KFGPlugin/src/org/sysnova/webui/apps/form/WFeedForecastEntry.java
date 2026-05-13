@@ -59,15 +59,11 @@ import org.adempiere.webui.panel.StatusBarPanel;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
-import org.sysnova.webui.window.FDialog1;
-import org.sysnova.model.CBFCalculateFeedQty;
-import org.sysnova.model.C_KFG_org_parameters;
-import org.compiere.model.GridField;
+ import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.I_AD_Org;
-import org.sysnova.model.KfgDiscountCalc;
-import org.compiere.model.MAcctSchema;
+ import org.compiere.model.MAcctSchema;
 import org.compiere.model.MAttributeInstance;
 import org.compiere.model.MAttributeSet;
 import org.compiere.model.MAttributeSetInstance;
@@ -106,6 +102,7 @@ import org.compiere.util.Msg;
 import org.compiere.util.Trx;
 import org.sysnova.webui.factory.CBFSalesOrderForm;
 import org.sysnova.webui.factory.SundrySales;
+import org.sysnova.model.CBFCalculateFeedQty;
 import org.sysnova.model.X_T_FeedRequest;
 import org.sysnova.webui.editor.WPAttributeEditor_custom;
 import org.zkoss.zk.ui.Executions;
@@ -545,7 +542,7 @@ public class WFeedForecastEntry extends CBFSalesOrderForm
 			//
 			MRefList rf = new MRefList(Env.getCtx(), type_ID, null);
 			if (rf.getValue().equals("C")) {
-				qtyField.setReadonly(true);
+				//qtyField.setReadonly(true);
 			}
 			//
 		}
@@ -1982,7 +1979,7 @@ public class WFeedForecastEntry extends CBFSalesOrderForm
 			
 			MRefList rf = new MRefList(Env.getCtx(), type_ID, null);
 			if (rf.getValue().equals("C")) {
-				qtyField.setReadonly(true);
+				//qtyField.setReadonly(true);
 			}
 		}
 		//		

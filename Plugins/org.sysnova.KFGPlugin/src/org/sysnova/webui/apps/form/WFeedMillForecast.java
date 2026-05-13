@@ -60,15 +60,11 @@ import org.adempiere.webui.panel.StatusBarPanel;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
-import org.sysnova.webui.window.FDialog1;
-import org.sysnova.model.CBFCalculateFeedQty;
-import org.sysnova.model.C_KFG_org_parameters;
-import org.compiere.model.GridField;
+ import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.I_AD_Org;
-import org.sysnova.model.KfgDiscountCalc;
-import org.compiere.model.MAcctSchema;
+ import org.compiere.model.MAcctSchema;
 import org.compiere.model.MAttributeInstance;
 import org.compiere.model.MAttributeSet;
 import org.compiere.model.MAttributeSetInstance;
@@ -108,6 +104,7 @@ import org.compiere.util.Msg;
 import org.compiere.util.Trx;
 import org.sysnova.webui.factory.CBFSalesOrderForm;
 import org.sysnova.webui.factory.SundrySales;
+import org.sysnova.model.CBFCalculateFeedQty;
 import org.sysnova.model.X_T_FeedMillPlan;
 import org.sysnova.model.X_T_FeedRequest;
 import org.sysnova.model.X_T_ForecastLine_History;
@@ -334,8 +331,16 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 		//
 		h_ProductDataListPanel.setStyle("height:15% ; top:6%;  width:99%; position:absolute;");
 		ProductDataListPanel.setStyle("height:80%; top:21%; width:99%; overflow:auto;position:absolute;");
-		grpProductPanel.setStyle("height:65%;position:absolute;width:99%;");
-
+		grpProductPanel.setStyle("height:75%;position:absolute;width:99%;");
+			
+		if(feedMillList.size() > 13) {
+			
+			h_ProductDataListPanel.setStyle("height:10%; width:150%;position:absolute;");
+			ProductDataListPanel.setStyle("top:20%;height:81%; width:150%;overflow-y:scroll;position:absolute;");
+			grpProductPanel.setStyle("height:65%;overflow-y: hidden;overflow-x: scroll;position:absolute;width:99%;");
+			
+		}
+		
 		//
 		m_selectionProductList.clear();
 		//
@@ -402,19 +407,26 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 			}else {
 				addbtn.setLabel("Confirm All Plan");
 			}
+			
+			if(withoutReceipeMsg.length() > 41) {
+				FDialog.warn(m_WindowNo, withoutReceipeMsg);
+			}			
 			///
 		}
 	}
 
+	String withoutReceipeMsg = "";
 	private void makeProductQtyList() {
 
 		ProductQtyList.clear();
+		withoutReceipeMsg = "";
 		//
 		int T_FeedMillPlan_ID = 0;
 		int M_ForecastLine_ID = 0;
 		BigDecimal planQty = Env.ZERO;
 		for (int i = 0; i < ProductDataList.size(); i++) {
 			Integer product_ID = (Integer) ProductDataList.get(i);
+			MProduct mp = new MProduct(Env.getCtx(), product_ID, null);			
 			//
 			ArrayList qtyListByProduct = new ArrayList();
 			planQty = Env.ZERO;
@@ -426,6 +438,7 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 				//
 				Vector line = (Vector) feedMillList.get(j);
 				int feedMill_ID = (Integer) line.get(0);
+							
 				//
 				planQty = Env.ZERO;
 				//
@@ -466,6 +479,30 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 
 				if (planQty == null) {
 					planQty = Env.ZERO;
+				}
+				
+				if(planQty.signum() != 0 && !mp.getValue().endsWith("L") ) {
+					//check receipe
+					String sql = " select 1 "
+							+ "  from T_FM_ProductBOM tfpb "
+							+ " join T_FM_ProductBOMLine tfpbln on (tfpb.T_FM_ProductBOM_ID = tfpbln.T_FM_ProductBOM_ID )"
+							+ " where tfpb.AD_Org_ID = " + feedMill_ID 
+							+ " and tfpb.m_product_ID = (select m_product_id from m_product p "
+											+ " where ref_m_product_id = "+product_ID
+											+" and product_org_id = "+feedMill_ID
+											+" and p.value like '%L' fetch first row only )" 
+									+ "  order by validfrom desc "
+									+ " fetch first row only  "
+									+ "  ";
+					int recepe_ID  = DB.getSQLValue(null, sql);
+					if(recepe_ID <= 0) {
+						MOrg feedmillorg = new MOrg(Env.getCtx(), feedMill_ID, null);
+						if(withoutReceipeMsg.length() > 1) {
+							withoutReceipeMsg = withoutReceipeMsg+"\nProduct: "+mp.getValue()+", FeedMill: "+feedmillorg.getName();
+						}else {
+							withoutReceipeMsg = "<font color=red> Receipe Missing:</font>\n\nProduct: "+mp.getValue()+", FeedMill: "+feedmillorg.getName();
+						}
+					}
 				}
 
 				Textbox qtyField = new Textbox(); // calculator take more space
@@ -826,9 +863,13 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 		String sql = "select\n" + "	ao.ad_org_id , ao.name \n"
 				+ " , (select mw.m_warehouse_ID  from m_warehouse mw where mw.ad_org_ID = ao.ad_org_id "
 				+ " and mw.isactive ='Y' fetch first row only )"
-		+ "from\n" + "	ad_org ao\n" + " where \n"
-				+ "	ao.isactive ='Y' and ao.name like '%Feed Mill%' \n" + "	and ao.name not like '%Distribution%'"
-				+ " order by  ao.name";
+				+ "from\n" 
+				+ "	ad_org ao\n" + " where \n"
+				+ "	ao.isactive ='Y'"
+				+ "  and ao.name like '%Feed Mill%' \n" 
+				+ "	and ao.name not like '%Distribution%'"
+				+ " order by  ao.name"
+				+ "";
 		//
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;
@@ -957,8 +998,9 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 		String sql = " Select C_Period_ID,name from C_Period where isActive='Y' " + " and ad_client_id=" + AD_Client_ID
 		// + " and startdate::date >= '2025-01-01'::date and enddate::date <=
 		// '2025-12-31'::date "
-				+ " and startdate::date >= (DATE_TRUNC('month', CURRENT_DATE) )"
-				+ " order by C_year_ID desc,periodNo desc ";
+				//+ " and startdate::date >= (DATE_TRUNC('month', CURRENT_DATE))"
+				+ " and startdate::date >= '2026-01-01'::date"
+				+ " order by C_year_ID desc,periodNo ";
 
 		return DB.getKeyNamePairs(sql, true);
 	}
@@ -1279,6 +1321,9 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 			boolean isAtLeastOneSelected = false;
 			boolean isQtyAtLeastOneSelected = false;
 			int new_attr_ID = 0;
+			
+			withoutReceipeMsg = "";
+			
 			for (int i = 0; i < m_selectionProductList.size(); i++) {
 				if (isSelectionSelected(m_selectionProductList.get(i))) {
 					//
@@ -1305,7 +1350,8 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 						Textbox old_qtyField = (Textbox) qtyListByProductln.get(3);
 
 						M_ForecastLine_ID = (Integer) qtyListByProductln.get(4);
-
+						requestQty = Env.ZERO;
+						
 						if (qtyField.getValue() != null) {
 							try {
 								requestQty = new BigDecimal(qtyField.getValue());
@@ -1333,6 +1379,35 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 						givenMovementList_msg = givenMovementList_msg
 								+ "<td style=\"background-color:#66FFCC; text-align: right;\" ><font size=-2>"
 								+ requestQty + "</font></td>";
+						
+						if(requestQty.signum() != 0 && !product1.getValue().endsWith("L")) {
+							//check receipe
+							
+							Vector pline = (Vector) feedMillList.get(j);
+							int feedMill_ID = (Integer) pline.get(0);
+							
+							String sql = " select 1 "
+									+ "  from T_FM_ProductBOM tfpb "
+									+ " join T_FM_ProductBOMLine tfpbln on (tfpb.T_FM_ProductBOM_ID = tfpbln.T_FM_ProductBOM_ID )"
+									+ " where tfpb.AD_Org_ID = " + feedMill_ID 
+									+ " and tfpb.m_product_ID = (select m_product_id from m_product p "
+													+ " where ref_m_product_id = "+M_Product_ID
+													+" and product_org_id = "+feedMill_ID
+													+" and p.value like '%L' fetch first row only )" 
+											+ "  order by validfrom desc "
+											+ " fetch first row only  "
+											+ "  ";
+							int recepe_ID  = DB.getSQLValue(null, sql);
+							if(recepe_ID <= 0) {
+								MOrg feedmillorg = new MOrg(Env.getCtx(), feedMill_ID, null);
+								if(withoutReceipeMsg.length() > 1) {
+									withoutReceipeMsg = withoutReceipeMsg+"\nProduct: "+product1.getValue()+", FeedMill: "+feedmillorg.getName();
+								}else {
+									withoutReceipeMsg = "<font color=red> Receipe Missing:</font>\n\nProduct: "+product1.getValue()+", FeedMill: "+feedmillorg.getName();
+								}
+							}
+						}
+						
 						//
 					}
 					givenMovementList_msg = givenMovementList_msg + "</tr>";
@@ -1353,6 +1428,12 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 				return;
 			}
 			//
+			
+			if(withoutReceipeMsg.length() > 41) {
+				FDialog.error(m_WindowNo, form, "Error", withoutReceipeMsg);
+				isEntered = false;// 29 July 09
+				return;
+			}	
 
 			BigDecimal qty3 = Env.ZERO;
 			Set entries = moveMap.entrySet();
@@ -1578,6 +1659,9 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 			boolean isAtLeastOneSelected = false;
 			boolean isQtyAtLeastOneSelected = false;
 			int new_attr_ID = 0;
+			
+			withoutReceipeMsg = "";
+			
 			for (int i = 0; i < m_selectionProductList.size(); i++) {
 				if (isSelectionSelected(m_selectionProductList.get(i))) {
 					//
@@ -1637,6 +1721,34 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 						//
 						givenMovementList_msg = givenMovementList_msg + "<td BGCOLOR='#66FFCC'><font size=-2>"
 								+ requestQty + "</font></td>";
+						
+						if(requestQty.signum() != 0) {
+							//check receipe
+							
+							Vector pline = (Vector) feedMillList.get(j);
+							int feedMill_ID = (Integer) pline.get(0);
+							
+							String sql = " select 1 "
+									+ "  from T_FM_ProductBOM tfpb "
+									+ " join T_FM_ProductBOMLine tfpbln on (tfpb.T_FM_ProductBOM_ID = tfpbln.T_FM_ProductBOM_ID )"
+									+ " where tfpb.AD_Org_ID = " + feedMill_ID 
+									+ " and tfpb.m_product_ID = (select m_product_id from m_product p "
+													+ " where ref_m_product_id = "+M_Product_ID
+													+" and product_org_id = "+feedMill_ID
+													+" and p.value like '%L' fetch first row only )" 
+											+ "  order by validfrom desc "
+											+ " fetch first row only  "
+											+ "  ";
+							int recepe_ID  = DB.getSQLValue(null, sql);
+							if(recepe_ID <= 0) {
+								MOrg feedmillorg = new MOrg(Env.getCtx(), feedMill_ID, null);
+								if(withoutReceipeMsg.length() > 1) {
+									withoutReceipeMsg = withoutReceipeMsg+"\nProduct: "+product1.getValue()+", FeedMill: "+feedmillorg.getName();
+								}else {
+									withoutReceipeMsg = "<font color=red> Receipe Missing:</font>\n\nProduct: "+product1.getValue()+", FeedMill: "+feedmillorg.getName();
+								}
+							}
+						}
 						//
 					}
 					givenMovementList_msg = givenMovementList_msg + "</tr>";
@@ -1656,6 +1768,12 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 				isEntered = false;// 29 July 09
 				return;
 			}
+			//
+			if(withoutReceipeMsg.length() > 41) {
+				FDialog.error(m_WindowNo, form, "Error", withoutReceipeMsg);
+				isEntered = false;// 29 July 09
+				return;
+			}	
 			//
 
 			BigDecimal qty3 = Env.ZERO;
@@ -1988,7 +2106,7 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 											get_TrxName());
 									if (old_requestQty.compareTo(planQty) != 0) {
 										// update and save in log
-										planRec.setQty(planQty);
+										planRec.setQty( planQty.multiply(new BigDecimal(1000)) );
 										if (!planRec.save()) {
 											isSave = false;
 											info = info + "<font color=red>Error : Record not saved for Product "
@@ -2000,7 +2118,7 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 											logRecord.setAD_Org_ID(planRec.getAD_Org_ID());
 											logRecord.setC_Period_ID(planRec.getC_Period_ID());
 											logRecord.setM_Product_ID(planRec.getM_Product_ID());
-											logRecord.setQty(old_requestQty);
+											logRecord.setQty(old_requestQty.multiply(new BigDecimal(1000)));
 											logRecord.setDatePromised(planRec.getDatePromised());
 											logRecord.setM_ForecastLine_ID(M_ForecastLine_ID);
 											logRecord.setM_Forecast_ID(M_Forecast_ID);

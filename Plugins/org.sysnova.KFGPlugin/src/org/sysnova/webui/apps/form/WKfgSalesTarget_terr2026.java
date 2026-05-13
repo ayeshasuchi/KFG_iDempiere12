@@ -151,6 +151,7 @@ public class WKfgSalesTarget_terr2026 extends KfgSalesTarget_terr
 		Env.setContext(Env.getCtx(), m_WindowNo, "", "");
 		try {
 			confirmPanel = new ConfirmPanel(true);
+			confirmPanel.addActionListener(Events.ON_CLICK, this); //2026-02-19
 			dynParameter();
 			createSelectionPanel();
 			form.appendChild(grpSelectionPanel);
@@ -347,7 +348,7 @@ public class WKfgSalesTarget_terr2026 extends KfgSalesTarget_terr
 		PreparedStatement pstmt = null;
 
 		String sql = "Select C_Period_ID from C_Period pr " + "where pr.C_Period_ID=" + periodID
-				+ " and exists(select 1 from t_bp_incentive inc where inc.c_period_id = " + periodID + ") ";
+				+ " and exists(select 1 from t_bp_incentive inc where inc.c_period_id = " + periodID + " and inc.T_BusinessType_ID="+T_BusinessType_ID+" ) ";
 
 		pstmt = DB.prepareStatement(sql.toString(), null);
 		try {

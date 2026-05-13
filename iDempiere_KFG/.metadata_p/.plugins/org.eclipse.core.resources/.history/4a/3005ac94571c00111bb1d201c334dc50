@@ -1,0 +1,29 @@
+package org.sysnova.model;
+
+import java.sql.ResultSet;
+import java.util.Properties;
+
+import org.compiere.model.MMovement;
+import org.compiere.model.MMovementLine;
+
+public class MMovementLineExt extends MMovementLine{
+
+	public MMovementLineExt(MMovement parent) {
+		super(parent);
+		// TODO Auto-generated constructor stub
+	}
+	public MMovementLineExt(Properties ctx, int M_MovementLine_ID, String trxName) {
+		super(ctx, M_MovementLine_ID, trxName);
+		// TODO Auto-generated constructor stub
+	}
+
+	
+	public MMovementLineExt(Properties ctx, ResultSet rs, String trxName) {
+		super(ctx, rs, trxName);
+		// TODO Auto-generated constructor stub
+	}
+
+	
+	
+
+}

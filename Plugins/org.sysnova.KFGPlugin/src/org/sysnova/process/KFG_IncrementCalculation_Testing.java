@@ -22,6 +22,9 @@ import java.math.RoundingMode;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
@@ -41,7 +44,8 @@ import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Language;
- import org.eevolution.model.X_HR_Process;
+import org.sysnova.model.MHRConcept;
+import org.eevolution.model.X_HR_Process;
 import org.eevolution.model.X_HR_Period;
 import org.sysnova.model.X_T_HR_Movement;
 
@@ -535,6 +539,13 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 			double increment_total_day_amount = total_exist_amount*(remaning_days);  // calculation for single day
 			System.out.println("Amount For Remaing (Increment) days period : " +increment_total_day_amount);	
 			BigDecimal total_existing_days_amount = new BigDecimal(increment_total_day_amount);
+			
+			//shyamal on 01-03-26
+			if(con.getValue().equals("PF"))
+			{
+				total_existing_days_amount = total_existing_days_amount.setScale(0, RoundingMode.HALF_UP);
+			}
+			//end
 			
 			// this part is for updating existing record of hr_movement
 			String 	sql_hr_movement_id = "select hr_movement.hr_movement_id from hr_movement where hr_movement.hr_movement_id = '"+hr_movement_id_exist+"' " ;
@@ -1278,7 +1289,7 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 				
 				else if((concept.getType().equals(MHRConcept.TYPE_PercentageOfBasic) || 
 						concept.getType().equals(MHRConcept.TYPE_ExcludeEmployee_PercentageOfBasic)) && 
-						((concept.getName().equals("5001_House Rent(+)(%Basic)")) || (concept.getName().equals("5002_Medical(+)(%Basic)")) || (concept.getName().equals("5003_Conveyance(+)(%Basic)")))) // PercentageOfBasic Salary /** && concept.isEmployee()*/
+						((concept.getName().equals("5001_House Rent(+)(%Basic)")) || (concept.getName().equals("5002_Medical(+)(%Basic)")) || (concept.getName().equals("5003_Conveyance(+)(%Basic)"))  || (concept.getValue().equals("PF")))) // PercentageOfBasic Salary /** && concept.isEmployee()*/
 				{
 
 					if(BasicSalary.signum() != 1)
@@ -1291,6 +1302,43 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 							continue;
 						}
 					}
+					
+					///Arear for PF shyamal on:01-03-26
+					if(concept.getValue().equals("PF"))
+					{
+						
+						boolean isPFAllow=(boolean)employee.get_Value("isAllowPF");
+						if(isPFAllow)
+						{
+						Timestamp PFEligibleDate= PFEligibleDate(employee.getHR_Employee_ID());
+						if(PFEligibleDate.compareTo(bacl_start_date)<=1)
+						{
+							Timestamp pfDate = Timestamp.valueOf("2026-01-01 00:00:00");
+							if (bacl_start_date.before(pfDate)) 
+							{
+								    System.out.println("Service date is before 2026-01-01");
+								    bacl_start_date=pfDate;
+								   
+								    back_increment_days = (int) ChronoUnit.DAYS.between(
+								    		bacl_start_date.toLocalDateTime().toLocalDate(),
+								    		m_dateFrom.toLocalDateTime().toLocalDate()
+								    );
+								    back_increment_days=(back_increment_days-1);
+								    System.out.println(back_increment_days);
+								    
+		
+								    LocalDate startDate = m_dateFrom.toLocalDateTime().toLocalDate();
+								    LocalDate serviceDate = bacl_start_date.toLocalDateTime().toLocalDate();
+								    Period pd = Period.between(serviceDate, startDate);
+		
+								    back_month = pd.getMonths();
+								    back_days = pd.getDays();
+								
+								}
+							}
+						}
+					}
+					/// end Arear for PF shyamal on:01-03-26
 					//incrementamount
 					
 					BigDecimal amount = increment.multiply(att.getAmount()).divide(Env.ONEHUNDRED);
@@ -1319,6 +1367,8 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 						
 						System.out.println("Month : " +m1);
 						System.out.println("Date : " +date1);
+						
+						bacl_start_date=servicedate; ///shyamal on: 01-03-26 for PF
 
 						int year = 1900+start_year;
 				        int month = m1;//Calendar.FEBRUARY; 
@@ -2444,6 +2494,14 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
   			IsPFEligible=true;
  		}
  		return  IsPFEligible;
+  	}
+   	
+   	public Timestamp PFEligibleDate(int HR_Employee_ID)
+  	{
+  		String sql = "SELECT (e.StartDate+365)::date FROM hr_employee e \n"
+  				+ "where e.isactive='Y' and pf_enddate is null and hr_employee_id="+HR_Employee_ID;
+  		Timestamp PFEligibleDate = DB.getSQLValueTS(get_TrxName(), sql);
+ 		return  PFEligibleDate;
   	}
 
 }	//	KFG_IncrementCalculation_Testing

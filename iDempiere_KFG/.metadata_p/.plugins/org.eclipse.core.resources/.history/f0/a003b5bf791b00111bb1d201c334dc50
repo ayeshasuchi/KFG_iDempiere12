@@ -1,0 +1,32 @@
+package org.sysnova.factories;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.adempiere.base.IColumnCallout;
+import org.adempiere.base.IColumnCalloutFactory;
+import org.compiere.model.MAssetTransfer;
+import org.sysnova.callout.CalloutA_Asset_TransferExt;
+import org.sysnova.callout.CalloutAnalysis;
+
+ 
+
+public class CalloutFactory implements IColumnCalloutFactory {
+
+	@Override
+	public IColumnCallout[] getColumnCallouts(String tableName, String columnName) {
+		List<IColumnCallout> list = new ArrayList<IColumnCallout>();
+		
+		if (tableName.equalsIgnoreCase(MAssetTransfer.Table_Name) ) {
+			list.add(new CalloutA_Asset_TransferExt());
+		}
+		//
+		if (tableName.equalsIgnoreCase("LT_Analysis") || tableName.equalsIgnoreCase("LT_AnalysisLine")) {
+		    list.add(new CalloutAnalysis());
+		}		
+		//
+		
+		return list != null ? list.toArray(new IColumnCallout[0]) : new IColumnCallout[0];
+	}
+
+}

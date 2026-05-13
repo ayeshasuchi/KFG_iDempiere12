@@ -52,6 +52,7 @@ import org.compiere.model.MAttachment;
 import org.compiere.model.MAttachmentEntry;
 import org.compiere.model.MBPartner;
 import org.sysnova.model.MLeaveApplication;
+import org.sysnova.model.SysnovaEmail;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MRole;
@@ -404,6 +405,7 @@ public class WKFGLeaveApplicationForm extends KFGLeaveApplicationForm implements
 		}
 	}
 	
+	SysnovaEmail sysEmail = null;
 	private void dynParameter() throws Exception {
 		// Properties ctx = Env.getCtx();
 		AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
@@ -437,6 +439,8 @@ public class WKFGLeaveApplicationForm extends KFGLeaveApplicationForm implements
 		LPTField = new WDateEditor("dateTo", true, false, true, null);
 
 		repLeaveDateField = new WDateEditor("RPLeave", true, false, true, null);
+		
+		sysEmail = new SysnovaEmail();
 	}
 
 	private void createEmpSelectionPanel() {
@@ -4378,6 +4382,10 @@ public class WKFGLeaveApplicationForm extends KFGLeaveApplicationForm implements
 											// m_attachment1 = null;
 										}
 									}
+									
+									if(ObjLeaveApp.isIsSendMail())
+										sysEmail.sendMail(MLeaveApplication.Table_Name,MLeaveApplication.Table_ID,leaveApplicationID,AD_User_ID,supervisor_id,"ForwardTo", ObjLeaveApp.getAD_Client_ID(),ObjLeaveApp.get_TrxName(),"F",true);
+									
 									//============================
 								}
 							}
@@ -4555,6 +4563,9 @@ public class WKFGLeaveApplicationForm extends KFGLeaveApplicationForm implements
 											//IsCommit = true;
 											info = info
 													+ "<br> Leave application process is completed and forwarded to your supervisor for approval.</font>";
+											
+											if(ObjLeaveApp.isIsSendMail())
+												sysEmail.sendMail(MLeaveApplication.Table_Name,MLeaveApplication.Table_ID,leaveApplicationID,AD_User_ID,s_ID,"ForwardTo", ObjLeaveApp.getAD_Client_ID(),ObjLeaveApp.get_TrxName(),"F",true);											
 										}
 									}
 								}else {

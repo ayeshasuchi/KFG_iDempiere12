@@ -58,6 +58,7 @@ import org.adempiere.webui.panel.IFormController;
 //import org.adempiere.webui.panel.ADTabpanel;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.theme.ThemeManager;
+import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 import org.sysnova.process.KFGProductionProcess;
 import org.compiere.model.GridField;
@@ -240,7 +241,7 @@ public class WDailyProductionApproval extends DailyProductionApproval
 	private VerticalBox selectionPanel = new VerticalBox();
 	private Listbox FlockField = new Listbox();
 	private Label orgLabel = new Label();
-	private WEditor orgField;
+	private WTableDirEditor orgField;
 	private Groupbox xtaProdMainPanel = new Groupbox();
 	private Groupbox xtaProdSubPanel = new Groupbox();
 	private Label locatorLabel = new Label();
@@ -611,6 +612,10 @@ public class WDailyProductionApproval extends DailyProductionApproval
 		grpSelectionPanel.appendChild(caption);
 		grpSelectionPanel.appendChild(selectionPanel);
 		confirmPanel.setEnabled("Ok", false);
+		
+		ZKUpdateUtil.setWidth(orgField.getComponent(), "100%");
+		ZKUpdateUtil.setWidth(wareHouseField, "100%");
+		ZKUpdateUtil.setWidth(locatorField, "100%");
 	} // createSelectionPanel
 
 	private void createSelectionPanel1() {

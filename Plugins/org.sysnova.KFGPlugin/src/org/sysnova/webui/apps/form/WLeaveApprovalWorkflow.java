@@ -76,6 +76,7 @@ import org.compiere.model.MColumn;
 import org.compiere.model.MDocType;
 import org.compiere.model.MInvoice;
 import org.sysnova.model.MLeaveApplication;
+import org.sysnova.model.SysnovaEmail;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MPInstance;
@@ -338,7 +339,7 @@ public class WLeaveApprovalWorkflow extends LeaveApprovalWorkflow  implements IF
 	 * @throws Exception
 	 *             if Lookups cannot be initialized
 	 */
-
+	SysnovaEmail sysEmail = null;
 	private void dynParameter() throws Exception {
 		Properties ctx = Env.getCtx();
 		// Date set to Login Date
@@ -398,7 +399,7 @@ public class WLeaveApprovalWorkflow extends LeaveApprovalWorkflow  implements IF
 				lookupUser);
 		supervisorField.addValueChangeListener(this);
 		 */
-		
+		sysEmail = new SysnovaEmail();
 		
 	} // dynParameter
 	
@@ -2299,6 +2300,10 @@ public class WLeaveApprovalWorkflow extends LeaveApprovalWorkflow  implements IF
 
 										info =  " Forwarded to " + fw_name
 												+ " for next approval. ERP Document No : " + docNo;
+										
+										//
+										MLeaveApplication blchk = new MLeaveApplication(Env.getCtx(), mactivity.getRecord_ID(), get_TrxName());
+										sysEmail.sendMail(MLeaveApplication.Table_Name,MLeaveApplication.Table_ID,blchk.get_ID(),AD_User_ID,forwardTo_ID,"ForwardTo", blchk.getAD_Client_ID(),blchk.get_TrxName(),"F",false);
 										// }
 									}
 								}
@@ -2342,6 +2347,8 @@ public class WLeaveApprovalWorkflow extends LeaveApprovalWorkflow  implements IF
 												//info = info + " Approved . Document No : " + docNo;
 												info =   " Approved . ";
 											}
+										}else { //Reject-> mail to request User
+											sysEmail.sendMail(MLeaveApplication.Table_Name,MLeaveApplication.Table_ID,blchk.get_ID(),AD_User_ID,blchk.getAD_User_ID(),"RejectFromWorkflow", blchk.getAD_Client_ID(),blchk.get_TrxName(),"R",false);
 										}
 									}  
 								}

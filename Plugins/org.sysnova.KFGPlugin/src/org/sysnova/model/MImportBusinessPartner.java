@@ -51,7 +51,14 @@ public class MImportBusinessPartner extends X_T_ImportBusinessPartner implements
 	public boolean processIt(String processAction) throws Exception {
 		m_processMsg = null;
 		DocumentEngine engine = new DocumentEngine(this, getDocStatus());
-		return engine.processIt(processAction, getDocAction());
+		//return engine.processIt(processAction, getDocAction());
+		engine.processIt(processAction, getDocAction());
+		
+		if(getDocStatus().equals("IP")) {
+			SysnovaEmail sysEmail = new SysnovaEmail();
+			sysEmail.sendMail(MImportBusinessPartner.Table_Name,MImportBusinessPartner.Table_ID, get_ID(),getAD_User_ID(),getSupervisor_ID(),"BPIForwardTo",  getAD_Client_ID(), get_TrxName(),"F",true);											
+		}
+		return true;	
 	}
 
 	@Override

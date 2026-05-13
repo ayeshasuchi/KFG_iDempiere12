@@ -1,0 +1,77 @@
+package org.sysnova.factories;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.adempiere.base.IColumnCallout;
+import org.adempiere.base.IColumnCalloutFactory;
+import org.compiere.model.MAssetTransfer;
+import org.sysnova.callout.CalloutA_Asset_TransferExt;
+import org.sysnova.callout.CalloutAnalysis;
+import org.sysnova.callout.CalloutAssetMPLog;
+import org.sysnova.callout.CalloutBatch;
+import org.sysnova.callout.CalloutDepartment;
+import org.sysnova.callout.CalloutDisciplinaryRecord;
+import org.sysnova.callout.CalloutDriverTest;
+import org.sysnova.callout.CalloutEnergyMonitoring;
+import org.sysnova.callout.CalloutEvaluation;
+import org.sysnova.callout.CalloutEvaluationKPI;
+
+public class CalloutFactory implements IColumnCalloutFactory {
+
+	@Override
+	public IColumnCallout[] getColumnCallouts(String tableName, String columnName) {
+		List<IColumnCallout> list = new ArrayList<IColumnCallout>();
+
+		if (tableName.equalsIgnoreCase(MAssetTransfer.Table_Name)) {
+			list.add(new CalloutA_Asset_TransferExt());
+		}
+		//
+		if (tableName.equalsIgnoreCase("LT_Analysis") || tableName.equalsIgnoreCase("LT_AnalysisLine")) {
+			list.add(new CalloutAnalysis());
+		}
+		//
+		if (tableName.equalsIgnoreCase("MP_AssetMeter_Log")) {
+			list.add(new CalloutAssetMPLog());
+		}
+		//
+		if (tableName.equalsIgnoreCase("T_BusinessPartnerInfo")
+				|| tableName.equalsIgnoreCase("T_BusinessPartnerShedInfo")
+				|| tableName.equalsIgnoreCase("T_CBF_Shed")) {
+			list.add(new CalloutBatch());
+		}
+		//
+		if (tableName.equalsIgnoreCase("HR_Department")) {
+			list.add(new CalloutDepartment());
+		}
+		if (tableName.equalsIgnoreCase("T_HR_DisciplinaryRecord")) {
+			list.add(new CalloutDisciplinaryRecord());
+		}
+		//
+		if (tableName.equalsIgnoreCase("T_DriverEvaluation") || tableName.equalsIgnoreCase("T_ToolsEntry")) {
+			list.add(new CalloutDriverTest());
+		}
+		//
+		if (tableName.equalsIgnoreCase("T_Inverter_Profile") || tableName.equalsIgnoreCase("T_Solar_Generation_Entry")
+				|| tableName.equalsIgnoreCase("T_Utility_Meter_Entry") || tableName.equalsIgnoreCase("T_IREC_Entry")) {
+			list.add(new CalloutEnergyMonitoring());
+		}
+		if (tableName.equalsIgnoreCase("T_KPIGoalAssessment") || tableName.equalsIgnoreCase("T_KPIBehaviour")
+				|| tableName.equalsIgnoreCase("T_KPIEmployee") || tableName.equalsIgnoreCase("T_HR_NMConfirmation")) {
+
+			list.add(new CalloutEvaluationKPI());
+		}
+
+		if (tableName.equalsIgnoreCase("HR_PerformanceEvaluation")) {
+			list.add(new CalloutEvaluation());
+		}
+		if (tableName.equalsIgnoreCase("HR_ExitInterview")) {
+			list.add(new CalloutExitInterview());
+		}
+
+		//
+
+		return list != null ? list.toArray(new IColumnCallout[0]) : new IColumnCallout[0];
+	}
+
+}

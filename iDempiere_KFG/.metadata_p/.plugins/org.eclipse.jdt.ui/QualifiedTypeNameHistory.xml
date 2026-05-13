@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<qualifiedTypeNameHistroy>
+    <fullyQualifiedTypeName name="org.compiere.model.MInOut"/>
+    <fullyQualifiedTypeName name="org.compiere.process.GrowingRules"/>
+    <fullyQualifiedTypeName name="org.compiere.model.MAssetTransfer"/>
+    <fullyQualifiedTypeName name="org.compiere.model.MAnalysis"/>
+    <fullyQualifiedTypeName name="java.math.BigDecimal"/>
+    <fullyQualifiedTypeName name="java.sql.PreparedStatement"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MProjectPhaseExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MProjectExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MDiscountSchemaExt"/>
+    <fullyQualifiedTypeName name="java.text.DateFormat"/>
+    <fullyQualifiedTypeName name="org.sysnova.process.KFG_IncrementCalculation_Testing"/>
+    <fullyQualifiedTypeName name="org.sysnova.callout.CalloutInOutExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.callout.CalloutProjectExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.callout.CalloutRequisitionExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MBPartnerExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MProjectTaskExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MProjectLineExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.X_A_Depreciation_ForecastExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MHREmployee"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MProductionExt"/>
+    <fullyQualifiedTypeName name="org.compiere.acct.Doc_AllocationHdr"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MRfQResponseLineExt"/>
+    <fullyQualifiedTypeName name="org.compiere.model.MProductCategory"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MInvoiceExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MCashLineExt"/>
+    <fullyQualifiedTypeName name="org.compiere.model.MMovementLine"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MInvoiceLineExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MOrderLineExt"/>
+    <fullyQualifiedTypeName name="org.compiere.model.MClient"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MClientExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MRequisitionExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MInventoryLineExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MInOutExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MMovementLineExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MMovementExt"/>
+    <fullyQualifiedTypeName name="org.compiere.model.MMovement"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MOrderExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MInOutLineExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MPaymentExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MRequisitionLineExt"/>
+    <fullyQualifiedTypeName name="org.sysnova.model.MRfQLineExt"/>
+</qualifiedTypeNameHistroy>

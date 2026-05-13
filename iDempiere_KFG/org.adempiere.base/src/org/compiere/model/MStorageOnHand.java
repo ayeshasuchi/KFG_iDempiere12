@@ -1105,7 +1105,7 @@ public class MStorageOnHand extends X_M_StorageOnHand
 				String sql = "SELECT SUM(QtyOnHand) "
 					+ "FROM M_StorageOnHand s"
 					//+ " INNER JOIN M_Locator l ON (s.M_Locator_ID=l.M_Locator_ID) "
-					+ "WHERE s.M_Product_ID=?"		//	#1
+					+ " WHERE s.M_Product_ID=?"		//	#1
 					//+ " AND l.M_Warehouse_ID=?"
 					+ " AND s.M_Locator_ID=?" //+ " AND l.M_Locator_ID=?"
 					+ " AND s.M_AttributeSetInstance_ID<>?"

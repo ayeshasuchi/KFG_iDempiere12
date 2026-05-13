@@ -1,0 +1,137 @@
+/**********************************************************************
+* This file is part of iDempiere ERP Open Source                      *
+* http://www.idempiere.org                                            *
+*                                                                     *
+* Copyright (C) Contributors                                          *
+*                                                                     *
+* This program is free software; you can redistribute it and/or       *
+* modify it under the terms of the GNU General Public License         *
+* as published by the Free Software Foundation; either version 2      *
+* of the License, or (at your option) any later version.              *
+*                                                                     *
+* This program is distributed in the hope that it will be useful,     *
+* but WITHOUT ANY WARRANTY; without even the implied warranty of      *
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the        *
+* GNU General Public License for more details.                        *
+*                                                                     *
+* You should have received a copy of the GNU General Public License   *
+* along with this program; if not, write to the Free Software         *
+* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,          *
+* MA 02110-1301, USA.                                                 *
+*                                                                     *
+* Contributors:                                                       *
+* - Carlos Ruiz - globalqss                                           *
+**********************************************************************/
+
+package org.sysnova.factories;
+
+import java.sql.ResultSet;
+
+import org.adempiere.base.IModelFactory;
+import org.compiere.model.PO;
+import org.compiere.util.Env;
+
+import org.sysnova.model.MAllocationHdrExt;
+import org.sysnova.model.MAlternateProductBOM;
+import org.sysnova.model.MAnalysis;
+import org.sysnova.model.MBankStatementLineExt;
+import org.sysnova.model.MBatchnumgeneration;
+import org.sysnova.model.MBillChecking;
+import org.sysnova.model.MBillCheckOrg;
+import org.sysnova.model.MBPartnerExt;
+import org.sysnova.model.MBPartnerTerms;
+import org.sysnova.model.MBPBankAccountExt;
+import org.sysnova.model.MBpGrDiscounts;
+import org.sysnova.model.MBusinessPartnerInfo;
+import org.sysnova.model.MCashLineExt;
+import org.sysnova.model.MClientExt;
+import org.sysnova.model.MDiscountSchemaExt;
+import org.sysnova.model.MFlockPerformance;
+import org.sysnova.model.MFreightOrder;
+import org.sysnova.model.MFreightOrderLine;
+import org.sysnova.model.MHRAttendance;
+import org.sysnova.model.MHRAttribute;
+import org.sysnova.model.MHRConcept;
+import org.sysnova.model.MHRDepartment;
+import org.sysnova.model.MHREmployee;
+import org.sysnova.model.MHRHistory;
+import org.sysnova.model.MHRMovement;
+import org.sysnova.model.MHRPayroll;
+import org.sysnova.model.MHRPayrollConcept;
+import org.sysnova.model.MHRPerformanceEvaluation;
+import org.sysnova.model.MHRProcess;
+import org.sysnova.model.MHRRecruitmentRequisition;
+import org.sysnova.model.MHRYear;
+import org.sysnova.model.MICComplianceIssues;
+import org.sysnova.model.MICFireExtinguisher;
+import org.sysnova.model.MICFireExtinguisherItems;
+import org.sysnova.model.MICFireFighting;
+import org.sysnova.model.MICFirstAid;
+import org.sysnova.model.MICGeneral;
+import org.sysnova.model.MICLicense;
+import org.sysnova.model.MICManpower;
+import org.sysnova.model.MICRegulatoryRegisters;
+import org.sysnova.model.MImportBusinessPartner;
+import org.sysnova.model.MInLine;
+import org.sysnova.model.MInOutExt;
+import org.sysnova.model.MInOutLineExt;
+import org.sysnova.model.MInventoryLineExt;
+import org.sysnova.model.MInvoiceExt;
+import org.sysnova.model.MInvoiceLineExt;
+import org.sysnova.model.MJournalBatchExt;
+import org.sysnova.model.MLabTest;
+import org.sysnova.model.MLeaveApplication;
+import org.sysnova.model.MMatchInvExt;
+import org.sysnova.model.MMovementExt;
+import org.sysnova.model.MMPFRegistration;
+import org.sysnova.model.MMPJobStandardResource;
+import org.sysnova.model.MMPJobStandardTask;
+import org.sysnova.model.MMPMaintain;
+import org.sysnova.model.MMPMaintainResource;
+import org.sysnova.model.MMPMaintainTask;
+import org.sysnova.model.MMPOT;
+import org.sysnova.model.MMPOTResource;
+import org.sysnova.model.MMPOTTask;
+import org.sysnova.model.MMPPrognosis;
+import org.sysnova.model.MOrderExt;
+import org.sysnova.model.MOrderLineExt;
+import org.sysnova.model.MPaymentExt;
+import org.sysnova.model.MPGenerateOT;
+import org.sysnova.model.MPRequestOT;
+import org.sysnova.model.MProductionExt;
+import org.sysnova.model.MProjectExt;
+import org.sysnova.model.MProjectLineExt;
+import org.sysnova.model.MProjectPhaseExt;
+import org.sysnova.model.MProjectTaskExt;
+import org.sysnova.model.MPurchaseBillSubmission;
+import org.sysnova.model.MRequisitionExt;
+import org.sysnova.model.MRfQResponseLineExt;
+import org.sysnova.model.MRunIngredient;
+import org.sysnova.model.MSampleRegistration;
+import org.sysnova.model.MSupplier;
+import org.sysnova.model.MTripExpence;
+import org.sysnova.model.MVehicleKplTransaction;
+import org.sysnova.model.TCustomerAssignmentExt;
+import org.sysnova.model.TSupervisorAssignmentExt;
+
+public class ModelFactory implements IModelFactory {
+
+	@Override
+	public Class<?> getClass(String tableName) {
+		if (MBPBankAccountExt.Table_Name.equals(tableName)) return MBPBankAccountExt.class;		
+ 		return null;
+	}
+
+	@Override
+	public PO getPO(String tableName, int Record_ID, String trxName) {
+		if (MBPBankAccountExt.Table_Name.equals(tableName)) return new MBPBankAccountExt(Env.getCtx(), Record_ID, trxName);		
+		return null;
+	}
+
+	@Override
+	public PO getPO(String tableName, ResultSet rs, String trxName) {
+		if (MBPBankAccountExt.Table_Name.equals(tableName)) return new MBPBankAccountExt(Env.getCtx(), rs, trxName);	
+		return null;
+	}
+
+}

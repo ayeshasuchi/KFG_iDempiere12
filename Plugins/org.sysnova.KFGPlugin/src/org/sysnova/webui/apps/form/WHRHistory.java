@@ -47,7 +47,6 @@ import org.compiere.util.Trx;
 import org.sysnova.model.MHRAttendance;
 import org.sysnova.model.MHREmployee;
 import org.sysnova.model.X_HR_Attendance;
-import org.eevolution.model.X_HR_Employee;
 import org.sysnova.model.X_HR_History;
 import org.sysnova.model.X_HR_Leave;
 
@@ -1584,7 +1583,7 @@ public class WHRHistory extends HRHistory implements IFormController, EventListe
 		String leaveType="";
 		
 		
-		X_HR_Employee emp = new X_HR_Employee(Env.getCtx(),HR_Employee_ID,get_TrxName());
+		MHREmployee emp = new MHREmployee(Env.getCtx(),HR_Employee_ID,get_TrxName());
 		String givenMovementList_msg="<b><font size=1>Confirm Leave.</font></b>";
 				
 		

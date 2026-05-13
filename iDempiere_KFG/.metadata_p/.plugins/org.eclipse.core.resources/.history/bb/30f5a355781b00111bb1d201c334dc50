@@ -1,0 +1,46 @@
+package org.sysnova.factories;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.adempiere.base.IColumnCallout;
+import org.adempiere.base.IColumnCalloutFactory;
+import org.compiere.model.MAssetTransfer;
+import org.compiere.model.MRequisition;
+import org.sysnova.callout.CalloutA_Asset_TransferExt;
+import org.sysnova.callout.CalloutAnalysis11;
+import org.sysnova.callout.CalloutAssetMPLog;
+import org.sysnova.callout.CalloutDepartment;
+import org.sysnova.callout.CalloutDisciplinaryRecord;
+import org.sysnova.callout.CalloutDriverTest;
+import org.sysnova.callout.CalloutEvaluation;
+import org.sysnova.callout.CalloutEvaluationKPI;
+import org.sysnova.callout.CalloutExitInterview;
+import org.sysnova.callout.CalloutFinalSattlement;
+import org.sysnova.callout.CalloutHRConfirmation;
+import org.sysnova.callout.CalloutInvoiceExt;
+import org.sysnova.callout.CalloutLoanApplication;
+import org.sysnova.callout.CalloutMedicalBill;
+import org.sysnova.callout.CalloutPayroll;
+import org.sysnova.callout.CalloutRequisitionExt;
+import org.sysnova.callout.CalloutSampleReg;
+import org.sysnova.model.MHRDepartment;
+import org.sysnova.model.X_LT_Analysis;
+import org.sysnova.model.X_LT_AnalysisLine;
+ 
+
+public class CalloutFactory implements IColumnCalloutFactory {
+
+	@Override
+	public IColumnCallout[] getColumnCallouts(String tableName, String columnName) {
+		List<IColumnCallout> list = new ArrayList<IColumnCallout>();
+		
+		if (tableName.equalsIgnoreCase(MAssetTransfer.Table_Name) ) {
+			list.add(new CalloutA_Asset_TransferExt());
+		}
+		 
+		
+		return list != null ? list.toArray(new IColumnCallout[0]) : new IColumnCallout[0];
+	}
+
+}

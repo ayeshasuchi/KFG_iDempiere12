@@ -1,0 +1,21 @@
+package org.sysnova.model;
+
+import java.sql.ResultSet;
+import java.util.Properties;
+
+import org.compiere.model.MRfQLine;
+
+public class MRfQLineExt extends MRfQLine{
+
+	public MRfQLineExt(Properties ctx, int C_RfQLine_ID, String trxName) {
+		super(ctx, C_RfQLine_ID, trxName);
+		// TODO Auto-generated constructor stub
+	}
+
+	public MRfQLineExt(Properties ctx, ResultSet rs, String trxName) {
+		super(ctx, rs, trxName);
+		// TODO Auto-generated constructor stub
+	}
+
+	
+}
