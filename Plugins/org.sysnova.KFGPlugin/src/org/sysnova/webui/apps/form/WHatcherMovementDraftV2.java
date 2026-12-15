@@ -69,7 +69,7 @@ import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
- 
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
@@ -78,6 +78,7 @@ import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
+import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 //import org.compiere.grid.ed.VPAttribute1;
 import org.compiere.model.GridField;
@@ -153,7 +154,7 @@ public class WHatcherMovementDraftV2 extends EggMovement2
 	private VerticalBox selectionPanel = new VerticalBox();
 
 	private Label orgLabel = new Label();
-	private WEditor orgField;
+	private WTableDirEditor orgField;
 	private Label locatorLabel = new Label();
 	private Label wareHouseLabel = new Label();
 
@@ -169,7 +170,9 @@ public class WHatcherMovementDraftV2 extends EggMovement2
 	MAttributeInstance mAttributeInstance = null;
 	int M_AttributeSetInstance_ID = 0;
 	/** List of all m_attributesetInsList */
- 
+	private ArrayList<WPAttributeEditor1> m_attributesetInsList = new ArrayList<WPAttributeEditor1>();
+	WPAttributeEditor1 productAttribute = null;
+
 	GridField m_gridField = null;
 	//////////////////////////////////////////////
 	private int AD_Org_ID = 0;
@@ -284,6 +287,8 @@ public class WHatcherMovementDraftV2 extends EggMovement2
 			}
 			// Center
 			createMainPanel();
+			//
+			ZKUpdateUtil.setWidth(orgField.getComponent(), "100%");
 			confirmPanel.addActionListener(Events.ON_CLICK, this);
 		} catch (Exception e) {
 			log.log(Level.SEVERE, "", e);
@@ -774,7 +779,8 @@ public class WHatcherMovementDraftV2 extends EggMovement2
 		m_CrackedQtyList.clear();
 		m_DamagedQtyList.clear();
 		m_AppExpectaionList.clear();
- 		summaryMap.clear();
+		m_attributesetInsList.clear(); // my codde 28 aug aded this line
+		summaryMap.clear();
 
 		productIDList.clear();// 20 June 09
 		attibuteSetInstanceIDList.clear();// 20 June 09
@@ -1231,6 +1237,15 @@ public class WHatcherMovementDraftV2 extends EggMovement2
 						+ " and t.isprocessed ='Y'  and t.isactive ='Y'  "+ "" + eggGradeQueryExt
 						+ " and t.setter_ID ='"+M_Locator_ID
 						+ "' and (coalesce(MovementQty,0)-coalesce(usagequantity,0))>0 "
+						 + "   AND EXISTS ( "
+			        + "       SELECT 1 "
+			        + "       FROM M_StorageOnHand soh "
+			        + "       WHERE soh.M_Product_ID = t.M_Product_ID "
+			        + "         AND soh.M_Locator_ID = " + M_Locator_ID
+			        + "         AND soh.M_AttributeSetInstance_ID = t.M_AttributeSetInstance_ID "
+			        + "         AND soh.IsActive = 'Y' "
+			        + "         AND soh.QtyOnHand > 0 "
+			        + "   ) "
 						+ " order by t_date,(p.Value),split_part(asi.description,'_',1),split_part(asi.description,'_',3) "
 						+ "");
 
@@ -1343,6 +1358,15 @@ public class WHatcherMovementDraftV2 extends EggMovement2
 			+ " and t.isprocessed ='Y'  and t.isactive ='Y'  "
 			+ " and t.setter_ID ='"+M_Locator_ID
 			+ "' and (coalesce(MovementQty,0)-coalesce(usagequantity,0))>0 "
+			 + "   AND EXISTS ( "
+			        + "       SELECT 1 "
+			        + "       FROM M_StorageOnHand soh "
+			        + "       WHERE soh.M_Product_ID = t.M_Product_ID "
+			        + "         AND soh.M_Locator_ID = " + M_Locator_ID
+			        + "         AND soh.M_AttributeSetInstance_ID = t.M_AttributeSetInstance_ID "
+			        + "         AND soh.IsActive = 'Y' "
+			        + "         AND soh.QtyOnHand > 0 "
+			        + "   ) "
 			+ " order by t_date,(p.Value),split_part(asi.description,'_',1),split_part(asi.description,'_',3) "
 			+ "");
 
@@ -2491,7 +2515,7 @@ public class WHatcherMovementDraftV2 extends EggMovement2
 					{
 						trx.commit();
 						isSave = true;
-						info = "<font color=red>Data Saved Successfully</font>";
+						info = "<font color=green>Data Saved Successfully</font>";
 
 					} else {
 						System.out.println("Hatcher Movement is not saved.");

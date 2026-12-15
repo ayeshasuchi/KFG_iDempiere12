@@ -70,7 +70,7 @@ public class WVehicleBooking extends Analysis implements IFormController, EventL
 	Trx trx = null;
 
 	Properties ctx = Env.getCtx();
-	String trxName = "WVisitorManagement"; // 18 Nov 09
+	String trxName = "WVehicleBooking"; // 18 Nov 09
 
 	private String info = "";
 	Panel parameterPanel = new Panel();
@@ -145,14 +145,41 @@ public class WVehicleBooking extends Analysis implements IFormController, EventL
 		String empID = "";
 		String empEmail = "";
 		//
-		String sql = ""
-				+ "Select emp.value,emp.name, job.name as desig, dept.name as dept"
-				+ " , (Select name from ad_org where ad_org_id=emp.ad_org_id) org"
-				+ " , emp.email "
- 				+ " from 	hr_employee emp  "
-				+ " join hr_job as job on (emp.hr_job_id = job.hr_job_id) "
-				+ " join HR_Department as dept on (dept.HR_Department_ID =emp.HR_Department_ID) "
-				+ " where emp.isactive ='Y' and emp.ad_client_id = " + AD_Client_ID + " and emp.C_BPartner_ID=" + usr.getC_BPartner_ID()
+		/*
+		 * String sql = "" +
+		 * "Select emp.value,emp.name, job.name as desig, dept.name as dept" +
+		 * " , (Select name from ad_org where ad_org_id=emp.ad_org_id) org" +
+		 * " , emp.email " + " from 	hr_employee emp  " +
+		 * " join hr_job as job on (emp.hr_job_id = job.hr_job_id) " +
+		 * " join HR_Department as dept on (dept.HR_Department_ID =emp.HR_Department_ID) "
+		 * + " where emp.isactive ='Y' and emp.ad_client_id = " + AD_Client_ID +
+		 * " and emp.C_BPartner_ID=" + usr.getC_BPartner_ID()
+		 */
+		
+		String sql = "WITH RECURSIVE emp_data AS ("
+		        + " SELECT emp.value, emp.name, emp.hr_job_id, emp.hr_department_id, emp.ad_org_id, emp.email"
+		        + " FROM hr_employee emp"
+		        + " WHERE emp.isactive = 'Y'"
+		        + " AND emp.ad_client_id = " + AD_Client_ID
+		        + " AND emp.c_bpartner_id = " + usr.getC_BPartner_ID()
+		        + "), dept_tree AS ("
+		        + " SELECT d.hr_department_id, d.hr_department_parent_id, d.name, d.name::text AS dept_path"
+		        + " FROM hr_department d"
+		        + " JOIN emp_data e ON e.hr_department_id = d.hr_department_id"
+		        + " UNION ALL"
+		        + " SELECT p.hr_department_id, p.hr_department_parent_id, p.name,"
+		        + " p.name || ' / ' || dt.dept_path"
+		        + " FROM hr_department p"
+		        + " JOIN dept_tree dt ON p.hr_department_id = dt.hr_department_parent_id"
+		        + ")"
+		        + " SELECT e.value, e.name, job.name AS desig,"
+		        + " MAX(CASE WHEN dt.hr_department_parent_id IS NULL THEN dt.dept_path END) AS dept,"
+		        + " (SELECT name FROM ad_org WHERE ad_org_id = e.ad_org_id) AS org,"
+		        + " e.email"
+		        + " FROM emp_data e"
+		        + " JOIN hr_job job ON e.hr_job_id = job.hr_job_id"
+		        + " JOIN dept_tree dt ON 1 = 1"
+		        + " GROUP BY e.value, e.name, job.name, e.ad_org_id, e.email";
 				;
 		System.out.println("sql ::: " + sql);
 		try {
@@ -199,8 +226,8 @@ public class WVehicleBooking extends Analysis implements IFormController, EventL
 		}
 
 		String encryptedJson = encrypt(encodedJson);
- 		//mapLink = "http://172.16.9.132:3000/requisition?json=" + encryptedJson ; //encodedJson;
- 		mapLink = "http://172.16.253.204:3000/requisition?json=" + encryptedJson;
+ 		//mapLink = "http://172.16.9.132:3000/requisition?json=" + encryptedJson ; //Mehvish Rahman Ukasha Server;
+ 		mapLink = "http://172.16.253.204:3000/requisition?json=" + encryptedJson;//Live server
 		System.out.println("Encoded URL:\n" + mapLink);
 
 		A link = new A("Click for Vehicle Booking" );

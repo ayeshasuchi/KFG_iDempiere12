@@ -181,67 +181,75 @@ public class MPaymentExt extends MPayment {
 	private final String URL = "jdbc:postgresql://172.16.253.1:5432/sms"; // JEnoki Server
 
 	public int sendConfirmationSMS() throws SQLException {
-
-		String mobile_number = " ";
-		String type = "PRE";// payment Receipt
-		MActivity activity = new MActivity(getCtx(), getC_Activity_ID(), get_TrxName());
-		BigDecimal getTotal = getPayAmt().setScale(2, BigDecimal.ROUND_CEILING);
-
+		
+		String mobile_number=" ";
+		String type="PRE";//payment Receipt
+		MActivity activity= new MActivity(getCtx(), getC_Activity_ID(), get_TrxName());
+		BigDecimal getTotal=getPayAmt().setScale(2, BigDecimal.ROUND_CEILING);
+		
 		StringBuffer sql1 = new StringBuffer("");
 		sql1 = new StringBuffer("");
-		sql1.append("SELECT bpl.Phone " + " FROM " + " C_BPartner_Location bpl " + " WHERE bpl.C_BPartner_ID="
-				+ getC_BPartner_ID()
-				+ " AND bpl.IsActive='Y' AND bpl.Phone IS NOT NULL AND bpl.Phone LIKE '+8801%' AND char_length(bpl.Phone) = 14 "
-				+ " AND bpl.AD_Client_ID = " + getAD_Client_ID() + " order by C_BPartner_Location_ID desc");
-
-		try {
-			PreparedStatement pstmt = DB.prepareStatement(sql1.toString(), null);
-			ResultSet rs = pstmt.executeQuery();
-			if (rs.next()) {
-				mobile_number = rs.getString(1);
-			}
+		sql1.append("SELECT bpl.Phone " +
+		" FROM " +
+		" C_BPartner_Location bpl " +
+		" WHERE bpl.C_BPartner_ID=" +getC_BPartner_ID()+
+		" AND bpl.IsActive='Y' AND bpl.Phone IS NOT NULL AND bpl.Phone LIKE '+8801%' AND char_length(bpl.Phone) = 14 " +
+		" AND bpl.AD_Client_ID = "+getAD_Client_ID()+" order by C_BPartner_Location_ID desc");
+		
+			try
+			{
+				PreparedStatement pstmt = DB.prepareStatement(sql1.toString(), null);
+				ResultSet rs = pstmt.executeQuery();
+				if (rs.next ())
+				{
+					mobile_number = rs.getString(1);
+				}
 			rs.close();
 			pstmt.close();
-		} catch (SQLException e) {
+		}
+		catch (SQLException e)
+		{
 			log.log(Level.SEVERE, sql1.toString(), e);
 		}
-		if (mobile_number.length() != 14) {
+		if(mobile_number.length()!=14){
 			return 0;
 		}
 
 		MBankAccount ba = MBankAccount.get(getCtx(), getC_BankAccount_ID());
-		String sms_text = "";
-		if (getC_Activity_ID() > 1)
-			sms_text = "Thank you for your payment(" + getDocumentNo() + ") of Tk. " + getTotal + " @Kazi Farms A/C "
-					+ ba.getBank().getName() + " " + ba.getAccountNo() + " for " + activity.getName();
+		String sms_text="";
+		if(getC_Activity_ID()>1)
+			sms_text="Thank you for your payment("+getDocumentNo()+") of Tk. "+getTotal+" @Kazi Farms A/C "+ba.getBank().getName()+" "+ba.getAccountNo()+" for " +activity.getName();
 		else
-			sms_text = "Thank you for your payment(" + getDocumentNo() + ") of Tk. " + getTotal + " @Kazi Farms A/C "
-					+ ba.getBank().getName() + " " + ba.getAccountNo();
-		java.sql.Connection myRemote = java.sql.DriverManager.getConnection(URL, "adempiere", "adempiere");
-		int table_ID = -1;
-		int totalInsertno = -1;
+			sms_text="Thank you for your payment("+getDocumentNo()+") of Tk. "+getTotal+" @Kazi Farms A/C "+ba.getBank().getName()+" "+ba.getAccountNo();
+		java.sql.Connection myRemote = java.sql.DriverManager.getConnection(URL,"adempiere","adempiere");
+		int table_ID=-1;
+		int totalInsertno=-1;
 		java.sql.Connection conn = null;
 		java.sql.Statement st = null;
-		try {
-			/*
-			 * String sql = "SELECT nextval('outbox_id_seq')";
-			 * 
-			 * java.sql.Statement stmt = myRemote.createStatement(); java.sql.ResultSet rset
-			 * = stmt.executeQuery(sql); while(rset.next()) { table_ID = rset.getInt(1); }
-			 * stmt=null; rset=null;
-			 */
-			if (myRemote != null) {
-				st = myRemote.createStatement();
-				String sql = "INSERT INTO outbox (\"number\",\"text\",\"insertdate\",\"type\") " + "VALUES ('"
-						+ mobile_number + "','" + sms_text + "',TO_DATE('" + getDateAcct() + "','YYYY-MM-DD'),'" + type
-						+ "')";
-				if (st != null)
-					totalInsertno = st.executeUpdate(sql);
+		try
+		{
+		/*	String sql = "SELECT nextval('outbox_id_seq')";
+			
+			java.sql.Statement stmt = myRemote.createStatement();
+			java.sql.ResultSet rset = stmt.executeQuery(sql);
+			while(rset.next())
+			{
+				table_ID = rset.getInt(1);	
 			}
-		} catch (Exception e) {
+			stmt=null;
+			rset=null; */
+			if(myRemote != null) {
+				st = myRemote.createStatement();
+				String sql = "INSERT INTO outbox (\"number\",\"text\",\"insertdate\",\"type\") " +
+						"VALUES ('"+mobile_number+"','"+sms_text+"',TO_DATE('"+getDateAcct()+"','YYYY-MM-DD'),'"+type+"')";
+				if(st != null)
+					totalInsertno = st.executeUpdate(sql); 
+			}
+		}
+		catch (Exception e) {
 			// TODO: handle exception
 		}
-
+		
 		return totalInsertno;
 	}
 	// end Rifat

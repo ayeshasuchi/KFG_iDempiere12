@@ -24,6 +24,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Comparator;
@@ -62,12 +63,16 @@ import org.adempiere.webui.panel.StatusBarPanel;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
+import org.sysnova.webui.window.FDialog1;
 import org.sysnova.model.CBFCalculateFeedQty;
+import org.sysnova.model.CBFFeedScheduleQty;
+import org.sysnova.model.C_KFG_org_parameters;
 import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.I_AD_Org;
- import org.compiere.model.MAcctSchema;
+import org.sysnova.model.KfgDiscountCalc;
+import org.compiere.model.MAcctSchema;
 import org.compiere.model.MAttributeInstance;
 import org.compiere.model.MAttributeSet;
 import org.compiere.model.MAttributeSetInstance;
@@ -122,6 +127,7 @@ import org.zkoss.zul.Radiogroup;
 
 import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
+import org.adempiere.exceptions.AdempiereException;
 import org.adempiere.exceptions.DBException;
 import org.adempiere.util.Callback;
 
@@ -229,6 +235,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 	private Label totalW3Label = new Label("0");
 	private Label totalW4Label = new Label("0");
 	private Label totalW5Label = new Label("0");
+	private Label totalApprovedQtyLabel = new Label("0");
 	
 	BigDecimal totalQty = Env.ZERO;
 	BigDecimal totalW1 = Env.ZERO;
@@ -236,8 +243,16 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 	BigDecimal totalW3 = Env.ZERO;
 	BigDecimal totalW4 = Env.ZERO;
 	BigDecimal totalW5 = Env.ZERO;
+	BigDecimal totalApprovedQty = Env.ZERO;
 	//
+	Button searchBtn = new Button("Search");
 
+	boolean isBlockUpdate = false;
+	
+	//
+	CBFFeedScheduleQty feedScheduleMethod = null; //@03Aug2026@ resolves Starter/Grower/Finisher products+qty from T_CBFFeedSchedule, no hardcoded feed codes
+
+	//
 	public WFeedForecastApprovalV2() {
 		log.info("");
 		Env.setContext(Env.getCtx(), m_WindowNo, "", "");
@@ -248,7 +263,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 			createSelectionPanel();
 			createMainPanel();
 
-			addProductPanel(true);
+			//addProductPanel(true);
 
 			confirmPanel.addActionListener(Events.ON_CLICK, this);
 		} catch (Exception e) {
@@ -362,13 +377,17 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 				// request data
 				for (int i = 0; i < 5; i++) {
 					// cbf bird data
-					t = new Label("Week " + (i + 1)+"  (MT)");
+					t = new Label("Week " + (i + 1) + "  (MT)");
 					h_ProductColRow.appendCellChild(t.rightAlign(), 3);
 					t.setStyle("font-weight:bold;color: blue;");
 				}
 			}
 			//
 			t = new Label("Request Qty (MT)");
+			h_ProductColRow.appendCellChild(t, 3);
+			t.setStyle("font-weight:bold;color: blue;");
+			
+			t = new Label("Approved Qty (MT)");
 			h_ProductColRow.appendCellChild(t, 3);
 			t.setStyle("font-weight:bold;color: blue;");
 
@@ -398,14 +417,14 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 						style.append("background-color:#f4edef;");
 					// apply once
 					cbf_qtyField.setStyle(style.toString());
-					
-					if(i == 4 && isHide5th) {
+
+					if (i == 4 && isHide5th) {
 						cbf_qtyField.setEnabled(false);
 					}
 				}
 
 				t = new Label("");
-				cbf_ProductColRow.appendCellChild(t, 13);
+				cbf_ProductColRow.appendCellChild(t, 16);
 			}
 
 			clearTotalLine();
@@ -463,6 +482,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 		totalW3 = Env.ZERO;
 		totalW4 = Env.ZERO;
 		totalW5 = Env.ZERO;
+		totalApprovedQty = Env.ZERO; 
 	}
 
 	private void addTotalLine() {// ================= TOTAL ROW =================
@@ -486,25 +506,28 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 		// Week totals (if CBF)
 		if (isCBF) {
 
-		    totalW1Label.setStyle("color:blue;font-weight:bold;text-align:right;");
-		    totalRow.appendCellChild(totalW1Label, 3);
+			totalW1Label.setStyle("color:blue;font-weight:bold;text-align:right;");
+			totalRow.appendCellChild(totalW1Label, 3);
 
-		    totalW2Label.setStyle("color:blue;font-weight:bold;text-align:right;");
-		    totalRow.appendCellChild(totalW2Label, 3);
+			totalW2Label.setStyle("color:blue;font-weight:bold;text-align:right;");
+			totalRow.appendCellChild(totalW2Label, 3);
 
-		    totalW3Label.setStyle("color:blue;font-weight:bold;text-align:right;");
-		    totalRow.appendCellChild(totalW3Label, 3);
+			totalW3Label.setStyle("color:blue;font-weight:bold;text-align:right;");
+			totalRow.appendCellChild(totalW3Label, 3);
 
-		    totalW4Label.setStyle("color:blue;font-weight:bold;text-align:right;");
-		    totalRow.appendCellChild(totalW4Label, 3);
+			totalW4Label.setStyle("color:blue;font-weight:bold;text-align:right;");
+			totalRow.appendCellChild(totalW4Label, 3);
 
-		    totalW5Label.setStyle("color:blue;font-weight:bold;text-align:right;");
-		    totalRow.appendCellChild(totalW5Label, 3);
+			totalW5Label.setStyle("color:blue;font-weight:bold;text-align:right;");
+			totalRow.appendCellChild(totalW5Label, 3);
 		}
 
 		// Main Qty total
 		totalQtyLabel.setStyle("color:blue;font-weight:bold;text-align:right;");
 		totalRow.appendCellChild(totalQtyLabel, 3);
+		
+		totalApprovedQtyLabel.setStyle("color:blue;font-weight:bold;text-align:right;");
+		totalRow.appendCellChild(totalApprovedQtyLabel, 3);
 
 		// FeedMill empty
 		totalRow.appendCellChild(new Label(""), 5);
@@ -514,14 +537,14 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 
 		// last empty cell
 		totalRow.appendCellChild(new Label(""), 3);
-		
-		
+
 		totalQtyLabel.setValue(totalQty.toString());
 	    totalW1Label.setValue(totalW1.toString());
 	    totalW2Label.setValue(totalW2.toString());
 	    totalW3Label.setValue(totalW3.toString());
 	    totalW4Label.setValue(totalW4.toString());
 	    totalW5Label.setValue(totalW5.toString());
+	    totalApprovedQtyLabel.setValue(totalApprovedQty.toString());
 	}
 
 	int rowCnt = 0;
@@ -545,7 +568,8 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 			Textbox week3qtyField = (Textbox) qtyListByProductln.get(8);
 			Textbox week4qtyField = (Textbox) qtyListByProductln.get(9);
 			Textbox week5qtyField = (Textbox) qtyListByProductln.get(10);
-
+			//
+			Textbox approved_qtyField = (Textbox) qtyListByProductln.get(12);
 			//
 			ProductColRow = ProductRows.newRow();
 			if (rowCnt % 2 == 0)
@@ -584,7 +608,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 
 				ProductColRow.appendCellChild(week5qtyField, 3);
 				ZKUpdateUtil.setWidth(week5qtyField, "100%");
-				
+
 				//
 				week1qtyField.addEventListener(Events.ON_CHANGE, this);
 				week2qtyField.addEventListener(Events.ON_CHANGE, this);
@@ -596,7 +620,14 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 
 			ProductColRow.appendCellChild(qtyField, 3);
 			ZKUpdateUtil.setWidth(qtyField, "100%");
-
+			qtyField.addEventListener(Events.ON_CHANGE, this);
+			//
+			ProductColRow.appendCellChild(approved_qtyField, 3);
+			ZKUpdateUtil.setWidth(approved_qtyField, "100%");
+			approved_qtyField.addEventListener(Events.ON_CHANGE, this);
+			approved_qtyField.setReadonly(true);
+			//
+			
 			ProductColRow.appendCellChild(feedMillField, 5);
 			ZKUpdateUtil.setWidth(feedMillField, "100%");
 
@@ -641,7 +672,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 
 				if (feedReq.isWaitingForVetting()) {
 					style.append("color: #CC5500;");
-					lockFields = true;					
+					//lockFields = true;
 					isShowNote = true;
 				}
 			}
@@ -653,10 +684,12 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 			week3qtyField.setStyle(style.toString());
 			week4qtyField.setStyle(style.toString());
 			week5qtyField.setStyle(style.toString());
+			
+			approved_qtyField.setStyle(style.toString());
 			//
 			// ================= Readonly / Disable =================
 			// Business rule: all qty fields are readonly
-			qtyField.setReadonly(true);					
+			qtyField.setReadonly(true);
 			week1qtyField.setReadonly(true);
 			week2qtyField.setReadonly(true);
 			week3qtyField.setReadonly(true);
@@ -665,38 +698,93 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 			feedMillField.setEnabled(false);
 
 			/*
-			// Extra lock when waiting for vetting
-			if (lockFields) {
+			 * // Extra lock when waiting for vetting if (lockFields) {
+			 * feedMillField.setEnabled(false); cb.setEnabled(false); }
+			 */
+			if (lockFields || (isBlockUpdate)) {
 			    feedMillField.setEnabled(false);
 			    cb.setEnabled(false);
+			    
+			    if(isBlockUpdate) {
+			    	addbtn.setEnabled(false);
+			    }
 			}
-			*/
-			
 			//
 			rowCnt++;
 
 			try {
 			    if (qtyField.getValue() != null && !qtyField.getValue().isEmpty())
 			        totalQty = totalQty.add(new BigDecimal(qtyField.getValue()));
-
+			    if (approved_qtyField.getValue() != null && !approved_qtyField.getValue().isEmpty())
+			    	totalApprovedQty = totalApprovedQty.add(new BigDecimal(approved_qtyField.getValue()));
 			    if (isCBF) {
 			        if (!week1qtyField.getValue().isEmpty())
 			            totalW1 = totalW1.add(new BigDecimal(week1qtyField.getValue()));
 
-			        if (!week2qtyField.getValue().isEmpty())
-			            totalW2 = totalW2.add(new BigDecimal(week2qtyField.getValue()));
+					if (!week2qtyField.getValue().isEmpty())
+						totalW2 = totalW2.add(new BigDecimal(week2qtyField.getValue()));
 
-			        if (!week3qtyField.getValue().isEmpty())
-			            totalW3 = totalW3.add(new BigDecimal(week3qtyField.getValue()));
+					if (!week3qtyField.getValue().isEmpty())
+						totalW3 = totalW3.add(new BigDecimal(week3qtyField.getValue()));
 
-			        if (!week4qtyField.getValue().isEmpty())
-			            totalW4 = totalW4.add(new BigDecimal(week4qtyField.getValue()));
+					if (!week4qtyField.getValue().isEmpty())
+						totalW4 = totalW4.add(new BigDecimal(week4qtyField.getValue()));
 
-			        if (!week5qtyField.getValue().isEmpty())
-			            totalW5 = totalW5.add(new BigDecimal(week5qtyField.getValue()));
-			    }
+					if (!week5qtyField.getValue().isEmpty())
+						totalW5 = totalW5.add(new BigDecimal(week5qtyField.getValue()));
+				}
 			} catch (Exception e) {
-			    // ignore invalid numbers
+				// ignore invalid numbers
+			}
+			
+			//till next month record will be blocked if approved.
+			if (T_FeedRequest_ID > 0) {
+				X_T_FeedRequest feedReq = new X_T_FeedRequest(Env.getCtx(), T_FeedRequest_ID, null);
+				MPeriod pr = new MPeriod(Env.getCtx(), feedReq.getC_Period_ID(), null);
+				// ================= Block Until End of Next Month =================
+				if (feedReq != null && feedReq.isApproved()) {
+
+				    Timestamp reqDate = pr.getEndDate(); // use actual field
+
+				    if (reqDate != null) {
+
+				        LocalDate today = LocalDate.now();
+				        LocalDate checkingDate = pr.getStartDate().toLocalDateTime().toLocalDate();
+				        
+				        /*
+				         * mail: Regarding not updated ERP Feed demand Forecast for the month October'26 of hybrid farm.
+				         * Dear Rifat,
+								Temporarily allow revision of forecast data only for the next month and onward.
+								Users will not be allowed to update forecast data for the previous or current month.
+								Ayesha@03Sep2026@ 
+				         */
+				        LocalDate blockUntilDate = today
+				                .withDayOfMonth(1)
+				                .plusMonths(1) //.plusMonths(2)
+				                .minusDays(1);
+
+				        // Block till next month ends
+				        if (!checkingDate.isAfter(blockUntilDate)) {
+
+				            lockFields = true;
+				            isBlockUpdate = true;
+
+				            cb.setEnabled(false);
+				            feedMillField.setEnabled(false);
+
+				            qtyField.setReadonly(true);
+				            week1qtyField.setReadonly(true);
+				            week2qtyField.setReadonly(true);
+				            week3qtyField.setReadonly(true);
+				            week4qtyField.setReadonly(true);
+				            week5qtyField.setReadonly(true);
+
+				            approved_qtyField.setReadonly(true);
+
+				            style.append("border:2px solid red;");
+				        }
+				    }
+				}
 			}
 		}
 	}
@@ -730,7 +818,8 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 					T_FeedRequest_ID = rs.getInt(1);
 					Textbox qtyField = new Textbox(); // calculator take more space
 					Textbox current_qtyField = new Textbox();
-
+					Textbox approved_qtyField = new Textbox(); // calculator take more space
+					
 					Listbox feedMillField = new Listbox();
 					feedMillField.setRows(1);
 					feedMillField.setMold("select");
@@ -740,8 +829,10 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 					}
 					//
 					X_T_FeedRequest feedReq = new X_T_FeedRequest(Env.getCtx(), T_FeedRequest_ID, get_TrxName());
-					qtyField.setValue("" + feedReq.getTargetQty());
-					current_qtyField.setValue("" + feedReq.getTargetQty());
+					qtyField.setValue("" + feedReq.getRequest_Qty());
+					current_qtyField.setValue("" + feedReq.getRequest_Qty());
+					approved_qtyField.setValue("" + feedReq.getApprovedQty());
+					//
 					if (feedReq.getAD_OrgTo_ID() > 0) {						
 						for (int k = 0; k < feedMillField.getItemCount(); k++) {
 							ListItem listitem = feedMillField.getItemAtIndex(k);
@@ -788,7 +879,9 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 					qtyField.setValue("" + feedReq.getWeek5Qty());
 					line.add(qtyField); // 10
 
-					line.add("Y"); //11
+					line.add("Y"); // 11
+					//
+					line.add(approved_qtyField ); //12
 					//
 					qtyListByProduct.add(line);
 				}
@@ -805,6 +898,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 
 				Textbox qtyField = new Textbox(); // calculator take more space
 				Textbox current_qtyField = new Textbox();
+				Textbox approved_qtyField = new Textbox();
 				
 				Listbox feedMillField = new Listbox();
 				feedMillField.setRows(1);
@@ -842,6 +936,8 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 				line.add(qtyField); // 10
 				//
 				line.add("Y"); //11
+				//
+				line.add(approved_qtyField ); //12
 				//
 				qtyListByProduct.add(line);
 			}
@@ -972,29 +1068,35 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 	 * 
 	 * @throws Exception if Lookups cannot be initialized
 	 */
- 	KeyNamePair[] feedMillKeyNamePair = null;
+	KeyNamePair[] feedMillKeyNamePair = null;
+
 	private void dynParameter() throws Exception {
 		Properties ctx = Env.getCtx();
 		AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
-
+		//
+		Env.setContext(Env.getCtx(), m_WindowNo, "periodID", period_ID);
+		//
 		String ValidationCode = "AD_Org.AD_Org_ID in"
-				+ " (  select tfr.AD_Org_ID from T_FeedRequest tfr where tfr.IsWaitingForVetting ='Y' " + " )"
-				+ " and AD_Org.AD_Org_ID in" + " (  select aoi.AD_Org_ID from AD_OrgInfo aoi where aoi.type = '@type@' "
-				+ " )" + " ";
+				+ " (  select tfr.AD_Org_ID from T_FeedRequest tfr where tfr.IsWaitingForVetting ='Y' "
+				+ " and ( case when coalesce(@periodID@,0) > 0 then tfr.C_Period_ID = @periodID@ else true end )" + " )"
+				+ " and AD_Org.AD_Org_ID in  (  select aoi.AD_Org_ID from AD_OrgInfo aoi where aoi.type = '@type@' "
+				+ " )" + ""
+
+				+ " ";
 
 		MLookup orgL = MLookupFactory.get(Env.getCtx(), m_WindowNo, 2163, DisplayType.TableDir,
 				Env.getLanguage(Env.getCtx()), "AD_Org_ID", 0, false, ValidationCode);
 		login_orgField = new WTableDirEditor("AD_Org_ID", false, false, true, orgL);
 		login_orgField.addValueChangeListener(this);
 
-		
 		// Date set to Login Date
 		dateField.setValue(Env.getContextAsDate(Env.getCtx(), "#Date"));
 		//
-		feedmethod = new CBFCalculateFeedQty();
+		//feedmethod = new CBFCalculateFeedQty();
+		feedScheduleMethod = new CBFFeedScheduleQty(); //@03Aug2026@
 		
 		feedMillKeyNamePair = getfeedMill();
-		
+
 		//
 	} // dynParameter
 
@@ -1037,13 +1139,6 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 		typeField.addEventListener(Events.ON_SELECT, this);
 		ZKUpdateUtil.setWidth(typeField, "100%");
 		//
-		login_orgLabel.setStyle("font-weight:bold; color: blue;");
-		row1.appendCellChild(login_orgLabel, 1);
-		row1.appendCellChild(login_orgField.getComponent(), 3);
-		// orgField.setValue(AD_Org_ID);
-		ZKUpdateUtil.setWidth(login_orgField.getComponent(), "100%");
-		login_orgField.addValueChangeListener(this);
-		//
 		KeyNamePair[] periodKeyNamePair = getPeriod();
 		periodField.setRows(1);
 		periodField.setMold("select");
@@ -1053,10 +1148,18 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 			periodField.appendItem(periodKeyNamePair[i].getName(), periodKeyNamePair[i]);
 		}
 		row1.appendCellChild(periodLabel, 1);
-		row1.appendCellChild(periodField, 3);
+		row1.appendCellChild(periodField, 2);
 		periodField.addEventListener(Events.ON_SELECT, this);
 		ZKUpdateUtil.setWidth(periodField, "100%");
 		periodLabel.setStyle("font-weight:bold; color: blue;");
+		//
+		login_orgLabel.setStyle("font-weight:bold; color: blue;");
+		row1.appendCellChild(login_orgLabel, 1);
+		row1.appendCellChild(login_orgField.getComponent(), 3);
+		// orgField.setValue(AD_Org_ID);
+		ZKUpdateUtil.setWidth(login_orgField.getComponent(), "100%");
+		login_orgField.addValueChangeListener(this);
+
 		//
 		row1.appendCellChild(prodCatLabel, 1);
 		prodCatLabel.setStyle("font-weight:bold; color: blue;");
@@ -1073,15 +1176,28 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 
 		}
 		//
+		row1.appendCellChild(searchBtn, 1);
+		searchBtn.addActionListener(this);
+		searchBtn.setStyle("align-items: center;\n" + "    background: #fee6e3;\n" + "    border: 2px solid #111;\n"
+				+ "    border-radius: 8px;\n" + "    box-sizing: border-box;\n"
+				// + " color: #111;\n"
+				+ "    color: blue;\n" + "    cursor: pointer;\n" + "    display: flex;\n" + "    font-weight:bold; font-size: 13px;\n"
+				+ "    font-family: Inter, sans-serif;\n" + "    justify-content: center;\n"
+				//+ "    line-height: 24px;\n" 
+				+ "    max-width: 100%;\n" + "    padding: 0 25px;\n"
+				+ "    position: relative;\n" + "    text-align: center;\n" + "    text-decoration: none;\n"
+				+ "    user-select: none;\n" + "    -webkit-user-select\n" + "Controls the appearance of selection.\n"
+				+ ": none;\n" + "    touch-action: manipulation;");
+		//
 		row1 = rows.newRow();
 		row1.setStyle("background-color: #eaf0ff");
 
 		Label t = new Label("From FeedMill");
 		t.setStyle("font-weight:bold; color: blue;");
 		row1.appendCellChild(t, 1);
-		//row1.appendCellChild(feedMill_orgField.getComponent(), 3);
-		//ZKUpdateUtil.setWidth(feedMill_orgField.getComponent(), "100%");
-		
+		// row1.appendCellChild(feedMill_orgField.getComponent(), 3);
+		// ZKUpdateUtil.setWidth(feedMill_orgField.getComponent(), "100%");
+
 		feedMill_orgField = new Listbox();
 		feedMill_orgField.setRows(1);
 		feedMill_orgField.setMold("select");
@@ -1092,10 +1208,9 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 		row1.appendCellChild(feedMill_orgField, 4);
 		ZKUpdateUtil.setWidth(feedMill_orgField, "100%");
 		feedMill_orgField.addActionListener(this);
-		
+
 		row1.appendCellChild(new Label(), 11);
-		
-		
+
 		// Date
 		Grid parameterLayout2 = new Grid();
 		parameterLayout2.setHeight("100%");
@@ -1129,23 +1244,26 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 	}
 
 	private KeyNamePair[] getfeedMill() {
-		String sql = "select AD_Org_ID , name\n"
-				+ " from AD_Org \n"
-				+ " where isactive ='Y' "
-				+ " and name like '%Feed Mill%'  "
-				+ " order by name " + " ";
+		String sql = "select AD_Org_ID , name\n" + " from AD_Org \n" + " where isactive ='Y' "
+				+ " and name like '%Feed Mill%'  " + " order by name " + " ";
 		return DB.getKeyNamePairs(sql, true);
 	}
-	
+
 	//
 	private KeyNamePair[] getPeriod() {
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 
+		String esql = "";
+		if (AD_Org_ID > 0) {
+			esql = esql + "  and tfr.AD_Org_ID = " + AD_Org_ID + " ";
+		}
+		if (type_ID > 0) {
+			MRefList rf = new MRefList(Env.getCtx(), type_ID, null);
+			esql = esql + "  and tfr.FeedReqType = '" + rf.getValue() + "' ";
+		}
 		String sql = " Select C_Period_ID,name from C_Period cp where isActive='Y'  and ad_client_id=" + AD_Client_ID
-		// + " and startdate::date >= '2025-01-01'::date and enddate::date <=
-		// '2025-12-31'::date "
 				+ "  and exists ( select 1 from T_FeedRequest tfr where  tfr.C_Period_ID = cp.C_Period_ID "
-				+ " and tfr.IsWaitingForVetting ='Y'  ) " + " order by C_year_ID,periodNo  ";
+				+ " and tfr.IsWaitingForVetting ='Y'  " + esql + ") " + " order by C_year_ID,periodNo  ";
 
 		return DB.getKeyNamePairs(sql, true);
 	}
@@ -1185,7 +1303,20 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 	 */
 	private KeyNamePair[] getProductCategory() {
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
-
+		//
+		String esql = "";
+		
+		if (AD_Org_ID > 0) {
+			esql = esql + "  and tfr.AD_Org_ID = " + AD_Org_ID + " ";
+		}
+		
+		if (type_ID > 0) {
+			MRefList rf = new MRefList(Env.getCtx(), type_ID, null);
+			esql = esql + "  and tfr.FeedReqType = '" + rf.getValue() + "' ";
+		}
+		
+		
+		//
 		String sql = "" + "SELECT M_Product_Category_ID,Name  FROM  M_Product_Category mpc " + "WHERE  AD_Client_ID="
 				+ AD_Client_ID + " AND IsActive = 'Y' " + "  and  m_product_category_id in(WITH RECURSIVE "
 				+ "				 included_m_product_category(m_product_category_id, m_product_category_parent_id) AS (  "
@@ -1199,8 +1330,8 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 				+ "						FROM included_m_product_category)" + "  and exists ( select 1 "
 				+ "					FROM  T_FeedRequest tfr "
 				+ " 				join M_product mp on (mp.M_product_ID = tfr.M_product_ID)"
-				+ "				 where  tfr.IsWaitingForVetting ='Y' and mp.M_Product_Category_ID =  mpc.M_Product_Category_ID  ) "
-				+ " " + "  ORDER BY Name";
+				+ "				 where  tfr.IsWaitingForVetting ='Y' " + esql
+				+ " and mp.M_Product_Category_ID =  mpc.M_Product_Category_ID  ) " + " " + "  ORDER BY Name";
 		// System.out.println("sql"+sql);
 		return DB.getKeyNamePairs(
 				MRole.getDefault().addAccessSQL(sql, "M_Product_Category", MRole.SQL_NOTQUALIFIED, MRole.SQL_RO), true);
@@ -1244,7 +1375,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 			cmd_selection(source);
 			enableOK();
 		} // JCheckBox or JRadioButton
-		//
+			//
 		else if (source == feedMill_orgField) {
 			usr_feedMill_ID = 0;
 			ListItem listitemproduct = feedMill_orgField.getSelectedItem();
@@ -1257,7 +1388,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 			}
 			updateFeedMill();
 		}
-		
+
 		else if (source == prodCatField) {
 			M_Product_Category_ID = 0;
 			ListItem listitemproduct = prodCatField.getSelectedItem();
@@ -1270,7 +1401,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 			}
 
 			clearViewPanel();
-			addProductData();
+			//addProductData();
 
 		} else if (source == periodField) {
 
@@ -1285,16 +1416,48 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 			}
 			// makePeriodList();
 			isHide5th = false;
-			if(period_ID > 0) {
-				MPeriod pr = new MPeriod(Env.getCtx(), period_ID, null);								
+			if (period_ID > 0) {
+				MPeriod pr = new MPeriod(Env.getCtx(), period_ID, null);
 				Calendar cal = Calendar.getInstance();
-				cal.set(cal.MONTH, pr.getPeriodNo()-1);
-		        int daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
-		        
-		        if(daysInMonth  == 28) {
-		        	isHide5th = true;
-		        }
-			}		
+				cal.set(cal.MONTH, pr.getPeriodNo() - 1);
+				int daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
+
+				if (daysInMonth == 28) {
+					isHide5th = true;
+				}
+				
+				// First day of the month after next month
+		        Calendar limit = Calendar.getInstance();
+		        limit.set(Calendar.DAY_OF_MONTH, 1);
+		        limit.set(Calendar.HOUR_OF_DAY, 0);
+		        limit.set(Calendar.MINUTE, 0);
+		        limit.set(Calendar.SECOND, 0);
+		        limit.set(Calendar.MILLISECOND, 0);
+		        /*
+		         * mail: Regarding not updated ERP Feed demand Forecast for the month October'26 of hybrid farm.
+		         * Dear Rifat,
+						Temporarily allow revision of forecast data only for the next month and onward.
+						Users will not be allowed to update forecast data for the previous or current month.
+						Ayesha@03Sep2026@ 
+		         */
+		        //limit.add(Calendar.MONTH, 2);
+		        limit.add(Calendar.MONTH, 1);
+
+		        Timestamp limitMonthStart = new Timestamp(limit.getTimeInMillis());
+
+		        // Period start date
+		        Timestamp periodStart = pr.getStartDate();
+
+		        // Block current month and next month (and all previous months)
+		        isBlockUpdate = periodStart.before(limitMonthStart);
+			}
+
+			//
+			Env.setContext(Env.getCtx(), m_WindowNo, "periodID", period_ID);
+			login_orgField.setValue(null);
+			AD_Org_ID = 0;
+			login_orgField.actionRefresh();
+			//
 			clearViewPanel();
 			addProductData();
 		} else if (source == typeField) {
@@ -1318,11 +1481,18 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 				}
 			}
 			//
-			login_orgField.setValue(null);
-			AD_Org_ID = 0;
-			login_orgField.actionRefresh();
 			//
-
+			AD_Org_ID = 0;
+			login_orgField.setValue(null);
+			//
+			//
+			period_ID = 0;
+			KeyNamePair[] periodKeyNamePair = getPeriod();
+			periodField.removeAllItems();
+			for (int i = 0; i < periodKeyNamePair.length; i++) {
+				periodField.appendItem(periodKeyNamePair[i].getName(), periodKeyNamePair[i]);
+			}
+			
 			addProductPanel(true);
 		} else if (source instanceof Button) {
 			String btnName = "";
@@ -1336,16 +1506,17 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 				SessionManager.getAppDesktop().closeActiveWindow();
 			} else if (btnName != null && btnName.equals("btnADD")) {
 				addExtraLineForSelectedProduct(btn);
+			}else if (source == searchBtn) {
+				addProductData();
 			}
 		} else if (vector_cbf_qtyList.contains(source)) {
 			int loc = vector_cbf_qtyList.indexOf(source);
 			updateCBFBirdFeedQtyAll(loc);
-			
+
 			recalculateTotals();
-		}
-		else if(source instanceof Textbox) {
-			if(isCBF) {
-				
+		} else if (source instanceof Textbox) {
+			if (isCBF) {
+
 				int foundloc = -1;
 				for (int i = 0; i < ProductDataList.size(); i++) {
 					Integer product_ID = (Integer) ProductDataList.get(i);
@@ -1363,46 +1534,46 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 						//
 						for (int l = 0; l < weekCount; l++) {
 							Textbox weekField = (Textbox) qtyListByProductln.get(weekStartIndex + l);
-							
-							if(weekField == source ) {
+
+							if (weekField == source) {
 								foundloc = j;
 								break;
 							}
 						}
-						
+
 						//
-						if(foundloc > -1) {
+						if (foundloc > -1) {
 							for (int l = 0; l < weekCount; l++) {
 								Textbox weekField = (Textbox) qtyListByProductln.get(weekStartIndex + l);
-	
+
 								// calculate total
 								try {
 									if (weekField.getValue() != null && !weekField.getValue().isEmpty()) {
 										totalQty = totalQty.add(new BigDecimal(weekField.getValue()));
 									}
-								}catch (Exception e1) {
+								} catch (Exception e1) {
 									System.out.println("llll");
 								}
-								
-							}							
+
+							}
 							// update total field
 							qtyField.setValue(totalQty.toString());
 							break;
-						}						
+						}
 						//
 					}
-					
-					if(foundloc >= 0)
+
+					if (foundloc >= 0)
 						break;
 				}
-			}	
-			
+			}
+
 			recalculateTotals();
 		}
 	} // actionPerformed
 
 	private void updateCBFBirdFeedQtyAll(int loc) {
-		
+
 		for (int i = 0; i < ProductDataList.size(); i++) {
 			Integer product_ID = (Integer) ProductDataList.get(i);
 			MProduct mp = new MProduct(Env.getCtx(), product_ID, null);
@@ -1413,20 +1584,47 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 				//
 				Textbox qtyField = (Textbox) qtyListByProductln.get(1);
 				Checkbox cb = (Checkbox) qtyListByProductln.get(5);
-				
+
 				int T_FeedRequest_ID = (Integer) qtyListByProductln.get(0);
-				//if (isSelectionSelected(cb)) {
-					//
-					if(mp.getName().contains("Broiler")) {
-						updateCBFBirdFeedQty(qtyListByProductln,qtyField,mp,T_FeedRequest_ID, true,loc);	
-					}
-				//}
+				// if (isSelectionSelected(cb)) {
+				//
+				if (mp.getName().contains("Broiler")) {
+					updateCBFBirdFeedQty(qtyListByProductln, qtyField, mp, T_FeedRequest_ID, true, loc);
+				}
+				// }
 			}
-		}		
+		}
 	}
 
+	/**
+	 * Trial Feed products (code contains "-", e.g. 10-1040; name starts with "TF",
+	 * e.g. "TF Broiler Starter Gold Feed") are entered manually - CBF auto feed
+	 * calculation must not touch their quantities.
+	 */
+	private boolean isTrialFeedProduct(MProduct mp) {
+		String value = mp.getValue();
+		String name = mp.getName();
+		return value != null && value.contains("-") && name != null && name.startsWith("TF");
+	}
+
+	
+	//@03Aug2026@ phase resolution: name-based against T_CBFFeedScheduleLine, no hardcoded product codes
+	private static final String PRESTARTER_NAME_LIKE = "pre-starter";
+	private static final String STARTER_NAME_LIKE = "starter";
+	private static final String STARTER_EXCLUDE_LIKE = "pre-starter"; //"Starter" also matches "Pre-Starter"
+	private static final String GROWER_NAME_LIKE = "grower";
+	private static final String FINISHER_NAME_LIKE = "finisher";
+	//
 	private BigDecimal getCBFFeedQty(MProduct mp, BigDecimal cbf_birdQty) {
 		BigDecimal calculateFeedQty = Env.ZERO;
+		
+		if (mp.getName().toLowerCase().contains(FINISHER_NAME_LIKE)) {
+			calculateFeedQty = feedScheduleMethod.getFeedQty(trxName, cbf_birdQty, mp.get_ID(), 35,0);
+		}else {
+			calculateFeedQty = feedScheduleMethod.getFeedQty(trxName, cbf_birdQty, mp.get_ID(),0);
+		}
+				
+		/*
 		if (mp.getName().contains("Starter")) {
 			calculateFeedQty = feedmethod.getFeedQty(get_TrxName(), cbf_birdQty, "Starter", 0);
 		} else if (mp.getName().contains("Pellet")) {
@@ -1436,8 +1634,10 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 		} else if (mp.getName().contains("Grower")) {
 			calculateFeedQty = feedmethod.getFeedQty(get_TrxName(), cbf_birdQty, "GrowerCrumble", 0);
 		} else if (mp.getName().contains("Finisher")) {
-			calculateFeedQty = feedmethod.getFeedQty(get_TrxName(), cbf_birdQty, "Finisher", 35); //32 changed @07Mar2026@
+			calculateFeedQty = feedmethod.getFeedQty(get_TrxName(), cbf_birdQty, "Finisher", 35); // 32 changed
+																									// @07Mar2026@
 		}
+		*/
 
 		if (calculateFeedQty != null && calculateFeedQty.signum() != 0) {
 			calculateFeedQty = calculateFeedQty.divide(new BigDecimal(1000), 2, BigDecimal.ROUND_HALF_UP); // in // MT
@@ -1457,7 +1657,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 
 		Textbox qtyField = new Textbox(); // calculator take more space
 		Textbox current_qtyField = new Textbox();
- 
+
 		Listbox feedMillField = new Listbox();
 		feedMillField.setRows(1);
 		feedMillField.setMold("select");
@@ -1465,7 +1665,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 		for (int j = 0; j < feedMillKeyNamePair.length; j++) {
 			feedMillField.appendItem(feedMillKeyNamePair[j].getName(), feedMillKeyNamePair[j]);
 		}
-		
+
 		Vector line = new Vector();
 		line.add(0);// 0
 		line.add(qtyField); // 1
@@ -1494,8 +1694,11 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 		//
 		qtyField = new Textbox();
 		line.add(qtyField); // 10
+
+		line.add("N"); // 11
 		
-		line.add("N"); //11
+		Textbox approved_qtyField = new Textbox();
+		line.add(approved_qtyField); //12
 
 		ArrayList qtyListByProduct = new ArrayList();
 		if (ProductQtyList.containsKey(productID)) {
@@ -1634,7 +1837,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 						Textbox qtyField = (Textbox) qtyListByProductln.get(1);
 						Textbox old_qtyField = (Textbox) qtyListByProductln.get(2);
 						Listbox feedMillField = (Listbox) qtyListByProductln.get(3);
-						
+
 						ListItem listitem = feedMillField.getSelectedItem();
 						Object Fieldvalue = null;
 						KeyNamePair FieldKeyNamePair = null;
@@ -1643,7 +1846,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 							Fieldvalue = FieldKeyNamePair.getKey();
 							feedMill_ID = Integer.valueOf(Fieldvalue + "").intValue();
 						}
-												
+
 						if (feedMill_ID <= 0) {
 							FDialog.error(m_WindowNo, form, "Error", "FeedMill not found for " + product1.getValue());
 							isEntered = false;// 29 July 09
@@ -1672,23 +1875,31 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 								requestQty = Env.ZERO;
 							}
 						}
+						
+						if(requestQty.signum() < 0) {
+							FDialog.error(m_WindowNo, form, "Error",
+									"Qty should not be negative for Product: " + product1.getValue()+", FeedMill: "+feedMillOrg.getName());
+							isEntered = false;// 29 July 09
+							return;
+						}
+						
 						//
 						String key = product_ID + "_" + feedMill_ID;
 
 						if (dataSelectionMap.contains(key)) {
-							
-							FDialog.error(m_WindowNo, form, "Error",
-									"FeedMill already Exists for Product: " + product1.getValue()+", FeedMill: "+feedMillOrg.getName());
+
+							FDialog.error(m_WindowNo, form, "Error", "FeedMill already Exists for Product: "
+									+ product1.getValue() + ", FeedMill: " + feedMillOrg.getName());
 							isEntered = false;// 29 July 09
 							return;
-						}else {
+						} else {
 							dataSelectionMap.add(key);
 						}
 
 						//
 						givenMovementList_msg = givenMovementList_msg + "<td BGCOLOR='#66FFCC'><font size=-2>"
-								+ requestQty + "</font></td>" + "<td BGCOLOR='#66FFCC'><font size=-2>" + feedMillOrg.getName()
-								+ "</font></td>" + "";
+								+ requestQty + "</font></td>" + "<td BGCOLOR='#66FFCC'><font size=-2>"
+								+ feedMillOrg.getName() + "</font></td>" + "";
 						//
 					}
 				}
@@ -1770,7 +1981,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 	 */
 
 	private void cmd_selection(Object source) {
-		
+
 		//
 		int T_FeedRequest_ID = 0;
 		for (int i = 0; i < ProductDataList.size(); i++) {
@@ -1785,51 +1996,57 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 				Textbox qtyField = (Textbox) qtyListByProductln.get(1);
 				Listbox feedMillField = (Listbox) qtyListByProductln.get(3);
 				Checkbox cb = (Checkbox) qtyListByProductln.get(5);
-				
+
 				T_FeedRequest_ID = (Integer) qtyListByProductln.get(0);
 				X_T_FeedRequest feedReq = new X_T_FeedRequest(Env.getCtx(), T_FeedRequest_ID, null);
+
+				if(isBlockUpdate)
+					continue;
 				
-				//active options
+				// active options
 				if (source == allselectField) {
 					cb.setSelected(isSelectionSelected(source));
 				}
+
+				//if(T_FeedRequest_ID > 0 && isBlockUpdate)
+				
 				
 				//
-				//System.out.println(i+","+j+","+mp.getName()+" , "+cb.isSelected());
+				// System.out.println(i+","+j+","+mp.getName()+" , "+cb.isSelected());
 				//
-				feedMillField.setEnabled(isSelectionSelected(cb));				
+				feedMillField.setEnabled(isSelectionSelected(cb));
 				if (!isCBF) {
 					qtyField.setReadonly(!isSelectionSelected(cb));
-				}else {
+				} else {
 					//
-					//if (isSelectionSelected(cb)) {
-						//
-						Textbox week1qtyField = (Textbox) qtyListByProductln.get(6);
-						Textbox week2qtyField = (Textbox) qtyListByProductln.get(7);
-						Textbox week3qtyField = (Textbox) qtyListByProductln.get(8);
-						Textbox week4qtyField = (Textbox) qtyListByProductln.get(9);
-						Textbox week5qtyField = (Textbox) qtyListByProductln.get(10);
-						//
-						week1qtyField.setReadonly(!isSelectionSelected(cb));
-						week2qtyField.setReadonly(!isSelectionSelected(cb));
-						week3qtyField.setReadonly(!isSelectionSelected(cb));
-						week4qtyField.setReadonly(!isSelectionSelected(cb));
-						week5qtyField.setReadonly(!isSelectionSelected(cb));
-						
-						if(isHide5th) {
-							week5qtyField.setEnabled(false);
-						}
-						
-						//
-						if (isSelectionSelected(cb)) {
-							if(mp.getName().contains("Broiler")) {
-								updateCBFBirdFeedQty(qtyListByProductln,qtyField,mp,T_FeedRequest_ID, false,-1);
-							}
-						}
-					//}						
+					// if (isSelectionSelected(cb)) {
 					//
-				}				
-				
+					Textbox week1qtyField = (Textbox) qtyListByProductln.get(6);
+					Textbox week2qtyField = (Textbox) qtyListByProductln.get(7);
+					Textbox week3qtyField = (Textbox) qtyListByProductln.get(8);
+					Textbox week4qtyField = (Textbox) qtyListByProductln.get(9);
+					Textbox week5qtyField = (Textbox) qtyListByProductln.get(10);
+					//
+					week1qtyField.setReadonly(!isSelectionSelected(cb));
+					week2qtyField.setReadonly(!isSelectionSelected(cb));
+					week3qtyField.setReadonly(!isSelectionSelected(cb));
+					week4qtyField.setReadonly(!isSelectionSelected(cb));
+					week5qtyField.setReadonly(!isSelectionSelected(cb));
+
+					if (isHide5th) {
+						week5qtyField.setEnabled(false);
+					}
+
+					//
+					if (isSelectionSelected(cb)) {
+						if (mp.getName().contains("Broiler")) {
+							updateCBFBirdFeedQty(qtyListByProductln, qtyField, mp, T_FeedRequest_ID, false, -1);
+						}
+					}
+					// }
+					//
+				}
+
 				if (isSelectionSelected(cb)) {
 					updateFeedMillbyLoc(feedMillField);
 				}
@@ -1839,46 +2056,48 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 	} // cmd_selection
 
 	private void updateFeedMillbyLoc(Listbox feedMillField) {
-		
-		if (feedMillField.getSelectedIndex() <= 0) {	
+
+		if (feedMillField.getSelectedIndex() <= 0) {
 			for (int k = 0; k < feedMillField.getItemCount(); k++) {
 				ListItem listitem = feedMillField.getItemAtIndex(k);
 				KeyNamePair compare = (KeyNamePair) listitem.getValue();
-	
+
 				if (compare.getKey() == usr_feedMill_ID) {
 					feedMillField.setSelectedIndex(k);
 					break;
 				}
-			}	
+			}
 		}
 	}
 
-	BigDecimal weekQty =Env.ZERO;
-	private void updateCBFBirdFeedQty(Vector qtyListByProductln, Textbox qtyField, MProduct mp, int T_FeedRequest_ID, boolean forceUpdate, int uloc) {
+	BigDecimal weekQty = Env.ZERO;
+
+	private void updateCBFBirdFeedQty(Vector qtyListByProductln, Textbox qtyField, MProduct mp, int T_FeedRequest_ID,
+			boolean forceUpdate, int uloc) {
 		// collect week fields
 		int weekStartIndex = 6;
 		int weekCount = 5;
 
 		BigDecimal totalQty = BigDecimal.ZERO;
-		
-		String isOld = ""+qtyListByProductln.get(11);
-		
+
+		String isOld = "" + qtyListByProductln.get(11);
+
 		for (int l = 0; l < weekCount; l++) {
 			Textbox weekField = (Textbox) qtyListByProductln.get(weekStartIndex + l);
-			
-			if(weekField.getValue() != null && !weekField.getValue().isEmpty() ){
-				weekQty =Env.ZERO;
+
+			if (weekField.getValue() != null && !weekField.getValue().isEmpty()) {
+				weekQty = Env.ZERO;
 				try {
 					weekQty = new BigDecimal(weekField.getValue());
 				} catch (Exception e1) {
 					weekQty = Env.ZERO;
 				}
-				
-				if(weekQty.signum()  != 0 && !forceUpdate)
+
+				if (weekQty.signum() != 0 && !forceUpdate)
 					return;
 			}
 
-			if( isOld.equals("Y") && ( T_FeedRequest_ID <= 0 || (forceUpdate && uloc == l ) ) )  {
+			if (!isTrialFeedProduct(mp) && isOld.equals("Y") && (T_FeedRequest_ID <= 0 || (forceUpdate && uloc == l))) {
 				// set value only for current loc
 				Textbox cbf_qtyField = (Textbox) vector_cbf_qtyList.get(l);
 				BigDecimal cbf_birdQty = Env.ZERO;
@@ -1889,7 +2108,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 						cbf_birdQty = Env.ZERO;
 					}
 				}
-				BigDecimal calculateFeedQty = getCBFFeedQty(mp, cbf_birdQty);																
+				BigDecimal calculateFeedQty = getCBFFeedQty(mp, cbf_birdQty);
 				weekField.setValue(String.valueOf(calculateFeedQty));
 			}
 
@@ -2043,7 +2262,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 					Textbox qtyField = (Textbox) qtyListByProductln.get(1);
 					Textbox old_qtyField = (Textbox) qtyListByProductln.get(2);
 					Listbox feedMillField = (Listbox) qtyListByProductln.get(3);
-					
+
 					ListItem listitem = feedMillField.getSelectedItem();
 					Object Fieldvalue = null;
 					KeyNamePair FieldKeyNamePair = null;
@@ -2061,7 +2280,17 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 					X_T_FeedRequest feedreq = new X_T_FeedRequest(Env.getCtx(), T_FeedRequest_ID, get_TrxName());
 					name = "Request Entry; Period:" + pr.getName() + ";Product:" + product1.getValue();
 					//
-					feedreq.setTargetQty(requestQty);
+					if(feedreq.getTargetQty() == null )
+						feedreq.setTargetQty(requestQty);
+					feedreq.setRequest_Qty(requestQty);
+					//
+					if(feedreq.getApprovedQty() != null && feedreq.getApprovedQty().signum() != 0
+							 && (feedreq.getApprovedQty().compareTo(requestQty) != 0) ){
+						feedreq.setIsPlanUpdated(true);
+					}
+					//
+					feedreq.setApprovedQty(requestQty);
+					//
 					feedreq.setAD_OrgTo_ID(feedMill_ID);
 					//
 					feedreq.setIsWaitingForVetting(false);
@@ -2171,7 +2400,17 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 				if (value != null) {
 					AD_Org_ID = Integer.parseInt(("" + value));
 				}
-				addProductPanel(true);
+
+				//
+				M_Product_Category_ID = 0;
+				KeyNamePair[] prodCatFieldKeyNamePair = getProductCategory();
+				prodCatField.removeAllItems();
+				for (int i = 0; i < prodCatFieldKeyNamePair.length; i++) {
+					prodCatField.appendItem(prodCatFieldKeyNamePair[i].getName(), prodCatFieldKeyNamePair[i]);
+				}
+				//
+				clearViewPanel();
+ 				//addProductPanel(true);
 
 			} else if (source == feedMill_orgField) {
 				usr_feedMill_ID = 0;
@@ -2196,7 +2435,7 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 				Vector qtyListByProductln = (Vector) qtyListByProduct.get(j);
 				Checkbox cb = (Checkbox) qtyListByProductln.get(5);
 				if (cb.isSelected()) {
-					
+
 					Listbox feedMillField = (Listbox) qtyListByProductln.get(3);
 					updateFeedMillbyLoc(feedMillField);
 				}
@@ -2261,58 +2500,58 @@ public class WFeedForecastApprovalV2 extends CBFSalesOrderForm
 
 	private void recalculateTotals() {
 
-	    totalQty = Env.ZERO;
-	    totalW1 = Env.ZERO;
-	    totalW2 = Env.ZERO;
-	    totalW3 = Env.ZERO;
-	    totalW4 = Env.ZERO;
-	    totalW5 = Env.ZERO;
+		totalQty = Env.ZERO;
+		totalW1 = Env.ZERO;
+		totalW2 = Env.ZERO;
+		totalW3 = Env.ZERO;
+		totalW4 = Env.ZERO;
+		totalW5 = Env.ZERO;
 
-	    for (Object key : ProductQtyList.keySet()) {
+		for (Object key : ProductQtyList.keySet()) {
 
-	        ArrayList qtyListByProduct = (ArrayList) ProductQtyList.get(key);
+			ArrayList qtyListByProduct = (ArrayList) ProductQtyList.get(key);
 
-	        for (int j = 0; j < qtyListByProduct.size(); j++) {
+			for (int j = 0; j < qtyListByProduct.size(); j++) {
 
-	            Vector row = (Vector) qtyListByProduct.get(j);
+				Vector row = (Vector) qtyListByProduct.get(j);
 
-	            Textbox qtyField = (Textbox) row.get(1);
-	            Textbox w1 = (Textbox) row.get(6);
-	            Textbox w2 = (Textbox) row.get(7);
-	            Textbox w3 = (Textbox) row.get(8);
-	            Textbox w4 = (Textbox) row.get(9);
-	            Textbox w5 = (Textbox) row.get(10);
+				Textbox qtyField = (Textbox) row.get(1);
+				Textbox w1 = (Textbox) row.get(6);
+				Textbox w2 = (Textbox) row.get(7);
+				Textbox w3 = (Textbox) row.get(8);
+				Textbox w4 = (Textbox) row.get(9);
+				Textbox w5 = (Textbox) row.get(10);
 
-	            try {
-	                if (!qtyField.getValue().isEmpty())
-	                    totalQty = totalQty.add(new BigDecimal(qtyField.getValue()));
+				try {
+					if (!qtyField.getValue().isEmpty())
+						totalQty = totalQty.add(new BigDecimal(qtyField.getValue()));
 
-	                if (!w1.getValue().isEmpty())
-	                    totalW1 = totalW1.add(new BigDecimal(w1.getValue()));
+					if (!w1.getValue().isEmpty())
+						totalW1 = totalW1.add(new BigDecimal(w1.getValue()));
 
-	                if (!w2.getValue().isEmpty())
-	                    totalW2 = totalW2.add(new BigDecimal(w2.getValue()));
+					if (!w2.getValue().isEmpty())
+						totalW2 = totalW2.add(new BigDecimal(w2.getValue()));
 
-	                if (!w3.getValue().isEmpty())
-	                    totalW3 = totalW3.add(new BigDecimal(w3.getValue()));
+					if (!w3.getValue().isEmpty())
+						totalW3 = totalW3.add(new BigDecimal(w3.getValue()));
 
-	                if (!w4.getValue().isEmpty())
-	                    totalW4 = totalW4.add(new BigDecimal(w4.getValue()));
+					if (!w4.getValue().isEmpty())
+						totalW4 = totalW4.add(new BigDecimal(w4.getValue()));
 
-	                if (!w5.getValue().isEmpty())
-	                    totalW5 = totalW5.add(new BigDecimal(w5.getValue()));
+					if (!w5.getValue().isEmpty())
+						totalW5 = totalW5.add(new BigDecimal(w5.getValue()));
 
-	            } catch (Exception e) {
-	                // ignore invalid number
-	            }
-	        }
-	    }
+				} catch (Exception e) {
+					// ignore invalid number
+				}
+			}
+		}
 
-	    totalQtyLabel.setValue(totalQty.toString());
-	    totalW1Label.setValue(totalW1.toString());
-	    totalW2Label.setValue(totalW2.toString());
-	    totalW3Label.setValue(totalW3.toString());
-	    totalW4Label.setValue(totalW4.toString());
-	    totalW5Label.setValue(totalW5.toString());
+		totalQtyLabel.setValue(totalQty.toString());
+		totalW1Label.setValue(totalW1.toString());
+		totalW2Label.setValue(totalW2.toString());
+		totalW3Label.setValue(totalW3.toString());
+		totalW4Label.setValue(totalW4.toString());
+		totalW5Label.setValue(totalW5.toString());
 	}
 }

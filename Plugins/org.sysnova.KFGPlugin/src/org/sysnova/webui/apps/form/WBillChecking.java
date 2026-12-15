@@ -18,10 +18,12 @@
 package org.sysnova.webui.apps.form;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -102,6 +104,7 @@ import org.zkoss.zk.ui.event.EventListener;
 import org.zkoss.zk.ui.event.Events;
 import org.zkoss.zk.ui.util.Clients;
 import org.zkoss.zul.Caption;
+import org.zkoss.zul.Div;
 import org.zkoss.zul.Groupbox;
 import org.zkoss.zul.Radio;
 import org.zkoss.zul.Radiogroup;
@@ -141,8 +144,56 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 
 	private String info = "";
 
+	//====================== Design / Color Palette ======================
+	// Muted, low-saturation pastel palette - easy on the eyes for a form that
+	// stays open/scrolled through for a while, while still color-coding sections.
+	private static final String FONT    = "Inter,'Rethink Sans',sans-serif";
+	private static final String PAGE_BG = "#eef1f5";
+	private static final String CARD_BG = "#fdfdfc";
+	private static final String DARK    = "#3f4a5a";
+	private static final String DTEXT   = "#eef1f5";
+	private static final String BDR     = "#e3e7ed";
 
-	
+	private static final String C_HEADER  = "#6b7fb0"; // Bill / PO info        - dusty blue
+	private static final String C_BILL    = "#4f9b95"; // Bill checking summary - muted teal
+	private static final String C_ISSUE   = "#6f9c6f"; // Add New MR/Service Invoice - sage green
+	private static final String C_RECEIVE = "#c3974f"; // Challan / Service Invoice list - soft ochre
+	private static final String C_CHECK   = "#8b7bb0"; // Bill checking detail  - dusty lavender
+	private static final String C_ADV     = "#5b93ac"; // Advance allocation    - soft slate blue
+	private static final String C_FORWARD = "#8a94a3"; // Approval / forward    - warm grey
+
+	// Light background tint per section, paired 1-1 with the accent colors above.
+	private static final String T_HEADER  = "#eef1f8";
+	private static final String T_BILL    = "#eaf5f4";
+	private static final String T_ISSUE   = "#eef5ee";
+	private static final String T_RECEIVE = "#faf3e8";
+	private static final String T_CHECK   = "#f2f0f8";
+	private static final String T_ADV     = "#eef4f7";
+	private static final String T_FORWARD = "#f1f2f4";
+
+	private static final String RCV_HDR =
+		"font-weight:700;color:" + DTEXT + ";font-family:" + FONT +
+		";font-size:12px;text-transform:uppercase;letter-spacing:.3px;";
+
+	/** Look of the single outer panel that holds every section (one white card, one shadow). */
+	private static String panelStyle() {
+		return "background:" + CARD_BG + ";width:100%;box-sizing:border-box;" +
+			"border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.10);padding:16px;";
+	}
+
+	/** Look of a section nested inside the single panel: tinted background, colored accent edge. */
+	private static String sectionStyle(String accent, String tint) {
+		return "width:100%;box-sizing:border-box;background:" + tint + ";" +
+			"border-radius:8px;margin:0 0 12px 0;padding:8px 10px;" +
+			"border:none;border-left:5px solid " + accent + ";";
+	}
+
+	/** Section caption/legend look matching the card's accent color. */
+	private static String captionStyle(String accent) {
+		return "font-family:" + FONT + ";font-weight:700;color:" + accent + ";" +
+			"font-size:13px;text-transform:uppercase;letter-spacing:.4px;";
+	}
+
 	//====================== Groupbox And Panel ======================
 	
 	private Groupbox grpHeaderPanel = new Groupbox();
@@ -320,7 +371,7 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 	private WNumberEditor invTaxdeductedAmountField = new WNumberEditor();
 	
 	private Button allocateButton=new Button("Allocate");
-	private Button saveButton=new Button("Save & Close");
+	private Button completeSaveButton=new Button("Complete (Forward)");
 
 
 	//============================ Header Part Challan Info============================
@@ -428,6 +479,8 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 	int advPayCharge_ID=0;
 	//===End
 	
+ 	
+	
 	public WBillChecking() {
 		log.info("");
 		Env.setContext(Env.getCtx(), m_WindowNo, "", "");
@@ -500,102 +553,83 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 	 */
 
 	private void createMainPanel() {
-		
+
 		form.getChildren().clear();
 		m_selectionList.clear();
 		m_buttonGroups.clear();
-		//grpHeaderPanel.getChildren().clear();
-		//grpbillInfo.getChildren().clear();
-		//grpIssuePanel.getChildren().clear();
-		//grpReceivePanel.getChildren().clear();
-		//grpbillCheck.getChildren().clear();
-		///grpForward.getChildren().clear();
-		//confirmPanel.getChildren().clear();
-		
-		/*grpHeaderPanel.setStyle("height:13%;width:100%; left:0%; top:0%; background:#ccffff;overflow:auto");
-		form.appendChild(grpHeaderPanel);
-		
-		grpbillInfo.setStyle("height:12%; width:100%; background:#FAF0E6; overflow:auto");
-		form.appendChild(grpbillInfo);
-		
-		grpIssuePanel.setStyle("height:12%; width:100%; background:#F0FFF0 ;overflow:auto");  	//	#FFEFD5 #F5FFFA 
-		form.appendChild(grpIssuePanel);
-		
-		grpReceivePanel.setStyle("height:15%; width:100%; top:30%; background:#FDF5E6 ;overflow:auto");
-		form.appendChild(grpReceivePanel);
-		
-		grpbillCheck.setStyle("height:20%; width:100%;top:47%;background:#FAF0E6; overflow:auto");
-		form.appendChild(grpbillCheck);
-		
-		grpAdvPanel.setStyle("height:15%; width:88%;top:78%;background:#FAF0E6; overflow:auto");
-		form.appendChild(grpAdvPanel);
-		
-		grpForward.setStyle("height:20%; width:88%;left:0%;top:79%; overflow:auto");
-		form.appendChild(grpForward);
-		
-		confirmPanel.setStyle("height:3%; width:15%;position:absolute; left:86%;top:82%; overflow:auto");
-		form.appendChild(confirmPanel);
-		
-		saveButton.setStyle("height:7%; width:10%;position:absolute; left:88%;top:90%; overflow:auto;font-weight:bold;color:blue");
-		form.appendChild(saveButton);
-		saveButton.addActionListener(this);*/
-		
-		grpHeaderPanel.setStyle("height:11%;width:100%; left:0%;background:#ccffff;overflow:auto");
-		form.appendChild(grpHeaderPanel);
-		
-		grpbillInfo.setStyle("height:11%;width:100%; background:#FAF0E6; overflow:auto");
-		form.appendChild(grpbillInfo);
-		
-		grpIssuePanel.setStyle("height:11%; width:100%; background:#F0FFF0 ;overflow:auto");  	//	#FFEFD5 #F5FFFA 
-		form.appendChild(grpIssuePanel);
-		
-		grpReceivePanel.setStyle("height:19%; width:100%;background:#FDF5E6 ;overflow:auto");
-		form.appendChild(grpReceivePanel);
-		
-		grpbillCheck.setStyle("height:25%; width:100%;background:#FAF0E6; overflow:auto");
-		form.appendChild(grpbillCheck);
-		
-		grpAdvPanel.setStyle("height:11%; width:90%;background:#FAF0E6; overflow:auto");
-		form.appendChild(grpAdvPanel);
-		
-		grpForward.setStyle("height:11%; width:90%;left:0%;overflow:auto");
-		form.appendChild(grpForward);
-		
-		confirmPanel.setStyle("height:3%; width:15%;position:absolute; left:85%;top:82%; overflow:auto");
-		form.appendChild(confirmPanel);
-		
-		saveButton.setStyle("height:7%; width:10%;position:absolute; left:90%;top:91%; overflow:auto;font-weight:bold;color:blue");
-		form.appendChild(saveButton);
-		saveButton.addActionListener(this);
-		
-		/*grpHeaderPanel.setStyle("height:10%;width:98%; left:0%; top:0%; background:#ccffff;overflow:auto");
-		form.appendChild(grpHeaderPanel);
-		
-		grpbillInfo.setStyle("height:6%; width:98%;  position:absolute; background:#FAF0E6; overflow:auto");
-		form.appendChild(grpbillInfo);
-		
-		grpIssuePanel.setStyle("height:6%; width:98%; position:absolute; top:20%;background:#F0FFF0 ;overflow:auto");  	//	#FFEFD5 #F5FFFA 
-		form.appendChild(grpIssuePanel);
-		
-		grpReceivePanel.setStyle("height:15%; width:98%;  position:absolute; top:30%;  background:#FDF5E6 ;overflow:auto");
-		form.appendChild(grpReceivePanel);
-		
-		grpbillCheck.setStyle("height:25%; width:98%;  position:absolute; top:49%;background:#FAF0E6; overflow:auto");
-		form.appendChild(grpbillCheck);
-		
-		grpAdvPanel.setStyle("height:7%; width:88%;  position:absolute; top:78%;background:#FAF0E6; overflow:auto");
-		form.appendChild(grpAdvPanel);
-		
-		grpForward.setStyle("height:6.8%; width:88%;position:absolute; left:0%;top:89%; overflow:auto");
-		form.appendChild(grpForward);
-		
-		confirmPanel.setStyle("height:15px; width:10%;position:absolute; left:90%;top:82%; overflow:auto");
-		form.appendChild(confirmPanel);
-		
-		saveButton.setStyle("height:7%; width:4%;position:absolute; left:91%;top:90%; overflow:auto;font-weight:bold;color:blue");
-		form.appendChild(saveButton);
-		saveButton.addActionListener(this);*/
 
+		// The ADForm/Window itself renders its children inside a fixed-height content
+		// pane (sclass "adform-content"); setting overflow on the Window's own style
+		// does not reach that pane, so nothing actually scrolled. Instead we append a
+		// single root Div as the ONLY child of the form: it gets a real height from
+		// its parent content pane and scrolls its own content (panel + footer),
+		// which is what makes the Save button reachable.
+		Div root = new Div();
+		root.setStyle("box-sizing:border-box;width:100%;height:100%;" +
+			"overflow-y:auto;overflow-x:hidden;padding:14px;background:" + PAGE_BG + ";" +
+			"font-family:" + FONT + ";");
+		form.appendChild(root);
+
+		// Every section lives inside ONE wrapping div (one white card, one shadow)
+		// instead of each being its own separate card, so it reads as a single panel.
+		Div panel = new Div();
+		panel.setStyle(panelStyle());
+		root.appendChild(panel);
+
+		grpHeaderPanel.setStyle(sectionStyle(C_HEADER, T_HEADER));
+		panel.appendChild(grpHeaderPanel);
+
+		grpbillInfo.setStyle(sectionStyle(C_BILL, T_BILL));
+		panel.appendChild(grpbillInfo);
+
+		grpIssuePanel.setStyle(sectionStyle(C_ISSUE, T_ISSUE));
+		panel.appendChild(grpIssuePanel);
+
+		grpReceivePanel.setStyle(sectionStyle(C_RECEIVE, T_RECEIVE));
+		panel.appendChild(grpReceivePanel);
+
+		grpbillCheck.setStyle(sectionStyle(C_CHECK, T_CHECK));
+		panel.appendChild(grpbillCheck);
+
+		grpAdvPanel.setStyle(sectionStyle(C_ADV, T_ADV));
+		panel.appendChild(grpAdvPanel);
+
+		grpForward.setStyle(sectionStyle(C_FORWARD, T_FORWARD) + "margin-bottom:0;");
+		panel.appendChild(grpForward);
+
+		// Confirmation bar sits AFTER (below) the single panel, not inside it, but
+		// still inside the scrollable root so it's always reachable by scrolling down.
+		Div footerBar = new Div();
+		footerBar.setStyle("display:flex;justify-content:flex-end;align-items:center;" +
+			"gap:12px;padding:14px 6px 4px;");
+
+		confirmPanel.setStyle("display:inline-flex;align-items:center;gap:10px;");
+
+		Button confirmOkBtn = confirmPanel.getButton(ConfirmPanel.A_OK);
+		if (confirmOkBtn != null) {
+			confirmOkBtn.setLabel("Save");
+			confirmOkBtn.setStyle("height:34px;padding:0 22px;border-radius:7px;border:none;" +
+				"background:" + C_ISSUE + ";color:#fff;font-family:" + FONT + ";" +
+				"font-weight:700;font-size:13px;cursor:pointer;");
+		}
+		Button confirmCancelBtn = confirmPanel.getButton(ConfirmPanel.A_CANCEL);
+		if (confirmCancelBtn != null) {
+			confirmCancelBtn.setLabel("Cancel");
+			confirmCancelBtn.setStyle("height:34px;padding:0 22px;border-radius:7px;border:none;" +
+				"background:#dc2626;color:#fff;" +
+				"font-family:" + FONT + ";font-weight:700;font-size:13px;cursor:pointer;");
+		}
+		
+		footerBar.appendChild(confirmPanel);
+		
+		completeSaveButton.setStyle("height:34px;padding:0 24px;border-radius:7px;border:none;" +
+			"background:" + C_HEADER + ";color:#fff;font-family:" + FONT + ";" +
+			"font-weight:700;font-size:13px;cursor:pointer;");
+		footerBar.appendChild(completeSaveButton);
+		completeSaveButton.addActionListener(this);
+	
+		
+		root.appendChild(footerBar);
 
 		Object orgFieldValue = orgField.getValue();
 
@@ -634,7 +668,7 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		parameterPanel.appendChild(parameterLayout);
 		parameterLayout.setVisible(true);
 		rows = parameterLayout.newRows();
-		parameterPanel.setStyle("font-size:5px");
+		parameterPanel.setStyle("font-family:" + FONT + ";font-size:13px;padding:8px 10px;");
 		row1 = rows.newRow();
 		
 		row1.appendCellChild(billNoLabel.rightAlign(),2);
@@ -650,7 +684,7 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		{
 			billNoField.appendItem(billNoFieldKeyNamePair[i].getName(), billNoFieldKeyNamePair[i]);
 		}
-		billNoField.setWidth("80px");
+		billNoField.setWidth("100%");
 		billNoLabel.setStyle("font-weight:bold");
 
 		row1.appendCellChild(purchaseNoLabel.rightAlign(),2);
@@ -706,20 +740,22 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		billAmountField.setReadWrite(false);
 		billAmountLabel.setStyle("font-weight:bold");
 
+		caption.setStyle(captionStyle(C_HEADER));
 		grpHeaderPanel.appendChild(caption);
-		
+
 		Caption title = new Caption("Bill Checking");
+		title.setStyle(captionStyle(C_BILL));
 		grpbillInfo.getChildren().clear();
 		grpbillInfo.appendChild(title);
 
 		grpbillInfo.appendChild(billPanel);
-		billPanel.setStyle("height:98%; width:100%; overflow:auto");
+		billPanel.setStyle("width:100%;padding:6px 4px;box-sizing:border-box;");
 		billPanel.appendChild(productLayout);
 		
 		productColRow = productRows.newRow();
 		//productColRow.setSpans("1,1,1,1,2");
 
-		productColRow.setStyle("background:#F5F5F5");
+		productColRow.setStyle("background:#f8fafc;");
 		
 		productColRow.appendCellChild(cashPayLabel.rightAlign(),2);
 		cashPayLabel.setStyle("font-weight:bold;color:blue");
@@ -807,11 +843,11 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		poButton.addActionListener(this);*/
 				
 		Caption title1 = new Caption("Add New MR/Service Invoice");
+		title1.setStyle(captionStyle(C_ISSUE));
 		grpIssuePanel.getChildren().clear();
 		grpIssuePanel.appendChild(title1);
 
 		grpIssuePanel.appendChild(issueDataListPanel);
-		grpIssuePanel.setStyle("height:88%; width:100%; overflow:auto");
 		grpIssuePanel.appendChild(issueProductLayout);
 		
 		issueProductColRow =  issueProductRows.newRow();
@@ -832,7 +868,8 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		
 		issueProductColRow.appendCellChild(addMRButton,1);
 		addMRButton.addActionListener(this);
-		addMRButton.setStyle("height: 7px;");
+		addMRButton.setStyle("height:30px;padding:0 12px;border-radius:6px;border:none;" +
+			"background:" + C_ISSUE + ";color:#fff;font-weight:600;font-size:12px;cursor:pointer;");
 		
 		issueProductColRow.appendCellChild(invLabel.rightAlign(),1);
 		issueProductColRow.appendCellChild(invField,1);
@@ -849,7 +886,8 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		
 		issueProductColRow.appendCellChild(addInvButton,1);
 		addInvButton.addActionListener(this);
-		addInvButton.setStyle("height: 7px;");
+		addInvButton.setStyle("height:30px;padding:0 12px;border-radius:6px;border:none;" +
+			"background:" + C_ISSUE + ";color:#fff;font-weight:600;font-size:12px;cursor:pointer;");
 		
 		//====Added by Shusmita on 2024-09-23 for advance payment charge selection
 		issueProductColRow.appendCellChild(advPayChargeLabel.rightAlign(),2);
@@ -871,17 +909,19 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		attachmentBtn.setTooltiptext("Press For Attachment.");
 		attachmentBtn.addEventListener(Events.ON_CLICK, this);
 		attachmentBtn.setImage(ThemeManager.getThemeResource("images/Attachment24.png"));
-		attachmentBtn.setStyle("height: 7.5px; width:120px;font-size:12px;font-weight:bold;color:#380000");
+		attachmentBtn.setStyle("height:30px;width:130px;border-radius:6px;border:1px solid " + BDR +
+			";background:#fff;font-size:12px;font-weight:700;color:" + C_ISSUE + ";cursor:pointer;");
 		issueProductColRow.appendCellChild(attachmentBtn,1);
-		
+
 		//=================+Checking Part =====
-		
+
 		Caption title2 = new Caption("Bill Checking");
+		title2.setStyle(captionStyle(C_CHECK));
 		grpbillCheck.getChildren().clear();
 		grpbillCheck.appendChild(title2);
 
 		grpbillCheck.appendChild(billCheckPanel);
-		billCheckPanel.setStyle("height:98%; width:100%; overflow:auto");
+		billCheckPanel.setStyle("width:100%;padding:6px 4px;box-sizing:border-box;");
 		billCheckPanel.appendChild(productLayout1);
 		
 		productColRow1 = productRows1.newRow();
@@ -1031,7 +1071,8 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		addTaxAmtBtn.setTooltiptext("Press this button add section wise TAX.");
 		addTaxAmtBtn.addEventListener(Events.ON_CLICK, this);
 		addTaxAmtBtn.setImage(ThemeManager.getThemeResource("images/Zoom16.png"));
-		addTaxAmtBtn.setStyle("height: 10px; width:98%;font-size:12px;font-weight:bold;color:#380000");
+		addTaxAmtBtn.setStyle("height:30px;width:98%;border-radius:6px;border:1px solid " + BDR +
+			";background:#fff;font-size:12px;font-weight:700;color:" + C_CHECK + ";cursor:pointer;");
 		productColRow1.appendCellChild(addTaxAmtBtn,6);
 		addTaxAmtBtn.addActionListener(this);
 
@@ -1162,11 +1203,11 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		invTaxDeductionCommentField.setWidth("300px");*/
 		
 		Caption title4 = new Caption("Advance Allocation");
+		title4.setStyle(captionStyle(C_ADV));
 		grpAdvPanel.getChildren().clear();
 		grpAdvPanel.appendChild(title4);
 
 		grpAdvPanel.appendChild(forwardPanel);
-		grpAdvPanel.setStyle("height:50%; width:100%; overflow:auto");
 		grpAdvPanel.appendChild(advLayout);
 		
 		advRow =  advRows.newRow();
@@ -1178,8 +1219,9 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		String tooltiptext1="Press this button to allocate invoice with advance payment.";
 		allocateButton.setTooltiptext(tooltiptext1);
 		allocateButton.addActionListener(this);
-		allocateButton.setWidth("75px");
-		allocateButton.setStyle("font-weight:bold;color:blue; height:7px");
+		allocateButton.setWidth("90px");
+		allocateButton.setStyle("height:30px;border-radius:6px;border:none;" +
+			"background:" + C_ADV + ";color:#fff;font-weight:700;font-size:12px;cursor:pointer;");
 		
 		advRow.appendCellChild(advanceDeductionLabel.rightAlign(),6);
 		advRow.appendCellChild(advanceDeductionField,2);
@@ -1206,11 +1248,11 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		advanceDeductionCommentField.setWidth("200px");
 		
 		Caption title3 = new Caption("Approval");
+		title3.setStyle(captionStyle(C_FORWARD));
 		grpForward.getChildren().clear();
 		grpForward.appendChild(title3);
 
 		grpForward.appendChild(forwardPanel);
-		grpForward.setStyle("height:78%; width:100%; overflow:auto");
 		grpForward.appendChild(forwardLayout);
 		
 		forwardRow =  forwardRows.newRow();
@@ -1258,7 +1300,8 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		forwardRow.appendCellChild(actualBillAmtLabel.rightAlign(),2);
 		forwardRow.appendCellChild(actualBillAmtField,2);
 		//actualBillAmtLabel.setStyle("font-weight:bold");
-		actualBillAmtField.setStyle("font-weight:bold;color:blue");
+		//actualBillAmtField.setStyle("font-weight:bold;color:blue; font-size: 20px;");
+		actualBillAmtField.setStyle(AMOUNT_STYLE);
 
 		confirmPanel.setEnabled("Ok", true);
 	} // createSelectionPanel
@@ -1556,6 +1599,7 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 			bpField.setValue("");
 			billSubmitDateField.setValue("");
 			billAmountField.setValue(null);
+			actualBillAmtField.setValue(null);
 			expectedPayDateField.setValue(null);
 			rfqField.setValue("");
 			rfqCommentField.setValue("");
@@ -3405,7 +3449,7 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 			}
 					
 		}
-		else if(source == saveButton){
+		else if(source == completeSaveButton){
 			isComplete=true;
 			if(isEntered == false){
 				isEntered = true;
@@ -3544,7 +3588,7 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 			
 			BigDecimal payAmt=Env.ZERO;
 			try{
-				payAmt=new BigDecimal(pAmt);
+				payAmt=new BigDecimal(pAmt.replace(",", "").trim() );
 				
 			}catch (Exception e1) {
 				payAmt=Env.ZERO;
@@ -3573,7 +3617,9 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		//====End by Shusmita
 		
 		//BigDecimal pp=totalInv.setScale(0, BigDecimal.ROUND_FLOOR);
-		actualBillAmtField.setValue(""+totalInv.setScale(0, BigDecimal.ROUND_FLOOR));
+		//actualBillAmtField.setValue(""+totalInv.setScale(0, BigDecimal.ROUND_FLOOR));
+ 		actualBillAmtField.setValue(  AMOUNT_FORMAT.format(  totalInv.setScale(0, RoundingMode.FLOOR) ) );
+		
 		
 		forwardTo_ID=0;
 		forwardToField.removeAllItems();
@@ -3705,54 +3751,58 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		invList.clear();
 
 		rcvProductColRow = rcvProductRows.newRow();
-		
-		rcvProductColRow.setStyle("background:#F5F5F5");
+
+		rcvProductColRow.setStyle("background:" + DARK + ";position:sticky;top:0;z-index:1;");
 
 		Label t = new Label("Delete");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,1);
-				
+
 		t = new Label("Challan No");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,2);
-		
+
 		t = new Label("MR No");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,2);
-		
+
 		t = new Label("Invoice No");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,2);
-		
+
 		t = new Label("Invoice Amount");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,2);
-		
+
 		t = new Label("UnAllocated Amount");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,3);
-		
+
 		t = new Label("Paid Amount");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,2);
-		
+
 		t = new Label("Supplier Challan Check");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,3);
-		
+
 		t = new Label("Invoice Check");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,2);
-		
+
 		grpReceivePanel.getChildren().clear();
 
 		grpReceivePanel.appendChild(rcvDataListPanel);
-		rcvDataListPanel.setStyle("height:98%; width:100%; overflow:auto");
+		// Bounded height with its own scrollbar so the challan/MR/invoice list
+		// scrolls independently of the rest of the (already scrollable) form.
+		rcvDataListPanel.setStyle("width:100%;max-height:300px;overflow-y:auto;overflow-x:auto;" +
+			"border:1px solid " + BDR + ";border-radius:8px;margin-top:6px;box-sizing:border-box;");
 		rcvDataListPanel.appendChild(rcvProductLayout);
 
-		String title1="Challan/Service Invoice";
-		
+		String title1="Challan / Service Invoice List";
+
 		Caption title = new Caption(title1);
+		title.setStyle(captionStyle(C_RECEIVE));
 		grpReceivePanel.appendChild(title);
 	} // addBOMLines
 	
@@ -4053,6 +4103,7 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 	private void addDisplay(String challan_no,int mr_id,int inv_id,int bill_MR_ID) {
 
 		rcvProductColRow = rcvProductRows.newRow();
+		rcvProductColRow.setStyle("background:" + (challanList.size() % 2 == 0 ? "#ffffff" : "#f8fafc") + ";");
 		Vector line =new Vector();
 
 		Checkbox cb = new Checkbox();
@@ -4094,14 +4145,18 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 			//minvlabel.setStyle("font-size: 13px");
 			rcvProductColRow.appendCellChild(minvlabel,2);
 			
-			Label minvTotallabel = new Label(""+minv.getGrandTotal());
-			minvTotallabel.setStyle("font-size: 13px");
+			Label minvTotallabel = new Label(""+AMOUNT_FORMAT_SIX.format(minv.getGrandTotal()));
+			//minvTotallabel.setStyle("font-size: 13px");
+			minvTotallabel.setStyle(AMOUNT_STYLE);
+			
 			rcvProductColRow.appendCellChild(minvTotallabel,2);
 			
 	        unallocatedAmt=minv.getGrandTotal().subtract(getUnAllocatedAmount(inv_id));
 	        unallocatedLabel.setTooltip(""+unallocatedAmt);
-	        unallocatedLabel.setValue(""+unallocatedAmt.setScale(6,BigDecimal.ROUND_DOWN));
+	        unallocatedLabel.setValue(""+AMOUNT_FORMAT_SIX.format(unallocatedAmt.setScale(6,BigDecimal.ROUND_DOWN)));
 	        rcvProductColRow.appendCellChild(unallocatedLabel,3);
+	        
+	        unallocatedLabel.setStyle(AMOUNT_STYLE);
 		}
 		else{
 			rcvProductColRow.appendCellChild(minvlabel,2);
@@ -4131,10 +4186,13 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		if(bill_MR_ID > 0){
 			X_T_Bill_MR blmr=new X_T_Bill_MR(Env.getCtx(),bill_MR_ID,null);
 			if(blmr.getPaymentAmt().compareTo(Env.ZERO) > 0)
-				paidAmt.setValue(""+blmr.getPaymentAmt());
+				//paidAmt.setValue(""+blmr.getPaymentAmt());
+				paidAmt.setValue( AMOUNT_FORMAT_SIX.format( blmr.getPaymentAmt()  ) );
+			
 			//====Added on 2021-04-08 by shusmita
 			if(blmr.getPaymentAmt().compareTo(unallocatedAmt) > 0)
-					paidAmt.setValue(""+unallocatedAmt.setScale(6,BigDecimal.ROUND_DOWN));
+					//paidAmt.setValue(""+unallocatedAmt.setScale(6,BigDecimal.ROUND_DOWN));
+					paidAmt.setValue( AMOUNT_FORMAT_SIX.format( unallocatedAmt  ) );
 			cb1.setSelected(blmr.issupplierChallanCheck());
 			cb2.setSelected(blmr.isinvoiceCheck());
 		}
@@ -4172,6 +4230,9 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		mrList.add(mr_id);
 		invList.add(inv_id);
 		
+		paidAmt.setStyle(AMOUNT_STYLE);
+		ZKUpdateUtil.setWidth(paidAmt, "100%");
+		
 	} // addDisplay
 	public void addReceiveLines1() {
 
@@ -4189,54 +4250,58 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 		}
 
 		rcvProductColRow = rcvProductRows.newRow();
-		
-		rcvProductColRow.setStyle("background:#F5F5F5");
+
+		rcvProductColRow.setStyle("background:" + DARK + ";position:sticky;top:0;z-index:1;");
 
 		Label t = new Label("Delete");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,1);
-				
+
 		t = new Label("Challan No");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,2);
-		
+
 		t = new Label("MR No");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,2);
-		
+
 		t = new Label("Invoice No");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,2);
-		
+
 		t = new Label("Invoice Amount");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,2);
-		
+
 		t = new Label("UnAllocated Amount");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,3);
-		
+
 		t = new Label("Paid Amount");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,2);
-		
+
 		t = new Label("Supplier Challan Check");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,3);
-		
+
 		t = new Label("Invoice Check");
-		t.setStyle("font-weight:bold");
+		t.setStyle(RCV_HDR);
 		rcvProductColRow.appendCellChild(t,2);
-		
+
 		grpReceivePanel.getChildren().clear();
 
 		grpReceivePanel.appendChild(rcvDataListPanel);
-		rcvDataListPanel.setStyle("height:98%; width:100%; overflow:auto");
+		// Bounded height with its own scrollbar so the challan/MR/invoice list
+		// scrolls independently of the rest of the (already scrollable) form.
+		rcvDataListPanel.setStyle("width:100%;max-height:300px;overflow-y:auto;overflow-x:auto;" +
+			"border:1px solid " + BDR + ";border-radius:8px;margin-top:6px;box-sizing:border-box;");
 		rcvDataListPanel.appendChild(rcvProductLayout);
 
-		String title1="Challan/Service Invoice";
-		
+		String title1="Challan / Service Invoice List";
+
 		Caption title = new Caption(title1);
+		title.setStyle(captionStyle(C_RECEIVE));
 		grpReceivePanel.appendChild(title);
 	} // addBOMLines
 	private void addDisplay1(Vector line,Checkbox cb) {
@@ -4254,6 +4319,8 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 
 
 		rcvProductColRow = rcvProductRows.newRow();
+		rcvProductColRow.setStyle("background:" +
+			(rcvProductRows.getChildren().size() % 2 == 0 ? "#ffffff" : "#f8fafc") + ";");
 
 		/*Checkbox cb = new Checkbox();
 		cb.setImage("/images/Cancel16.png");
@@ -4923,10 +4990,13 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 					//==========End
 					totalInv=totalInv.subtract(totalDeduction);;
 	
-					BigDecimal netAmount=Env.ZERO;
-					if(actualBillAmtField.getValue() != null && !actualBillAmtField.getValue().equals("")){
-						netAmount=new BigDecimal(actualBillAmtField.getValue());
-					}
+					//BigDecimal netAmount=Env.ZERO;
+					//if(actualBillAmtField.getValue() != null && !actualBillAmtField.getValue().equals("")){
+					//	netAmount=new BigDecimal(actualBillAmtField.getValue());
+					//}
+					
+					BigDecimal netAmount =  getAmount(actualBillAmtField.getValue());
+					
 					if(netAmount.compareTo(Env.ZERO) < 0){
 						FDialog.error(m_WindowNo, form, "Error","Net Payable Amount can not be negative.");
 						isEntered = false;
@@ -4947,7 +5017,10 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 					if(isComplete==true && forwardTo_ID > 0){
 						boolean isApproved=false;
 						MUser user = new MUser(Env.getCtx(), forwardTo_ID,null);
-						BigDecimal netAmount=new BigDecimal(actualBillAmtField.getValue());
+						//BigDecimal netAmount=new BigDecimal(actualBillAmtField.getValue());
+						
+						BigDecimal netAmount =  getAmount(actualBillAmtField.getValue());
+						
 							//	Get Roles of User
 							MRole[] roles = user.getRoles(AD_Org_ID);
 							for (int i = 0; i < roles.length; i++)
@@ -5401,9 +5474,11 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 			sdeductedVatAmount= (BigDecimal)sdeductedVatAmountField.getValue();
 			totaldeductedVatAmount = sdeductedVatAmount.add(deductedVatAmount);
 			
-			if(actualBillAmtField.getValue() != null && !actualBillAmtField.getValue().equals("")){
-				netAmount=new BigDecimal(actualBillAmtField.getValue());
-			}
+			//if(actualBillAmtField.getValue() != null && !actualBillAmtField.getValue().equals("")){
+			//	netAmount=new BigDecimal(actualBillAmtField.getValue());
+			//}
+			
+			netAmount =  getAmount(actualBillAmtField.getValue());
 			
 			if(challanIssueDateField.getValue() != null)
 				challanIssueDate=(Timestamp)challanIssueDateField.getValue();
@@ -5550,8 +5625,9 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 							Label mrLabel=(Label)line.get(5);
 							Label minvLabel=(Label)line.get(6);
 							Textbox paidAmt = (Textbox)line.get(7);
-							BigDecimal payAmt=new BigDecimal(paidAmt.getValue());
+							//BigDecimal payAmt=new BigDecimal(paidAmt.getValue());
 							
+							BigDecimal payAmt=getAmount(paidAmt.getValue());
 	
 							X_T_Bill_MR billMR=new X_T_Bill_MR(Env.getCtx(),bill_MR_ID,get_TrxName());
 							billMR.setT_Bill_Checking_ID(billCheck.getT_Bill_Checking_ID());
@@ -6328,6 +6404,16 @@ public class WBillChecking extends BillChecking  implements IFormController, Eve
 	}
 	
 	//end
-	
+	private static final DecimalFormat AMOUNT_FORMAT = new DecimalFormat("#,##0");
+	private static final DecimalFormat AMOUNT_FORMAT_SIX = new DecimalFormat("#,##0.000000");
+
+	private static final String AMOUNT_STYLE =  "font-size: 18px; color: blue;font-weight: bold; "; //text-align: right;
+	private BigDecimal getAmount(String value) {
+	    if (value == null || value.trim().isEmpty()) {
+	        return BigDecimal.ZERO;
+	    }
+
+	    return new BigDecimal(value.replace(",", "").trim());
+	}
 
 }

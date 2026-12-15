@@ -22,6 +22,10 @@ import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.util.Properties;
 
+import org.compiere.model.I_Persistent;
+import org.compiere.model.MTable;
+import org.compiere.model.PO;
+import org.compiere.model.POInfo;
 import org.compiere.util.Env;
 
 /** Generated Model for M_Batch
@@ -817,4 +821,48 @@ public class X_M_Batch extends PO implements I_M_Batch, I_Persistent
 		return (Timestamp)get_Value(COLUMNNAME_DateConfirm);
 	}
 	//end
+	
+		//
+		/** Set IsPreStarterFeed.
+		@param IsPreStarterFeed IsPreStarterFeed	  */
+	public void setIsPreStarterFeed (boolean IsPreStarterFeed)
+	{
+		set_Value (COLUMNNAME_IsPreStarterFeed, Boolean.valueOf(IsPreStarterFeed));
+	}
+	
+	/** Get IsPreStarterFeed.
+		@return IsPreStarterFeed	  */
+	public boolean isPreStarterFeed ()
+	{
+		Object oo = get_Value(COLUMNNAME_IsPreStarterFeed);
+		if (oo != null)
+		{
+			 if (oo instanceof Boolean)
+				 return ((Boolean)oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+	//end
+	
+	/** Set Feed Schedule.
+		@param T_CBFFeedSchedule_ID T_CBFFeedSchedule_ID	  */
+	public void setT_CBFFeedSchedule_ID (int T_CBFFeedSchedule_ID)
+	{
+		if (T_CBFFeedSchedule_ID < 1)
+			set_ValueNoCheck (COLUMNNAME_T_CBFFeedSchedule_ID, null);
+		else
+			set_ValueNoCheck (COLUMNNAME_T_CBFFeedSchedule_ID, Integer.valueOf(T_CBFFeedSchedule_ID));
+	}
+	
+	/** Get Feed Schedule.
+		@return T_CBFFeedSchedule_ID	  */
+	public int getT_CBFFeedSchedule_ID ()
+	{
+		Integer ii = (Integer)get_Value(COLUMNNAME_T_CBFFeedSchedule_ID);
+		if (ii == null)
+			 return 0;
+		return ii.intValue();
+	}
+	//end @14jul2026@
 }

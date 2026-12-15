@@ -1,0 +1,61 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "server.product.launch",
+            "request": "launch",
+            "mainClass": "org.eclipse.equinox.launcher.Main",
+            "classPaths": [
+                "/u01/iDempiere12/KFG/iDempiere_KFG/org.idempiere.p2.targetplatform/target/target-platform-repository/plugins/org.eclipse.equinox.launcher_1.6.500.v20230717-2134.jar",
+                ""
+            ],
+            "args": [
+                "-product",
+                "org.adempiere.server.product",
+                "-data",
+                "/tmp/vscode-root/User/workspaceStorage/7c0e604b74ab3a0ada049aaa5763546a/redhat.java/jdt_ws/runtime-server.product",
+                "-configuration",
+                "file:/tmp/vscode-root/User/workspaceStorage/7c0e604b74ab3a0ada049aaa5763546a/redhat.java/jdt_ws/.metadata/.plugins/org.eclipse.pde.core/server.product/",
+                "-dev",
+                "file:/tmp/vscode-root/User/workspaceStorage/7c0e604b74ab3a0ada049aaa5763546a/redhat.java/jdt_ws/.metadata/.plugins/org.eclipse.pde.core/server.product/dev.properties",
+                "-os",
+                "linux",
+                "-ws",
+                "gtk",
+                "-arch",
+                "x86_64",
+                "-nl",
+                "en_US",
+                "-consoleLog",
+                "-console"
+            ],
+            "vmArgs": [
+                "-Dorg.eclipse.swt.graphics.Resource.reportNonDisposed=true",
+                "--add-modules=java.se",
+                "--add-opens=java.base/java.lang=ALL-UNNAMED",
+                "--add-opens=java.base/java.nio=ALL-UNNAMED",
+                "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+                "--add-opens=java.management/sun.management=ALL-UNNAMED",
+                "--add-opens=jdk.management/com.sun.management.internal=ALL-UNNAMED",
+                "--add-exports=java.base/jdk.internal.ref=ALL-UNNAMED",
+                "--add-exports=java.desktop/sun.awt=ALL-UNNAMED",
+                "--add-exports=java.sql.rowset/com.sun.rowset=ALL-UNNAMED",
+                "--add-exports=java.naming/com.sun.jndi.ldap=ALL-UNNAMED",
+                "-Declipse.product=org.adempiere.server.product",
+                "-Dosgi.noShutdown=true",
+                "-Dosgi.framework.activeThreadType=normal",
+                "-Dorg.osgi.framework.bootdelegation=sun.security.ssl",
+                "-Dosgi.compatibility.bootdelegation=true",
+                "-Djetty.home=jettyhome",
+                "-Djetty.etc.config.urls=etc/jetty-bytebufferpool.xml,etc/jetty-threadpool.xml,etc/jetty.xml,etc/jetty-http.xml,etc/jetty-deploy.xml,etc/jetty-ssl-context.xml,etc/jetty-ssl.xml,etc/jetty-https.xml,etc/jetty-http-forwarded.xml",
+                "-Dmail.mime.encodefilename=true",
+                "-Dmail.mime.decodefilename=true",
+                "-Dmail.mime.encodeparameters=true",
+                "-Dmail.mime.decodeparameters=true",
+                "-Dhazelcast.config=hazelcast.xml",
+                "-Dorg.apache.cxf.osgi.http.transport.disable=true",
+                "-Declipse.pde.launch=true"
+            ]
+        }
+    ]
+}

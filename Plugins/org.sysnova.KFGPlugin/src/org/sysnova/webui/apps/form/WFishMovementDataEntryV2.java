@@ -61,8 +61,7 @@ import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 import org.sysnova.webui.window.WPAttributeDialog1;
-import org.sysnova.process.KFGProductionProcess;
-import org.compiere.model.GridField;
+ import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.GridWindow;
@@ -1690,11 +1689,12 @@ public class WFishMovementDataEntryV2 extends DailyProductionDataEntry
 					return;
 				}
 				
-				if (moveQty.compareTo(favlQty) ==  0) {
-					FDialog.error(m_WindowNo, "Error: Enter Correct Move Qty. <br> batchNo: "+batchNo+" Product: " + mproduct.getValue() + "_" + mproduct.getName() + ",Can not continue.");
-					isEntered = false;
-					return;
-				}
+				//========= Added by Mahbub on:23-04-2026
+//				if (moveQty.compareTo(favlQty) ==  0) {
+//					FDialog.error(m_WindowNo, "Error: Enter Correct Move Qty. <br> batchNo: "+batchNo+" Product: " + mproduct.getValue() + "_" + mproduct.getName() + ",Can not continue.");
+//					isEntered = false;
+//					return;
+//				}
 				
 				confirmation = confirmation + "<tr>" + "<td><font size=2>" + mproduct.getValue() + "</font></td>"
 						+ "<td><font size=2>" + avlQty.setScale(0, RoundingMode.FLOOR) + "</font></td>"

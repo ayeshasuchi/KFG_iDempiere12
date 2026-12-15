@@ -120,7 +120,7 @@ public class MMatchInvExt extends MMatchInv{
 		/// return msg updated by shyamal
 		if (!MCostDetail.createInvoice(as, getAD_Org_ID(), getM_Product_ID(), getM_AttributeSetInstance_ID(),
 				invoiceLine.getC_InvoiceLine_ID(), 0, // No cost element
-				tAmt, tQty, getDescription(), get_TrxName()))
+				tAmt, tQty, getDescription(),getDateAcct(), 0, get_TrxName()))
 			return "Current cost Qty/Rate is already -ve or will become -ve after this transaction for product: "
 					+ invoiceLine.getProduct().getValue() + ". Please check product cost.";
 		else
@@ -253,7 +253,7 @@ public class MMatchInvExt extends MMatchInv{
 				if (!MCostDetail.createInvoice(as, getAD_Org_ID(), getM_Product_ID(),
 						matchInv.getM_AttributeSetInstance_ID(), m_invoiceLine.getC_InvoiceLine_ID(), 0, // No cost
 																											// element
-						tAmt, tQty, getDescription(), get_TrxName())) {
+						tAmt, tQty, getDescription(),getDateAcct(),0,  get_TrxName())) {
 					// return "Failed to create cost detail record";
 					return "Current cost Qty/Rate is already -ve or will become -ve after this transaction for product: "
 							+ m_invoiceLine.getProduct().getValue() + ". Please check product cost.";
@@ -300,7 +300,7 @@ public class MMatchInvExt extends MMatchInv{
 					BigDecimal amt = landedCostMap.get(elementId);
 					if (!MCostDetail.createShipment(as, getAD_Org_ID(), getM_Product_ID(),
 							matchInv.getM_AttributeSetInstance_ID(), m_receiptLine.getM_InOutLine_ID(), elementId, amt,
-							tQty, getDescription(), false, get_TrxName())) {
+							tQty, getDescription(), false, getDateAcct(),0,get_TrxName())) {
 						return "Failed to create cost detail record";
 					}
 				}

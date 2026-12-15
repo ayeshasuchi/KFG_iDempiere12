@@ -65,8 +65,7 @@ import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 import org.sysnova.webui.window.WPAttributeDialog1;
-import org.sysnova.process.KFGProductionProcess;
-import org.compiere.model.GridField;
+ import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.GridWindow;
@@ -2012,7 +2011,7 @@ public class WFishDailyProductionDataEntryV2 extends DailyProductionDataEntry
 					//	+ "</font></td>" + "<td><font size=2>" + maxt + "</font></td>" + "<td><font size=2>" + mint
 					//	+ "</font></td>" + "<td><font size=2>" + body + "</font></td>" + "<td><font size=2>"
 					//	+ uniform + "</font></td>" 
-						+ "<td><font size=2>" + avlQty.setScale(0, RoundingMode.FLOOR) + "</font></td>"
+						+ "<td><font size=2>" + avlQty.setScale(5, BigDecimal.ROUND_HALF_UP) + "</font></td>"
 					//	+ "<td><font size=2>" + mortalityQty.setScale(0, RoundingMode.FLOOR) + "</font></td>"
 					//	+ "<td><font size=2>" + saleQty.setScale(0, RoundingMode.FLOOR) + "</font></td>"
 					//	+ "<td><font size=2>" + meatQty.setScale(0, RoundingMode.FLOOR) + "</font></td>"
@@ -2435,7 +2434,11 @@ public class WFishDailyProductionDataEntryV2 extends DailyProductionDataEntry
 									int issueProduct_id = Integer.valueOf(productLine.get(1) + "").intValue(); // issue
 									//BigDecimal qty = (BigDecimal) productLine.get(2);
 									WNumberEditor qtybox = (WNumberEditor) productLine.get(2);
-									BigDecimal qty = (BigDecimal) qtybox.getValue();
+									//BigDecimal qty = (BigDecimal) qtybox.getValue();
+									BigDecimal qty = Env.ZERO; // default value
+									if (qtybox.getValue() != null) {
+									    qty = ((BigDecimal) qtybox.getValue()).setScale(5, BigDecimal.ROUND_HALF_UP);
+									}
 									
 									int loc_ID = Integer.valueOf(productLine.get(4) + "").intValue(); // issue
 									MLocator loc = new MLocator(Env.getCtx(), loc_ID, null);

@@ -592,7 +592,7 @@ public class X_M_Production extends PO implements I_M_Production, I_Persistent
 	/** Set Records created.
 		@param IsCreated Records created
 	*/
-	public void setIsCreated (String IsCreated)
+	public void setIsCreated (boolean IsCreated)
 	{
 
 		set_Value (COLUMNNAME_IsCreated, IsCreated);
@@ -600,9 +600,18 @@ public class X_M_Production extends PO implements I_M_Production, I_Persistent
 
 	/** Get Records created.
 		@return Records created	  */
-	public String getIsCreated()
+	public boolean getIsCreated()
 	{
-		return (String)get_Value(COLUMNNAME_IsCreated);
+		//return (String)get_Value(COLUMNNAME_IsCreated);
+		
+		Object oo = get_Value(COLUMNNAME_IsCreated);
+		if (oo != null)
+		{
+			 if (oo instanceof Boolean)
+				 return ((Boolean)oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
 	}
 
 	/** Set Use Production Plan.

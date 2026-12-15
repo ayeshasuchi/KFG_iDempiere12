@@ -303,12 +303,12 @@ public interface I_M_Cost
 	/** Set Percent.
 	  * Percentage
 	  */
-	public void setPercent (int Percent);
+	//public void setPercent (int Percent);
 
 	/** Get Percent.
 	  * Percentage
 	  */
-	public int getPercent();
+	//public int getPercent();
 
     /** Column name Processed */
     public static final String COLUMNNAME_Processed = "Processed";
@@ -338,4 +338,11 @@ public interface I_M_Cost
 	  * User who updated this records
 	  */
 	public int getUpdatedBy();
+	
+	//from idempiere 7
+	public void setPercent (BigDecimal Percent);
+	public BigDecimal getPercent();
+	//emd
+	
+	
 }

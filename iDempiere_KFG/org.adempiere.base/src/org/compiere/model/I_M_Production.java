@@ -319,10 +319,10 @@ public interface I_M_Production
     public static final String COLUMNNAME_IsCreated = "IsCreated";
 
 	/** Set Records created	  */
-	public void setIsCreated (String IsCreated);
+	public void setIsCreated (boolean IsCreated);
 
 	/** Get Records created	  */
-	public String getIsCreated();
+	public boolean getIsCreated();
 
     /** Column name IsUseProductionPlan */
     public static final String COLUMNNAME_IsUseProductionPlan = "IsUseProductionPlan";

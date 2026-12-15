@@ -33,8 +33,9 @@ public interface I_HR_Employee
     public static final String Table_Name = "HR_Employee";
 
     /** AD_Table_ID=53086 */
-    public static final int Table_ID = 53086;
-
+    public static final int Table_ID = MTable.getTable_ID("HR_Employee"); // 53086; // Original Table_ID 53086 was from ADempiere 3.4/3.6.
+    // HR tables were created by Shyamal Da in ADempiere, so the Table_ID differs in the current iDempiere system.
+    
     KeyNamePair Model = new KeyNamePair(Table_ID, Table_Name);
 
     /** AccessLevel = 3 - Client - Org 

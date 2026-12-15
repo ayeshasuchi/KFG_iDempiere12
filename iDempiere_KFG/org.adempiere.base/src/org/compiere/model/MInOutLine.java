@@ -700,7 +700,11 @@ public class MInOutLine extends X_M_InOutLine
 		}
 
 		// Validate InOutLine and OrderLine fill with the same M_Product_ID value
-		if (MSysConfig.getBooleanValue(MSysConfig.VALIDATE_MATCHING_PRODUCT_ON_SHIPMENT, true, Env.getAD_Client_ID(getCtx()))) {
+		
+		//changed for sales as, we create sales order with general product , shipment done with feedmill wise product @04Nov2026@Ayesha
+
+		//if (MSysConfig.getBooleanValue(MSysConfig.VALIDATE_MATCHING_PRODUCT_ON_SHIPMENT, true, Env.getAD_Client_ID(getCtx()))) {
+		if (MSysConfig.getBooleanValue(MSysConfig.VALIDATE_MATCHING_PRODUCT_ON_SHIPMENT, true, Env.getAD_Client_ID(getCtx())) && !getParent().isSOTrx()) {
 			if (getC_OrderLine_ID() > 0) {
 				MOrderLine orderLine = new MOrderLine(getCtx(), getC_OrderLine_ID(), get_TrxName());
 				if (orderLine.getM_Product_ID() != getM_Product_ID()) {

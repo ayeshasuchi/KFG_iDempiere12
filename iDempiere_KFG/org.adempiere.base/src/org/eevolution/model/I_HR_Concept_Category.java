@@ -33,7 +33,8 @@ public interface I_HR_Concept_Category
     public static final String Table_Name = "HR_Concept_Category";
 
     /** AD_Table_ID=53097 */
-    public static final int Table_ID = 53097;
+    //public static final int Table_ID = 53097;
+    public static final int Table_ID = MTable.getTable_ID("HR_Concept_Category");
 
     KeyNamePair Model = new KeyNamePair(Table_ID, Table_Name);
 

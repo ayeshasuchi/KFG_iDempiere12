@@ -1353,6 +1353,8 @@ public class AnnualFeedComProvision extends SvrProcess
 				"		when round(currentQty,0) >= 700 and round(currentQty,0) < 1000 then (0.60* totalSales)/100   \n" + 
 				"		when round(currentQty,0) >= 1000 and round(currentQty,0) < 1500 then (0.65* totalSales)/100   \n" + 
 				"		when round(currentQty,0) >= 1500 then (0.70* totalSales)/100 end as com_salesVolume  \n" + */
+				//=====Blocked By Shusmita on 2026-05-03 for new policy
+				/*
 				"	,case 	when round(currentQty,0) >= 50 and round(currentQty,0) < 301 then 0.40  \n" + 
 				"		when round(currentQty,0) >= 301 and round(currentQty,0) < 500 then 0.50\n" + 
 				"		when round(currentQty,0) >= 500 and round(currentQty,0) < 700 then 0.55\n" + 
@@ -1367,6 +1369,30 @@ public class AnnualFeedComProvision extends SvrProcess
 				"		when round(currentQty,0) >= 1000 and round(currentQty,0) < 1500 then (0.70* totalSales)/100   \n" + 
 				"		when round(currentQty,0) >= 1500 and round(currentQty,0) < 2000 then (0.75 * totalSales)/100   \n" + 
 				"		when round(currentQty,0) >= 2000 then (0.80* totalSales)/100 else 0 end as com_salesVolume  \n" + 
+				"  \n" + */
+				
+				//====Added by Shusmita on 2026-05-03 for 2026 new policy
+
+				"	,case 	when round(currentQty,0) >= 100 and round(currentQty,0) < 301 then 0.45  \n" + 
+				"		when round(currentQty,0) >= 301 and round(currentQty,0) < 500 then 0.55\n" + 
+				"		when round(currentQty,0) >= 500 and round(currentQty,0) < 700 then 0.60\n" + 
+				"		when round(currentQty,0) >= 700 and round(currentQty,0) < 1000 then 0.70\n" + 
+				"		when round(currentQty,0) >= 1000 and round(currentQty,0) < 1500 then 0.75\n" + 
+				"		when round(currentQty,0) >= 1500 and round(currentQty,0) < 2000 then 0.80\n" + 
+				"		when round(currentQty,0) >= 2000 and round(currentQty,0) < 2500 then 0.85\n" + 
+				"		when round(currentQty,0) >= 2500 then 0.90 else 0 end as com_percent_salesVolume  \n" + 
+				
+				"	,case 	when round(currentQty,0) >= 100 and round(currentQty,0) < 301 then (0.45* totalSales)/100  \n" + 
+				"		when round(currentQty,0) >= 301 and round(currentQty,0) < 500 then (0.55* totalSales)/100  \n" + 
+				"		when round(currentQty,0) >= 500 and round(currentQty,0) < 700 then (0.60* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 700 and round(currentQty,0) < 1000 then (0.70* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 1000 and round(currentQty,0) < 1500 then (0.75* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 1500 and round(currentQty,0) < 2000 then (0.80 * totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 2000 and round(currentQty,0) < 2500 then (0.85 * totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 2500 then (0.90* totalSales)/100 else 0 end as com_salesVolume  \n" + 
+				
+				//====End by Shusmita on 2026-05-03
+				
 				"  \n" + 
 				"	,case 	when round(currentQty,0) < 600 and (growth >=25 and growth < 50 )then 0.20\n" + 
 				"		when round(currentQty,0) < 600 and growth >=50 then 0.25 		  \n" + 
@@ -1382,7 +1408,9 @@ public class AnnualFeedComProvision extends SvrProcess
 				"		when round(currentQty,0) >= 600 and round(currentQty,0) < 1200 and growth >=30 then (0.25 * totalSales)/100  		  \n" + 
 				"		when round(currentQty,0) >= 1200 and round(currentQty,0) < 1800 and (growth >=10 and growth < 20 )then (0.20 * totalSales)/100  \n" + 
 				"		when round(currentQty,0) >= 1200 and round(currentQty,0) < 1800 and growth >=20 then (0.25 * totalSales)/100  \n" + 
-				"		when round(currentQty,0) >= 1800 then (0.20 * totalSales)/100 else 0 end as com_yearlyGrowth  \n" + 
+				"		when round(currentQty,0) >= 1800 then (0.20 * totalSales)/100 else 0 end as com_yearlyGrowth  \n" +
+				
+				
 				" ,oldQty \n"+
 				"From   \n" + 
 				"  \n" + 
@@ -1611,14 +1639,28 @@ public class AnnualFeedComProvision extends SvrProcess
 				"	,sum(coalesce(totalSales,0)) totalSales,days,total_days \n" + 
 				"\n" + 
 				//===Added the condition  round(sum(coalesce(currentQty,0)),0) >= 240 and by shusmita on 13-01-2026 as suggested by Shohorab bhaia
-				"	,case 	when round(sum(coalesce(currentQty,0)),0) >= 240 and round(sum(coalesce(currentQty,0)),0) < 1200 then 0.40\n" + 
+				//===blocked by Shusmita on 2026-05-03
+				
+				/*"	,case 	when round(sum(coalesce(currentQty,0)),0) >= 240 and round(sum(coalesce(currentQty,0)),0) < 1200 then 0.40\n" + 
 				"		when round(sum(coalesce(currentQty,0)),0) >= 1200 and round(sum(coalesce(currentQty,0)),0) < 1800 then 0.45\n" + 
 				"		when round(sum(coalesce(currentQty,0)),0) >= 1800 then 0.50 end as com_exclusive_percent\n" + 
 				"		 			 \n" + 
 				"	,case 	when round(sum(coalesce(currentQty,0)),0) >= 240 and round(sum(coalesce(currentQty,0)),0) < 1200 then (0.40* sum(coalesce(totalSales,0)))/100  \n" + 
 				"		when round(sum(coalesce(currentQty,0)),0) >= 1200 and round(sum(coalesce(currentQty,0)),0) < 1800 then (0.45* sum(coalesce(totalSales,0)))/100  \n" + 
 				"		when round(sum(coalesce(currentQty,0)),0) >= 1800 then (0.50* sum(coalesce(totalSales,0)))/100 end as com_exclusive \n" + 
+				" \n" + */
+				
+				//===Added by Shusmita on 2026-05-03 for new policy 2026
+
+				"	,case 	when round(sum(coalesce(currentQty,0)),0) >= 100 and round(sum(coalesce(currentQty,0)),0) < 1200 then 0.40\n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 1200 and round(sum(coalesce(currentQty,0)),0) < 1800 then 0.45\n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 1800 then 0.50 end as com_exclusive_percent\n" + 
+				"		 			 \n" + 
+				"	,case 	when round(sum(coalesce(currentQty,0)),0) >= 100 and round(sum(coalesce(currentQty,0)),0) < 1200 then (0.40* sum(coalesce(totalSales,0)))/100  \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 1200 and round(sum(coalesce(currentQty,0)),0) < 1800 then (0.45* sum(coalesce(totalSales,0)))/100  \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 1800 then (0.50* sum(coalesce(totalSales,0)))/100 end as com_exclusive \n" + 
 				" \n" + 
+				
 				"from \n" + 
 				" \n" + 				
 				"(     \n" + 
@@ -1793,7 +1835,10 @@ public class AnnualFeedComProvision extends SvrProcess
 				"		when round(sum(coalesce(currentQty,0)),0) >= 600 and round(sum(coalesce(currentQty,0)),0) < 1200 then (1.30* sum(coalesce(totalSales,0)))/100 \n" + 
 				"		when round(sum(coalesce(currentQty,0)),0) >= 1200 and round(sum(coalesce(currentQty,0)),0) < 1800 then (1.40* sum(coalesce(totalSales,0)))/100 \n" + 
 				"		when round(sum(coalesce(currentQty,0)),0) >= 1800 then (1.50* sum(coalesce(totalSales,0)))/100 end as com_cashBP\n" + */
-				"	,case 	when round(sum(coalesce(currentQty,0)),0) < 300 then 1.00 \n" + 
+				
+				//====Blocked by Shusmita on 2026-05-03 for new policy
+				
+				/*"	,case 	when round(sum(coalesce(currentQty,0)),0) < 300 then 1.00 \n" + 
 				"		when round(sum(coalesce(currentQty,0)),0) >= 300 and round(sum(coalesce(currentQty,0)),0) < 600 then 1.15 \n" + 
 				"		when round(sum(coalesce(currentQty,0)),0) >= 600 and round(sum(coalesce(currentQty,0)),0) < 800 then 1.35 \n" + 
 				"		when round(sum(coalesce(currentQty,0)),0) >= 800 and round(sum(coalesce(currentQty,0)),0) < 1200 then 1.40 \n" + 
@@ -1813,7 +1858,32 @@ public class AnnualFeedComProvision extends SvrProcess
 				"		when round(sum(coalesce(currentQty,0)),0) >= 1800 and round(sum(coalesce(currentQty,0)),0) < 2000 then (1.55* sum(coalesce(totalSales,0)))/100 \n" + 
 				"		when round(sum(coalesce(currentQty,0)),0) >= 2000 and round(sum(coalesce(currentQty,0)),0) < 2500 then (1.60* sum(coalesce(totalSales,0)))/100 \n" + 
 				"		when round(sum(coalesce(currentQty,0)),0) >= 2500 then (1.65* sum(coalesce(totalSales,0)))/100 end as com_cashBP\n" + 				
+				" \n" + */
+				
+				//====Added by Shusmita on 2026-05-03 for new policy
+				
+				"	,case 	when round(sum(coalesce(currentQty,0)),0) < 300 then 1.15 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 300 and round(sum(coalesce(currentQty,0)),0) < 600 then 1.30 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 600 and round(sum(coalesce(currentQty,0)),0) < 800 then 1.50 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 800 and round(sum(coalesce(currentQty,0)),0) < 1200 then 1.55 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 1200 and round(sum(coalesce(currentQty,0)),0) < 1600 then 1.60 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 1600 and round(sum(coalesce(currentQty,0)),0) < 1800 then 1.65 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 1800 and round(sum(coalesce(currentQty,0)),0) < 2000 then 1.70 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 2000 and round(sum(coalesce(currentQty,0)),0) < 2500 then 1.75 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 2500 then 1.80 end as com_cashBP_percent\n" + 
+				
+				"\n" + 
+				"	,case 	when round(sum(coalesce(currentQty,0)),0) < 300 then (1.15*sum(coalesce(totalSales,0)))/100 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 300 and round(sum(coalesce(currentQty,0)),0) < 600 then (1.30* sum(coalesce(totalSales,0)))/100 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 600 and round(sum(coalesce(currentQty,0)),0) < 800 then (1.50* sum(coalesce(totalSales,0)))/100 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 800 and round(sum(coalesce(currentQty,0)),0) < 1200 then (1.55* sum(coalesce(totalSales,0)))/100 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 1200 and round(sum(coalesce(currentQty,0)),0) < 1600 then (1.60* sum(coalesce(totalSales,0)))/100 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 1600 and round(sum(coalesce(currentQty,0)),0) < 1800 then (1.65* sum(coalesce(totalSales,0)))/100 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 1800 and round(sum(coalesce(currentQty,0)),0) < 2000 then (1.70* sum(coalesce(totalSales,0)))/100 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 2000 and round(sum(coalesce(currentQty,0)),0) < 2500 then (1.75* sum(coalesce(totalSales,0)))/100 \n" + 
+				"		when round(sum(coalesce(currentQty,0)),0) >= 2500 then (1.80* sum(coalesce(totalSales,0)))/100 end as com_cashBP\n" + 				
 				" \n" + 
+				
 				"from \n" + 
 				" \n" + 
 				/*"(Select customer_id,startDate,recordType,c_activity_id \n" + 

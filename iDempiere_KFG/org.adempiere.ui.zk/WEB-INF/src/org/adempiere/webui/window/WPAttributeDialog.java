@@ -130,7 +130,9 @@ public class WPAttributeDialog extends Window implements EventListener<Event>
 		this.setSizable(true);
 		this.setMaximizable(true);
 
-		validadeRoleAccess();
+		
+		isAllowedToCreateAndUpdate = true;
+		//validadeRoleAccess(); //blocked by ayesha @08Dec2026@
 
 		if (log.isLoggable(Level.CONFIG)) log.config("M_AttributeSetInstance_ID=" + M_AttributeSetInstance_ID 
 			+ ", M_Product_ID=" + M_Product_ID

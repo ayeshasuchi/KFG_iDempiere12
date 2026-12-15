@@ -2266,8 +2266,13 @@ public class WBirdConversion extends BirdConversion
 					isSave = true;
 					// SessionManager.getAppDesktop().closeActiveWindow();
 				} else {
+					
+					String msg = "" + CLogger.retrieveError().getName();				
+					
 					info = "<font color=red>Error :Production id:" + productionOrderIDList.toString()
 							+ " Not Saved.Plese Give entry Again.</font>";
+					
+					info = info + "<br><font color=red> @ERROR@ <br>" + msg + "</font>" + "\n";
 					isSave = false;
 					try {
 						trx.rollback();

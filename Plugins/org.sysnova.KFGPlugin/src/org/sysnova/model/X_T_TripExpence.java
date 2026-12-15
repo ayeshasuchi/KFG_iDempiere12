@@ -415,19 +415,9 @@ public class X_T_TripExpence extends PO implements I_T_TripExpence, I_Persistent
 	}
 
 	public I_Vehicle_Trip getVehicle_Trip() throws Exception 
-    {
-        Class<?> clazz = MTable.getClass(I_Vehicle_Trip.Table_Name);
-        I_Vehicle_Trip result = null;
-        try	{
-	        Constructor<?> constructor = null;
-	    	constructor = clazz.getDeclaredConstructor(new Class[]{Properties.class, int.class, String.class});
-    	    result = (I_Vehicle_Trip)constructor.newInstance(new Object[] {getCtx(), new Integer(getVehicle_Trip_ID()), get_TrxName()});
-        } catch (Exception e) {
-	        log.log(Level.SEVERE, "(id) - Table=" + Table_Name + ",Class=" + clazz, e);
-	        log.saveError("Error", "Table=" + Table_Name + ",Class=" + clazz);
-           throw e;
-        }
-        return result;
+    {	
+		return (I_Vehicle_Trip)MTable.get(getCtx(), I_Vehicle_Trip.Table_ID)
+				.getPO(getVehicle_Trip_ID(), get_TrxName());				
     }
 
 	/** Set Vehicle_Trip.

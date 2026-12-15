@@ -574,8 +574,21 @@ public class WBillRcvByTreasury extends BillRcvByTreasury implements IFormContro
 				"(Select AD_Org_ID from AD_user where AD_User_ID=b.submitted_By_ID)= (Select AD_Org_ID from AD_user where AD_User_ID="+assignedBy_ID+")\n" + 
 				"end)"*/
 				//=====Added on 29th March 2021 by shusmita after discussing with Reza bhai over phone to check finally bill approver org with login user org
-				+" and (Select AD_Org_ID from AD_user where AD_User_ID=b.billApprovedBy_ID)= "	
-				+ " (Select AD_Org_ID from AD_user where AD_User_ID="+assignedBy_ID+")"
+				//+" and (Select AD_Org_ID from AD_user where AD_User_ID=b.billApprovedBy_ID)= "	
+				//+ " (Select AD_Org_ID from AD_user where AD_User_ID="+assignedBy_ID+")"
+				// ayesha @17oct2026@ mail: Re: Bill Approval Mapping Change Request (Re: Please re-set the the user ID 1627142khandakar Ahamad Ali (Sir) in the billing Automation system in RRO)
+				+ " AND (CASE "
+				+ "     WHEN b.billApprovedBy_ID = 1011443 THEN "  // 1627142
+				+ "         b.AD_Org_ID = (SELECT AD_Org_ID FROM AD_user "
+				+ "                        WHERE AD_User_ID = " + assignedBy_ID + ") "
+				+ "     ELSE "
+				+ "         (SELECT AD_Org_ID FROM AD_user "
+				+ "          WHERE AD_User_ID = b.billApprovedBy_ID) = "
+				+ "         (SELECT AD_Org_ID FROM AD_user "
+				+ "          WHERE AD_User_ID = " + assignedBy_ID + ") "
+				+ " END) "
+				//+ " and  T_Bill_Checking_ID=1576314 "
+				// end 
 				+ " order by E_Payment_date,ad_org_id ";;
 		try {
 			pstmt = DB.prepareStatement(sql.toString(), null);

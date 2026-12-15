@@ -147,7 +147,7 @@ public class OrderCreateProduction extends SvrProcess {
 			production.saveEx();
 
 			production.createLines(false);
-			production.setIsCreated("Y");
+			production.setIsCreated(true); //production.setIsCreated("Y");
 			production.saveEx();
 
 			String msg = Msg.parseTranslation(getCtx(), "@M_Production_ID@ @Created@ " + production.getDocumentNo());

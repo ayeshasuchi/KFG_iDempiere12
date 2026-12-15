@@ -398,6 +398,7 @@ public class WKfgSalesTarget_terr2026 extends KfgSalesTarget_terr
 				+ "	join AD_Org sof on (sof.AD_Org_ID=so.salesOffice_ID)   "
 				+ " WHERE 	so.isActive='Y'and so.AD_Client_ID="+ AD_Client_ID
 				+ "	and (so.startdate::date=(Select max(rg.startdate::date) from T_SalesOfficeAssign rg where rg.C_SalesRegion_ID=so.C_SalesRegion_ID "
+				+ " and rg.territory_ID=tr.C_SalesRegion_ID " //2026-04-20 added by shanzida
 				+ "	and (rg.startdate <= (select startdate::date from c_period where c_period_id="+ periodID + " fetch first row only) "
 				+ "	or (rg.startdate >= (select enddate::date from c_period where c_period_id="+ periodID + " fetch first row only))))) "
 				+ " and tr.T_BusinessType_id = "+BusinessTypeID+" and so.C_SalesRegion_ID= " + C_Region_ID

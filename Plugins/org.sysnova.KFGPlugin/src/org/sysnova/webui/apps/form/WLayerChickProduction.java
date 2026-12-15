@@ -3338,7 +3338,7 @@ public class WLayerChickProduction extends LayerChickProduction implements IForm
 					" pbom.m_product_id,value, "+
 					" (case when mp.value like '%C' then 'C' else 'A' end) as sl "+
 					" FROM "+
-					"  M_Product_BOM pbom "+
+					"  t_M_Product_BOM pbom "+
 					" join M_Product mp on(pbom.m_product_id=mp.m_product_id) "+
 					" WHERE "+
 					" M_ProductBOM_ID="+prodId+
@@ -3410,7 +3410,7 @@ public class WLayerChickProduction extends LayerChickProduction implements IForm
 					" pbom.m_product_id,value, "+
 					" (case when mp.value like '%C' then 'C' else 'A' end) as sl "+
 					" FROM "+
-					"  M_Product_BOM pbom "+
+					"  t_M_Product_BOM pbom "+
 					" join M_Product mp on(pbom.m_product_id=mp.m_product_id) "+
 					" WHERE "+
 					" M_ProductBOM_ID="+prodId+

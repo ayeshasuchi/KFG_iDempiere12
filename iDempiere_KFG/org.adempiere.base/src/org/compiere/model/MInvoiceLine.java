@@ -318,6 +318,18 @@ public class MInvoiceLine extends X_C_InvoiceLine
 		//
 		setRRAmt(oLine.getRRAmt());
 		setRRStartDate(oLine.getRRStartDate());
+		
+		// ##################### Start: T20 ##################
+		/// shyamal on 07-04-2018: if Fixed Asset Product, set the followings
+		int assetGroupID = oLine.getM_Product().getM_Product_Category().getA_Asset_Group_ID();
+		if (assetGroupID > 0) {
+			setA_CreateAsset(true);
+			setA_CapvsExp("Cap");
+			setA_Asset_Group_ID(assetGroupID);
+		}
+		/// end shyamal
+		// ##################### End: T20 ####################
+				
 	}	//	setOrderLine
 
 	/**
@@ -365,6 +377,24 @@ public class MInvoiceLine extends X_C_InvoiceLine
 			setC_Tax_ID(oLine.getC_Tax_ID());
 			setLineNetAmt(oLine.getLineNetAmt());
 			setC_Project_ID(oLine.getC_Project_ID());
+			
+			/**
+			 * Rifat added 12 jun 2022
+			 * TDS/VDS for Service/ product code
+			 * Mail: Product, Fixed asset and service TDS and VDS Automation Process for KFG and KFIL.
+			 */
+			
+			set_ValueE("TDSexempted", oLine.get_ValueAsBoolean("TDSexempted"));
+			set_ValueE("TDSIncluding", oLine.get_ValueAsBoolean("TDSIncluding"));
+			set_ValueE("TDSexcluding", oLine.get_ValueAsBoolean("TDSexcluding"));
+			set_ValueE("VDSexcluding", oLine.get_ValueAsBoolean("VDSexcluding"));
+			set_ValueE("VDSexempted", oLine.get_ValueAsBoolean("VDSexempted"));
+			set_ValueE("VDSIncluding", oLine.get_ValueAsBoolean("VDSIncluding"));
+			
+			set_ValueE("VATRate", oLine.get_Value("VATRate"));
+			set_ValueE("IsTariffRate", oLine.get_ValueAsBoolean("IsTariffRate"));
+			//Rifat End
+			
 		}
 		// Check if shipment line is based on RMA
         else if (sLine.getM_RMALine_ID() != 0)
@@ -391,6 +421,17 @@ public class MInvoiceLine extends X_C_InvoiceLine
 		setAD_OrgTrx_ID(sLine.getAD_OrgTrx_ID());
 		setUser1_ID(sLine.getUser1_ID());
 		setUser2_ID(sLine.getUser2_ID());
+		
+		///shyamal on 06-07-2020: if Fixed Asset Product, set the followings
+		int assetGroupID=sLine.getM_Product().getM_Product_Category().getA_Asset_Group_ID();
+		if(sLine.getM_Product_ID()>0 && MProduct.PRODUCTTYPE_Asset.equals(sLine.getM_Product().getProductType()))
+		{
+			setA_CreateAsset(true);
+			setA_CapvsExp("Cap");
+			setA_Asset_Group_ID(assetGroupID);
+		}
+		///end shyamal
+		
 	}	//	setShipLine
 
 	/**

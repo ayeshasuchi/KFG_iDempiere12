@@ -779,13 +779,9 @@ public class MWFActivity extends X_AD_WF_Activity implements Runnable
 			//=============Added by Shusnmita to get supervisor id from T_docwisesupervisor table=====						
 			int supervisor_id=user.getSupervisor_ID();		
 			MTable tbl=new MTable(Env.getCtx(),tableID,null);
-			//check if Supervisor_ID exists in po and having value >0						
-			if(m_po != null && m_po.get_ColumnIndex("Supervisor_ID") > 0 
-					&& ( m_po.get_Value("Supervisor_ID") != null && ((Integer)m_po.get_Value("Supervisor_ID")).intValue() != 0) ) { 
-				supervisor_id = ((Integer)m_po.get_Value("Supervisor_ID")).intValue();
-			}
+			
 			//by ayesha @Requisition Approval @ 20 jul 2023
-			else if (tbl.getTableName().equals("M_Requisition")) {
+			if (tbl.getTableName().equals("M_Requisition")) {
 				MRequisition lapp = new MRequisition( Env.getCtx(), docID, get_TrxName());
 
 				if(lapp.get_ValueAsInt("Supervisor_ID") > 0) {
@@ -821,6 +817,11 @@ public class MWFActivity extends X_AD_WF_Activity implements Runnable
 				}				
 			}
 			//end by ayesha @Requisition Approval @ 20 jul 2023
+			//check if Supervisor_ID exists in po and having value >0						
+			else if(m_po != null && m_po.get_ColumnIndex("Supervisor_ID") > 0 
+					&& ( m_po.get_Value("Supervisor_ID") != null && ((Integer)m_po.get_Value("Supervisor_ID")).intValue() != 0) ) { 
+				supervisor_id = ((Integer)m_po.get_Value("Supervisor_ID")).intValue();
+			}
 			else{
 				String sql = "SELECT supervisor_ID "
 						+ "FROM T_DocWiseSupervisor "

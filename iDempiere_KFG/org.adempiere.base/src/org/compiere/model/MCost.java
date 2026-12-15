@@ -276,7 +276,7 @@ public class MCost extends X_M_Cost implements ICostInfo
 			+ " ce.CostElementType, ce.CostingMethod,"		// 2,3
 			+ " c.Percent, c.M_CostElement_ID ,"			// 4,5
 			+ " COALESCE(SUM(c.CurrentCostPriceLL),0) "		// 6
-			+ " c.currentqty "		//7  //rifat@sysnova Added for Landed Cost
+			+ " ,c.currentqty "		//7  //rifat@sysnova Added for Landed Cost
 			+ " FROM M_Cost c"
 			+ " LEFT OUTER JOIN M_CostElement ce ON (c.M_CostElement_ID=ce.M_CostElement_ID) "
 			+ "WHERE c.AD_Client_ID=? AND c.AD_Org_ID=?"		//	#1/2
@@ -287,8 +287,8 @@ public class MCost extends X_M_Cost implements ICostInfo
 			//=================Start Ayesha @23/07/2020 for std cost
 			+ " AND ce.isactive='Y' "	//	/****************SL-0002****************************
 			//=================end Ayesha @23/07/2020 for std cost
-			+ "GROUP BY ce.CostElementType, ce.CostingMethod, c.Percent, c.M_CostElement_ID";
-		PreparedStatement pstmt = null;
+			+ "GROUP BY ce.CostElementType, ce.CostingMethod, c.Percent, c.M_CostElement_ID,c.currentqty"; //rifat@sysnova Added for Landed Cost ,c.currentqty
+		PreparedStatement pstmt = null; 
 		ResultSet rs = null;
 		try
 		{
@@ -2175,11 +2175,14 @@ public class MCost extends X_M_Cost implements ICostInfo
 			// Reset Percent to 0 if cost element is material type or calculated
 			if (ce.isCalculated()
 				|| MCostElement.COSTELEMENTTYPE_Material.equals(ce.getCostElementType())
-				&& getPercent() != 0)
-				setPercent(0);
+				//&& getPercent() != 0) 
+				//setPercent(0);
+				&& getPercent().signum() != 0) //from iDempiere 7 
+				setPercent(Env.ZERO); //from iDempiere 7 
 		}
 		// Reset CurrentCostPrice, FutureCostPrice, CumulatedAmt and CumulatedQty to 0 if using Percent 
-		if (getPercent() != 0)
+		//if (getPercent() != 0)
+		if (getPercent().signum() != 0) //from iDempiere 7 
 		{
 			if (getCurrentCostPrice().signum() != 0)
 				setCurrentCostPrice(Env.ZERO);

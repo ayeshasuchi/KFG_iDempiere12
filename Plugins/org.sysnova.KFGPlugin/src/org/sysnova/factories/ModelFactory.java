@@ -28,9 +28,10 @@ package org.sysnova.factories;
 import java.sql.ResultSet;
 
 import org.adempiere.base.IModelFactory;
+import org.compiere.model.MInvoiceLine;
 import org.compiere.model.PO;
 import org.compiere.util.Env;
-
+import org.sysnova.model.I_Vehicle_Trip;
 import org.sysnova.model.MAllocationHdrExt;
 import org.sysnova.model.MAlternateProductBOM;
 import org.sysnova.model.MAnalysis;
@@ -113,6 +114,8 @@ import org.sysnova.model.MTripExpence;
 import org.sysnova.model.MVehicleKplTransaction;
 import org.sysnova.model.TCustomerAssignmentExt;
 import org.sysnova.model.TSupervisorAssignmentExt;
+import org.sysnova.model.X_M_DiscountType;
+import org.sysnova.model.X_Vehicle_Trip;
 
 public class ModelFactory implements IModelFactory {
 
@@ -211,7 +214,7 @@ public class ModelFactory implements IModelFactory {
 			return MInventoryLineExt.class;
 		if (MInvoiceExt.Table_Name.equals(tableName))
 			return MInvoiceExt.class;
-		if (MInvoiceLineExt.Table_Name.equals(tableName))
+		if (MInvoiceLine.Table_Name.equals(tableName))
 			return MInvoiceLineExt.class;
 		if (MJournalBatchExt.Table_Name.equals(tableName))
 			return MJournalBatchExt.class;
@@ -279,6 +282,13 @@ public class ModelFactory implements IModelFactory {
 			return TCustomerAssignmentExt.class;
 		if (TSupervisorAssignmentExt.Table_Name.equals(tableName))
 			return TSupervisorAssignmentExt.class;
+		//X_Vehicle_Trip
+		if (X_Vehicle_Trip.Table_Name.equals(tableName))
+			return X_Vehicle_Trip.class;
+	
+		
+		if (X_M_DiscountType.Table_Name.equals(tableName))
+			return X_M_DiscountType.class;
 
 		return null;
 	}
@@ -378,7 +388,7 @@ public class ModelFactory implements IModelFactory {
 			return new MInventoryLineExt(Env.getCtx(), Record_ID, trxName);
 		if (MInvoiceExt.Table_Name.equals(tableName))
 			return new MInvoiceExt(Env.getCtx(), Record_ID, trxName);
-		if (MInvoiceLineExt.Table_Name.equals(tableName))
+		if (MInvoiceLine.Table_Name.equals(tableName))
 			return new MInvoiceLineExt(Env.getCtx(), Record_ID, trxName);
 		if (MJournalBatchExt.Table_Name.equals(tableName))
 			return new MJournalBatchExt(Env.getCtx(), Record_ID, trxName);
@@ -446,7 +456,12 @@ public class ModelFactory implements IModelFactory {
 			return new TCustomerAssignmentExt(Env.getCtx(), Record_ID, trxName);
 		if (TSupervisorAssignmentExt.Table_Name.equals(tableName))
 			return new TSupervisorAssignmentExt(Env.getCtx(), Record_ID, trxName);
-
+		//I_Vehicle_Trip
+		if (X_Vehicle_Trip.Table_Name.equals(tableName))
+			return new X_Vehicle_Trip(Env.getCtx(), Record_ID, trxName);
+		
+		if (X_M_DiscountType.Table_Name.equals(tableName))
+			return new X_M_DiscountType(Env.getCtx(), Record_ID, trxName);
 		return null;
 	}
 
@@ -527,7 +542,7 @@ public class ModelFactory implements IModelFactory {
 			return new MInventoryLineExt(Env.getCtx(), rs, trxName);
 		if (MInvoiceExt.Table_Name.equals(tableName))
 			return new MInvoiceExt(Env.getCtx(), rs, trxName);
-		if (MInvoiceLineExt.Table_Name.equals(tableName))
+		if (MInvoiceLine.Table_Name.equals(tableName))
 			return new MInvoiceLineExt(Env.getCtx(), rs, trxName);
 		if (MJournalBatchExt.Table_Name.equals(tableName))
 			return new MJournalBatchExt(Env.getCtx(), rs, trxName);
@@ -575,7 +590,13 @@ public class ModelFactory implements IModelFactory {
 			return new TCustomerAssignmentExt(Env.getCtx(), rs, trxName);
 		if (TSupervisorAssignmentExt.Table_Name.equals(tableName))
 			return new TSupervisorAssignmentExt(Env.getCtx(), rs, trxName);
-
+		//X_Vehicle_Trip
+		if (X_Vehicle_Trip.Table_Name.equals(tableName))
+			return new X_Vehicle_Trip(Env.getCtx(), rs, trxName);
+		
+		if (X_M_DiscountType.Table_Name.equals(tableName))
+			return new X_M_DiscountType(Env.getCtx(), rs, trxName);
+		
 		return null;
 	}
 

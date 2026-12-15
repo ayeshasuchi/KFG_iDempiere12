@@ -218,10 +218,11 @@ public class WHRAttendance extends HRAttendance implements IFormController, Even
 		Object value = e.getNewValue();
 		// Object b=e.
 		System.out.println("name::" + name);
-		if (value == null) {
-			HR_Employee_ID = 0;
-		}
+		 
 		if (((String) name).equals("HR_Employee_ID")) {
+			
+			HR_Employee_ID  =0;
+			
 			if (value != null) {
 				HR_Employee_ID = (Integer) value;
 

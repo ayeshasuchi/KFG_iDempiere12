@@ -193,7 +193,7 @@ public class M_Production_Run extends SvrProcess {
 				
 		if(!"Y".equals(production.getIsCreated()) )
 		{	
-			production.setIsCreated("Y");
+			production.setIsCreated(true); //production.setIsCreated("Y");
 			production.saveEx();
 		}
 		else

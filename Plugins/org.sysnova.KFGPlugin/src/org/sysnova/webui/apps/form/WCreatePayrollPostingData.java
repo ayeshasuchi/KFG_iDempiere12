@@ -346,6 +346,8 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 				"	,sum(case when bank_name ilike '%Dutch bangla%' and bank_name ilike '%Agent Banking%' then (coalesce(payable_amount,0)*coalesce(charge_percent,0))/100 else 0 end ) dbbl_agent_charge\n" + 
 				"	,sum(coalesce(payable_amount,0)) payable_amount \n" + 
 				"	,sum(coalesce(payable_amount,0)) - sum(coalesce(amount,0)) adjust_amount \n"+
+				"	,sum(case when bank_name ilike '%Eastern Bank%' then coalesce(payable_amount,0) else 0 end ) ebl_amount\n" +  //===Added on 07-10-26 by shusmita
+
 				
 				"From\n" + 
 				"(\n" + 
@@ -412,6 +414,8 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 				line.add(rs.getBigDecimal(14)); // dbbl_agent_charge
 				line.add(rs.getBigDecimal(15)); // actual_Payable
 				line.add(rs.getBigDecimal(16)); // adjust_amount
+				line.add(rs.getBigDecimal(17)); // ebl_amount
+
 				confirmOrglist.add(line);
 
 			}
@@ -637,6 +641,11 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 		productColRow.appendCellChild(t,2);
 		
 		t=new Label("BBL Amount");
+		t.setStyle("font-weight:bold;color:blue");
+		productColRow.appendCellChild(t,2);
+		
+		//=====Added on 07-10-26 by Shusmita
+		t=new Label("EBL Amount");
 		t.setStyle("font-weight:bold;color:blue");
 		productColRow.appendCellChild(t,2);
 		
@@ -1028,6 +1037,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 		  //  "<td BGCOLOR='#C0C0C0'><font size=1>IBL Amount</font></td>"+ //blocked on 2025-06-02
 		    "<td BGCOLOR='#C0C0C0'><font size=1>SCB Amount</font></td>"+ //Added on 2025-06-02
 		    "<td BGCOLOR='#C0C0C0'><font size=1>BBL Amount</font></td>"+
+		    "<td BGCOLOR='#C0C0C0'><font size=1>EBL Amount</font></td>"+ //Added on 2026-10-07
 		    "<td BGCOLOR='#C0C0C0'><font size=1>BKash Amount</font></td>"+
 		    "<td BGCOLOR='#C0C0C0'><font size=1>DBBL Agent Banking Amount</font></td>"+
 		    "<td BGCOLOR='#C0C0C0'><font size=1>Cash Amount</font></td>"+
@@ -1051,6 +1061,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 		BigDecimal total_payable_chrg=Env.ZERO;
 		BigDecimal total_adjust_amt=Env.ZERO;
 		BigDecimal total_actualPayable_amt=Env.ZERO;
+		BigDecimal total_ebl_amt=Env.ZERO; //===Added on 07-10-26 by Shusmita
 
 		int total_Emp =0;
 
@@ -1086,6 +1097,8 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 						BigDecimal total_amt_charge=total_amt.add(dbbl_agent_charge).add(bkash_charge).add(adjust_amt);
 						BigDecimal total_amt_pay=total_payable_amt.add(dbbl_agent_charge).add(bkash_charge);
 						//BigDecimal total_amt_charge=total_amt.add(dbbl_agent_charge).add(bkash_charge);
+						BigDecimal ebl_amt=(BigDecimal)line.get(16); //===Added on 07-10-2026 by Shusmita
+
 						
 						MOrg org= new MOrg(Env.getCtx(),org_ID,null);
 						
@@ -1151,6 +1164,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 						total_agent_chrg=total_agent_chrg.add(dbbl_agent_charge);
 						total_payable_chrg=total_payable_chrg.add(total_amt_charge);
 						total_actualPayable_amt=total_actualPayable_amt.add(total_payable_amt);
+						total_ebl_amt=total_ebl_amt.add(ebl_amt);
 						
 						givenMovementList_msg=givenMovementList_msg+"" +
 								"<tr >" +
@@ -1159,6 +1173,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 								"<td align=right><font size=-2>"+dbbl_amt+"</font></td>" +
 								"<td align=right><font size=-2>"+ibl_amt+"</font></td>" +
 								"<td align=right><font size=-2>"+bbl_amt+"</font></td>" +
+								"<td align=right><font size=-2>"+ebl_amt+"</font></td>" +
 								"<td align=right><font size=-2>"+bkash_amt+"</font></td>" +
 								"<td align=right><font size=-2>"+dbbl_agent_amount+"</font></td>" +
 								"<td align=right><font size=-2>"+cash_amt+"</font></td>" +
@@ -1180,6 +1195,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 						"<td align=right><font size=-2>"+total_dbbl_amt+"</font></td>" +
 						"<td align=right><font size=-2>"+total_ibl_amt+"</font></td>" +
 						"<td align=right><font size=-2>"+total_bbl_amt+"</font></td>" +
+						"<td align=right><font size=-2>"+total_ebl_amt+"</font></td>" +
 						"<td align=right><font size=-2>"+total_bkash_amt+"</font></td>" +
 						"<td align=right><font size=-2>"+total_agent_amt+"</font></td>" +
 						"<td align=right><font size=-2>"+total_cash_amt+"</font></td>" +
@@ -3267,12 +3283,15 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 
 				"		when bank_name ilike '%BRAC Bank%' then (Select payroll.c_bankAccount3_id from HR_Payroll payroll where payroll.HR_Payroll_ID = m.payroll_ID)   \n" + 
 				"		when bank_name ilike '%bKash%' then (Select payroll.c_bankAccount4_id from HR_Payroll payroll where payroll.HR_Payroll_ID = m.payroll_ID)   \n" + 
+				"		when bank_name ilike '%Eastern Bank%' then (Select payroll.c_bankAccount5_id from HR_Payroll payroll where payroll.HR_Payroll_ID = m.payroll_ID)  \n" +  //===Added on 07-10-26 by shusmita
 				"	end as bankaccount_id  \n" + 
 				"	,sum(coalesce(amount,0))::numeric(30,10) amount,sum(coalesce(payable_amount,0)) payable_amount  \n" + 
 				"	,(case	when bank_name ilike '%Dutch bangla%' and bank_name not ilike '%Agent Banking%' then 'Bank' \n" + 
 			//	"		when bank_name ilike '%Islami Bank%' then 'Bank' \n" +  //===blocked on 02-06-25 by shusmita
 				"		when bank_name ilike '%Standard Chartered Bank%' then 'Bank' \n" + //===Added on 02-06-25 by shusmita
 				"		when bank_name ilike '%BRAC Bank%' then 'Bank' \n" + 
+				"		when bank_name ilike '%Eastern Bank%' then 'Bank' \n" + //===Added on 07-10-26 by shusmita
+
 				"		when bank_name ilike '%bKash%' then 'BKash' \n" + 
 				"		when bank_name ilike '%Dutch bangla%' and bank_name ilike '%Agent Banking%' then 'AgentBanking' \n" + 
 				"		when bank_name is null then 'Cash' \n" + 
@@ -3618,6 +3637,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 		BigDecimal adjust_amt=(BigDecimal)line.get(15);
 		BigDecimal total_amt_charge=total_amt.add(dbbl_agent_charge).add(bkash_charge).add(adjust_amt);
 		BigDecimal total_amt_pay=total_payable_amt.add(dbbl_agent_charge).add(bkash_charge);
+		BigDecimal ebl_amt=(BigDecimal)line.get(16); //===Added on 07-10-26 by Shusmita
 
 		MOrg org= new MOrg(Env.getCtx(),org_ID,null);
 
@@ -3636,6 +3656,7 @@ public class WCreatePayrollPostingData extends EditBillInvoiceFinancing implemen
 		productColRow.appendCellChild(new Label(""+dbbl_amt).rightAlign(),2);
 		productColRow.appendCellChild(new Label(""+ibl_amt).rightAlign(),2);
 		productColRow.appendCellChild(new Label(""+bbl_amt).rightAlign(),2);
+		productColRow.appendCellChild(new Label(""+ebl_amt).rightAlign(),2);
 		productColRow.appendCellChild(new Label(""+bkash_amt).rightAlign(),2);
 		productColRow.appendCellChild(new Label(""+dbbl_agent_amount).rightAlign(),2);
 		productColRow.appendCellChild(new Label(""+cash_amt).rightAlign(),2);

@@ -62,8 +62,7 @@ import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 import org.sysnova.webui.window.WPAttributeDialog1;
-import org.sysnova.process.KFGProductionProcess;
-import org.compiere.model.GridField;
+ import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.GridWindow;
@@ -71,11 +70,14 @@ import org.compiere.model.MAttributeInstance;
 import org.compiere.model.MAttributeSet;
 import org.compiere.model.MAttributeSetInstance;
 import org.compiere.model.MDocType;
+import org.compiere.model.MInventory;
+import org.compiere.model.MInventoryLine;
 import org.compiere.model.MLocator;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MMovement;
 import org.compiere.model.MMovementLine;
+import org.compiere.model.MOrder;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MProduct;
 import org.compiere.model.MProductBOM;
@@ -89,6 +91,7 @@ import org.compiere.model.MStorageOnHand;
 import org.sysnova.model.X_T_ProductionData;
 import org.sysnova.model.X_T_ProductionDataFish;
 import org.sysnova.model.X_T_ProductionDataFishIssue;
+import org.sysnova.model.MInventoryLineExt;
 import org.sysnova.model.X_T_Product_Issue;
 import org.compiere.model.Query;
 import org.libero.process.CreatePPOrderIssueAndReceipt;
@@ -117,6 +120,7 @@ import org.zkoss.zk.ui.event.Events;
 import org.zkoss.zul.Caption;
 import org.zkoss.zul.Groupbox;
 import org.zkoss.zul.Hbox;
+import org.zkoss.zul.Listitem;
 import org.zkoss.zul.Messagebox;
 import org.zkoss.zul.Radio;
 import org.zkoss.zul.Radiogroup;
@@ -282,7 +286,7 @@ public class WFishStageChangeV2 extends DailyProductionDataEntry
 		orgField.addValueChangeListener(this);
 		dateField.setValue(Env.getContextAsDate(Env.getCtx(), "#Date")); // Date set to Login Date
 		int status_id = 0;
-
+		
 		for (int i = 0; i < orgLookup.getSize(); i++) {
 			Object obj = orgLookup.getElementAt(i);
 
@@ -1341,7 +1345,15 @@ public class WFishStageChangeV2 extends DailyProductionDataEntry
 			}
 			
 			if(receiveType_ID == 1) {
-				if (consumeQty.compareTo(Available_fishQty)  >= 0) {			
+//				if (consumeQty.compareTo(Available_fishQty)  >= 0) {			
+//					FDialog.error(m_WindowNo,
+//							"Error:  Receive Qty+ Mortality Qty should not be equal to Available Qty - " + Available_fishQty
+//									+ " for partial receive ; <br>product " + product.getValue() + "_" + product.getName() + " , loc: "
+//									+ locfrom.getValue());
+//					isEntered = false;
+//					return;			 
+//				}
+				if (consumeQty.compareTo(Available_fishQty)  > 0) {	//========= Added by Mahbub on:11-05-2026		
 					FDialog.error(m_WindowNo,
 							"Error:  Receive Qty+ Mortality Qty should not be equal to Available Qty - " + Available_fishQty
 									+ " for partial receive ; <br>product " + product.getValue() + "_" + product.getName() + " , loc: "
@@ -1351,7 +1363,7 @@ public class WFishStageChangeV2 extends DailyProductionDataEntry
 				}
 			}
 			if(receiveType_ID == 2) {
-				if (consumeQty.compareTo(Available_fishQty)  != 0) {			
+				if (consumeQty.compareTo(Available_fishQty)  != 0) {	
 					FDialog.error(m_WindowNo,
 							"Error:  Receive Qty+ Mortality Qty should be equal to Available Qty - " + Available_fishQty
 									+ " for Full Receive ; <br>product " + product.getValue() + "_" + product.getName() + " , loc: "
@@ -1388,11 +1400,11 @@ public class WFishStageChangeV2 extends DailyProductionDataEntry
 		
 		BigDecimal totalconsumeQty = totalRcvQty.add(totalMortalityQty);
 		if(receiveType_ID == 2) {
-			if (totalAvalQty.compareTo(totalconsumeQty)  != 0) {			
-				  FDialog.error(m_WindowNo, "Error: For Full Receive /mortality all qty sould be equal to available qty"); 
-				  isEntered = false;
-				  return;			 
-			}
+//			if (totalAvalQty.compareTo(totalconsumeQty)  != 0) {	//======= Added by Mahbub date:11-05-2026		
+//				  FDialog.error(m_WindowNo, "Error: For Full Receive /mortality all qty sould be equal to available qty"); 
+//				  isEntered = false;
+//				  return;			 
+//			}
 		}
 		//end  checking
 
@@ -1546,16 +1558,18 @@ public class WFishStageChangeV2 extends DailyProductionDataEntry
 						String type = "" + producttypeList.get(loc);
 						int temp_issue_ID = (Integer) temIssuelineList.get(loc);
 						
-						String key = fomloc_ID+"_"+Product_id;
-						
+						String key = fomloc_ID + "_" + Product_id;
+					
 						if(!ismale && type.equals("BOM") && !Producedproductcategory.contains("Fish Parent Egg") ) {
-							receiveQty=receiveQty.add(moveQty);
+							receiveQty = receiveQty.add(moveQty);					
 						}
 
 						// ============================= Receive Qty
 						X_T_ProductionDataFishIssue issue = null;
 						if(temp_issue_ID > 0) {							
+							
 							issue = new X_T_ProductionDataFishIssue(Env.getCtx(), temp_issue_ID, get_TrxName());
+							
 							issue.setT_ProductionDataFish_ID(T_ProductionDataFish_ID);
 							issue.setM_Product_ID(producedProduct_ID);
 							issue.setQtyDelivered(moveQty);
@@ -1668,7 +1682,7 @@ public class WFishStageChangeV2 extends DailyProductionDataEntry
 								//mortality
 								if(locProductWiseMortalityQtyMap.containsKey(key)) {
 									
-									issue = new X_T_ProductionDataFishIssue(Env.getCtx(), 0, get_TrxName());
+									issue = new X_T_ProductionDataFishIssue(Env.getCtx(), 0, get_TrxName());									
 									issue.setT_ProductionDataFish_ID(T_ProductionDataFish_ID);
 									issue.setM_Product_ID(Product_id);
 									issue.setConsumedQty(Env.ZERO);
@@ -1805,11 +1819,30 @@ public class WFishStageChangeV2 extends DailyProductionDataEntry
 								//==========================
 							}
 						}
+						
+						
+						
+						String receiveType = "";//==== Added by Mahbub
+					    Listitem item = receiveTypeField.getSelectedItem();
+					    if (item != null) {
+					        Object value = item.getValue();
+					        if (value instanceof KeyNamePair) {
+					            KeyNamePair knp = (KeyNamePair) value;
+					            receiveType = knp.getName();
+					        } 
+					    }
+					        
+						if(isCommit == true && avlQty.compareTo(Env.ONE) == 0 && receiveType.equals("Full Receive")) {
+							System.out.println("addToInventory()");
+							isCommit = addToInventory(get_TrxName(), Product_id, fomloc_ID, avlQty);
+						}//======== End by Mahbub
+						
+						
 					}
 				}
 				
 				//full receive
-				if(receiveType_ID == 2) {
+				if(receiveType_ID == 2 && isCommit) {
 					issueData.clear();
 					
 					//issue co product and close MFG
@@ -1867,9 +1900,7 @@ public class WFishStageChangeV2 extends DailyProductionDataEntry
 						producedLoc_ID=findDeliveryArea(AD_Org_ID);
 					}
 					
-					
-					
-					
+										
 					if(receiveQty.compareTo(Env.ZERO) > 0 && isCommit) {
 						
 						Producedproduct = new MProduct(Env.getCtx(), order.getM_Product_ID(), null);
@@ -1888,7 +1919,7 @@ public class WFishStageChangeV2 extends DailyProductionDataEntry
 							ProductAttributeMap.put(Producedproduct.get_ID(),MO_AttributeSetInstanceID);
 						}										
 					}else {				
-						isCommit= false;
+						isCommit = false;
 						info = info + "close Qty not issued";
 					}
 					
@@ -2008,6 +2039,7 @@ public class WFishStageChangeV2 extends DailyProductionDataEntry
 						}
 					}
 				}
+				
 
 				//commit
 				if (isCommit == true) {
@@ -2525,4 +2557,196 @@ public class WFishStageChangeV2 extends DailyProductionDataEntry
 				+ " and (name ='FishStageChange' or name ='FishPartialReceive' )"
 				, null);
 	}
+	
+	private boolean addToInventory(String trxname, int prod_id, int loc_id, BigDecimal avlQty) {//======Added by Mahbub on: 10-05-2026
+		boolean isSave = false;
+		
+		int org_id = 0;
+		Object value1 = orgField.getValue();						
+		if (value1 instanceof Integer) {
+			org_id = (Integer) value1;
+		}
+		
+		int warehouse_id = 0;
+		ListItem listitemWareHouse = wareHouseField.getSelectedItem();
+		KeyNamePair wareHouseFieldKeyNamePair = null;
+		Object wareHouseFieldvalue = null;
+		if (listitemWareHouse != null) {
+			wareHouseFieldKeyNamePair = (KeyNamePair) listitemWareHouse.getValue();
+			wareHouseFieldvalue = wareHouseFieldKeyNamePair.getKey();
+			warehouse_id = Integer.valueOf(wareHouseFieldvalue + "").intValue();
+		}
+		
+		Timestamp DateTrx = (Timestamp)dateField.getValue();
+		int m_attributesetinstance_id = getAttributeID(prod_id);
+		
+								
+		try
+		{
+			boolean isAtLeastOneSelected=false;
+			String description="";
+			
+			MInventory mInventory=null;
+			String AD_Role_Name = Env.getContext(Env.getCtx(), "#AD_Role_Name");
+			int M_Product_ID = 0;
+			boolean isSaveSO=false;
+			
+			int c_doctype_id = getDocType("Internal Use Inventory");
+			
+			int c_charge_id = getCharge();
+			
+			if(productList != null)
+			{
+		      	
+		      	mInventory=new MInventory(Env.getCtx(), 0, trxname);
+		      
+		      	mInventory.setAD_Org_ID(org_id);
+		      	mInventory.setM_Warehouse_ID(warehouse_id);
+		      	mInventory.setMovementDate(DateTrx);
+		      	mInventory.setC_DocType_ID(c_doctype_id);
+		      	mInventory.setDocAction(mInventory.DOCACTION_Complete);		      	
+		      	mInventory.setIsApproved(true);
+		      	mInventory.setProcessed(false);
+				isSaveSO = mInventory.save();
+				int mInventory_ID = mInventory.get_ID();
+
+				if(isSaveSO) {
+					isSave = true;
+				}else {
+					isSave = false;
+				}
+				int LineNo=10;
+
+				if(isSaveSO){
+											
+					MInventoryLineExt mInventoryLine=null;
+					mInventoryLine=new MInventoryLineExt(mInventory);
+					boolean isSave_mInventoryLine=false;
+					
+					mInventoryLine.setM_Inventory_ID(mInventory_ID);
+					mInventoryLine.setInventoryType("C");
+					mInventoryLine.setAD_Org_ID(org_id);
+					mInventoryLine.setM_Product_ID(prod_id);
+					
+					mInventoryLine.setM_AttributeSetInstance_ID(m_attributesetinstance_id);
+					mInventoryLine.setC_Charge_ID(c_charge_id);
+					
+					mInventoryLine.setQtyInternalUse(avlQty);
+					mInventoryLine.setLine(LineNo);
+					mInventoryLine.setM_Locator_ID(loc_id);
+										
+					mInventoryLine.setProcessed(false);
+					isSave_mInventoryLine=mInventoryLine.save();
+
+					if(isSave_mInventoryLine) {
+						mInventory.setDocStatus("CO");
+						if(mInventory.save()) {
+							isSave = true;
+						}else {
+							isSave = false;
+						}
+						
+					}else {
+						isSave = false;
+					}											
+				}
+			}
+
+		}
+		catch(Exception ex)
+		{
+			
+		}
+															
+		return isSave;
+	}//addToInventory
+	
+	private int getAttributeID(int prod_id) { //======Added by Mahbub on: 10-05-2026
+		
+		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
+
+		String sql = "SELECT DISTINCT\n"
+				+ "    ms.m_attributesetinstance_id,\n"
+				+ "    masi.description\n"
+				+ "FROM m_storage ms\n"
+				+ "JOIN m_attributesetinstance masi\n"
+				+ "    ON masi.m_attributesetinstance_id = ms.m_attributesetinstance_id\n"
+				+ "WHERE ms.m_product_id = ?;";
+		
+		int m_attributesetinstance_id = 0; 	
+		PreparedStatement pstmt = null;
+		ResultSet rs = null;
+		try {
+			pstmt = DB.prepareStatement(sql, null);
+			pstmt.setInt(1, AD_Client_ID);
+			rs = pstmt.executeQuery();
+			if (rs.next()) {
+				m_attributesetinstance_id = rs.getInt(1);
+			}
+		}catch(Exception e1) {
+			log.log(Level.SEVERE, sql, e1);
+			
+		}finally {
+			DB.close(rs, pstmt);
+			rs = null;
+			pstmt = null;
+		}
+		return m_attributesetinstance_id;
+	}//getAttributeID
+	
+	private int getDocType(String name) { //======Added by Mahbub on: 18-05-2026
+		int C_DocTypeTarget_ID = 0;
+		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
+
+		String sql = "SELECT C_Doctype_ID FROM " + " C_Doctype " + " WHERE name = ?"
+				+ " and AD_Client_ID = ? "; 
+		PreparedStatement pstmt = null;
+		ResultSet rs = null;
+		try {
+			pstmt = DB.prepareStatement(sql, null);
+			pstmt.setString(1, name);
+			pstmt.setInt(2, AD_Client_ID);
+			rs = pstmt.executeQuery();
+			if (rs.next()) {
+				C_DocTypeTarget_ID = rs.getInt(1);
+			}
+		} catch (SQLException e) {
+			log.log(Level.SEVERE, sql + e);
+		} finally {
+			DB.close(rs, pstmt);
+			rs = null;
+			pstmt = null;
+		}
+		return C_DocTypeTarget_ID;
+	}//getDocType
+	
+	private int getCharge() { //======Added by Mahbub on: 18-05-2026
+
+		int C_Charge_ID = 0;
+
+		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
+
+		String sql = " Select C_Charge_ID,name from C_Charge where ad_client_ID=?"
+				+ "		 and name = 'Inventory Adjustment-Crack Eggs'";
+
+		PreparedStatement pstmt = null;
+		ResultSet rs = null;
+		try {
+			pstmt = DB.prepareStatement(sql.toString(), null);
+			pstmt.setInt(1, AD_Client_ID);
+			rs = pstmt.executeQuery();
+			while (rs.next()) {
+				C_Charge_ID = rs.getInt(1);
+			}
+
+		} catch (SQLException e) {
+			System.out.println("exp::" + e.getMessage());
+			log.log(Level.SEVERE, sql.toString(), e);
+		} finally {
+			DB.close(rs, pstmt);
+		}
+
+		return C_Charge_ID;
+	}//getCharge
+	
 }

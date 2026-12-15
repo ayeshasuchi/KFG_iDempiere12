@@ -12,6 +12,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Properties;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.Vector;
 import java.util.concurrent.TimeUnit;
@@ -240,6 +241,16 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
 	private Label nnday7Label = new Label();
 	
 	//end
+	
+	//
+	Set<String> enabledDates = Set.of(
+		    "2024-06-08",
+		    "2024-07-27",
+		    "2025-05-24",
+		    "2025-12-27",
+		    "2026-05-23"
+		);
+	//
 	
 	public WCanteenMealEntryNM()
 	{
@@ -896,15 +907,27 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
 			//ayesha for eid , allowed 8jun2024 instead of 15jun2024
 			if(diffHours<allowHours) 
 			{}else {
+				/*
 				if(ts.toString().substring(0,10).equals("2024-06-08")
 						|| ts.toString().substring(0,10).equals("2024-07-27")
 						|| ts.toString().substring(0,10).equals("2025-05-24")
 						|| ts.toString().substring(0,10).equals("2025-12-27")
+						|| ts.toString().substring(0,10).equals("2026-05-23")
 						) {
 					shiftListBox1.setEnabled(true);
 				}
 				if(ts.toString().substring(0,10).equals("2024-06-15")) {
 					shiftListBox1.setEnabled(false);
+				}
+				*/
+				
+				String date = ts.toString().substring(0,10);
+				if (enabledDates.contains(date)) {
+				    shiftListBox1.setEnabled(true);
+				}
+
+				if (date.equals("2024-06-15")) {
+				    shiftListBox1.setEnabled(false);
 				}
 			}
 			//end
@@ -1127,6 +1150,8 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
     			String d = myDateFormat.format(dateFrom);
     			Timestamp ts = Timestamp.valueOf(d);	
     			System.out.println(ts);
+    			
+    			/*
     			if(ts.toString().substring(0,10).equals("2024-06-08")
     					|| ts.toString().substring(0,10).equals("2024-07-27") 
     					|| ts.toString().substring(0,10).equals("2025-05-24") 
@@ -1136,7 +1161,15 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
     			}
     			if(ts.toString().substring(0,10).equals("2024-06-15")) {
     				nnday1Label.setValue("Weekend");				
-    			}			
+    			}	
+    			*/
+    			
+    			String date = ts.toString().substring(0,10);
+    			nnday1Label.setValue(
+    				    date.equals("2024-06-15") ? "Weekend" :
+    				    	enabledDates.contains(date) ? "" : nnday1Label.getValue()
+    				);
+    			
     			//end
     			
   			}
@@ -1178,6 +1211,7 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
     			String d = myDateFormat.format(date);
     			Timestamp ts = Timestamp.valueOf(d);	
     			System.out.println(ts);
+    			/*
     			if(ts.toString().substring(0,10).equals("2024-06-08")
     					|| ts.toString().substring(0,10).equals("2024-07-27") 
     					|| ts.toString().substring(0,10).equals("2025-05-24") 
@@ -1187,7 +1221,17 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
     			}
     			if(ts.toString().substring(0,10).equals("2024-06-15")) {
     				nnday2Label.setValue("Weekend");				
-    			}			
+    			}		
+    			*/
+    			
+    			String date = ts.toString().substring(0,10);
+    			if (enabledDates.contains(date)) {
+    			    nnday2Label.setValue("");
+    			}
+    			if (date.equals("2024-06-15")) {
+    			    nnday2Label.setValue("Weekend");
+    			}
+    			
     			//end
     			
   			}
@@ -1229,6 +1273,8 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
     			String d = myDateFormat.format(date);
     			Timestamp ts = Timestamp.valueOf(d);	
     			System.out.println(ts);
+    			
+    			/*
     			if(ts.toString().substring(0,10).equals("2024-06-08")
     					|| ts.toString().substring(0,10).equals("2024-07-27") 
     					|| ts.toString().substring(0,10).equals("2025-05-24") 
@@ -1238,7 +1284,16 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
     			}
     			if(ts.toString().substring(0,10).equals("2024-06-15")) {
     				nnday3Label.setValue("Weekend");				
-    			}			
+    			}	
+    			*/
+    			String date = ts.toString().substring(0,10);
+    			if (enabledDates.contains(date)) {
+    			    nnday3Label.setValue("");
+    			}
+    			if (date.equals("2024-06-15")) {
+    			    nnday3Label.setValue("Weekend");
+    			}
+    			
     			//end
     			
   			}
@@ -1280,6 +1335,8 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
     			String d = myDateFormat.format(date);
     			Timestamp ts = Timestamp.valueOf(d);	
     			System.out.println(ts);
+    			
+    			/*
     			if(ts.toString().substring(0,10).equals("2024-06-08")
     					|| ts.toString().substring(0,10).equals("2024-07-27") 
     					|| ts.toString().substring(0,10).equals("2025-05-24") 
@@ -1289,7 +1346,17 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
     			}
     			if(ts.toString().substring(0,10).equals("2024-06-15")) {
     				nnday4Label.setValue("Weekend");				
-    			}			
+    			}	
+    			*/
+    			
+    			String date = ts.toString().substring(0,10);
+    			if (enabledDates.contains(date)) {
+    			    nnday4Label.setValue("");
+    			}
+    			if (date.equals("2024-06-15")) {
+    			    nnday4Label.setValue("Weekend");
+    			}
+    			
     			//end
     			
   			}
@@ -1331,6 +1398,7 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
     			String d = myDateFormat.format(date);
     			Timestamp ts = Timestamp.valueOf(d);	
     			System.out.println(ts);
+    			/*
     			if(ts.toString().substring(0,10).equals("2024-06-08")
     					|| ts.toString().substring(0,10).equals("2024-07-27") 
     					|| ts.toString().substring(0,10).equals("2025-05-24") 
@@ -1340,7 +1408,16 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
     			}
     			if(ts.toString().substring(0,10).equals("2024-06-15")) {
     				nnday5Label.setValue("Weekend");				
-    			}			
+    			}	
+    			*/
+    			
+    			String date = ts.toString().substring(0,10);
+    			if (enabledDates.contains(date)) {
+    			    nnday5Label.setValue("");
+    			}
+    			if (date.equals("2024-06-15")) {
+    			    nnday5Label.setValue("Weekend");
+    			}
     			//end
     			
   			}
@@ -1382,6 +1459,8 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
     			String d = myDateFormat.format(date);
     			Timestamp ts = Timestamp.valueOf(d);	
     			System.out.println(ts);
+    			
+    			/*
     			if(ts.toString().substring(0,10).equals("2024-06-08")
     					|| ts.toString().substring(0,10).equals("2024-07-27") 
     					|| ts.toString().substring(0,10).equals("2025-05-24")
@@ -1391,7 +1470,16 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
     			}
     			if(ts.toString().substring(0,10).equals("2024-06-15")) {
     				nnday6Label.setValue("Weekend");				
-    			}			
+    			}	*/
+    			
+    			String date = ts.toString().substring(0,10);
+    			if (enabledDates.contains(date)) {
+    			    nnday6Label.setValue("");
+    			}
+    			if (date.equals("2024-06-15")) {
+    			    nnday6Label.setValue("Weekend");
+    			}
+    			
     			//end
     			
   			}
@@ -1433,6 +1521,7 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
 				String d = myDateFormat.format(date);
 				Timestamp ts = Timestamp.valueOf(d);	
 				System.out.println(ts);
+				/*
 				if(ts.toString().substring(0,10).equals("2024-06-08")
 						|| ts.toString().substring(0,10).equals("2024-07-27") 
 						|| ts.toString().substring(0,10).equals("2025-05-24") 
@@ -1442,7 +1531,16 @@ public class WCanteenMealEntryNM extends CanteenMealEntry implements IFormContro
 				}
 				if(ts.toString().substring(0,10).equals("2024-06-15")) {
 					nnday7Label.setValue("Weekend");				
-				}			
+				}	
+				 */
+    			
+    			String date = ts.toString().substring(0,10);
+    			if (enabledDates.contains(date)) {
+    			    nnday7Label.setValue("");
+    			}
+    			if (date.equals("2024-06-15")) {
+    			    nnday7Label.setValue("Weekend");
+    			}
 				//end
     			
   			}

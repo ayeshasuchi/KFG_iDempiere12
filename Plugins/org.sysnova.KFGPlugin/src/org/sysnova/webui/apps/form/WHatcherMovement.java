@@ -80,6 +80,7 @@ import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
+import org.adempiere.webui.window.Dialog;
 import org.adempiere.webui.window.FDialog;
 //import org.compiere.grid.ed.VPAttribute1;
 import org.compiere.model.GridField;
@@ -1661,7 +1662,7 @@ public class WHatcherMovement extends EggMovement2
 		else if (confirmPanel.getButton("Ok").equals(e.getTarget())) {
 			// 29 July 09
 			if (isEntered) {
-				FDialog.error(m_WindowNo, form, "Close This Window And Provide Entry Again ");
+				Dialog.error(m_WindowNo, "Close This Window And Provide Entry Again ");
 				return;
 			} else {
 				isEntered = true;

@@ -216,7 +216,8 @@ public class Messagebox extends Window implements EventListener<Event>
 			else if (imgSrc.equals(EXCLAMATION))
 				iconSclass = "z-icon-ExclamationMessageBox";
 			else if (imgSrc.equals(INFORMATION))
-				iconSclass = "z-icon-InformationMessageBox";
+				//iconSclass = "z-icon-InformationMessageBox";
+				iconSclass = "z-icon-InfoMessageBox";
 			else if (imgSrc.equals(ERROR))
 				iconSclass = "z-icon-ErrorMessageBox";
 		}

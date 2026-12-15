@@ -49,7 +49,8 @@ public class MMovementExt extends MMovement {
 			return false;
 		}
 
-		return beforeSave(newRecord);
+		//return beforeSave(newRecord);//rifat blocked
+		return super.beforeSave(newRecord);
 	}
 
 	@Override
@@ -124,12 +125,13 @@ public class MMovementExt extends MMovement {
 	 * @return true/false
 	 */
 	public boolean isAdminKFG() {
-		boolean isAdminKFG = false;
-		int AD_User_ID = Env.getAD_User_ID(Env.getCtx());
-		MUser mUser = new MUser(Env.getCtx(), AD_User_ID, get_TrxName());
-		String userName = mUser.getNameOfUser(AD_User_ID);
-		if (userName != null && userName.equals("AdminKFG")) {
-			isAdminKFG = true;
+		boolean isAdminKFG=false;
+		int AD_User_ID=Env.getAD_User_ID(Env.getCtx());
+		MUser mUser=new MUser(Env.getCtx(),AD_User_ID,get_TrxName());
+		String userName=mUser.getNameOfUser(AD_User_ID);
+		if(userName!=null && userName.equals("AdminKFG"))
+		{
+			isAdminKFG=true;
 		}
 		return isAdminKFG;
 	}
@@ -142,79 +144,101 @@ public class MMovementExt extends MMovement {
 	 * @return true/false
 	 */
 	public boolean isProductAvailable(MMovementLine line) {
-		boolean isProductAvailable = false;
-
-		boolean isASIMandatory = false;
-		int M_Product_ID = line.getM_Product_ID();
-		int M_Locator_ID = line.getM_Locator_ID();
-		int AD_Org_ID = getAD_Org_ID();
-		/// shyamal on 2021-01-14: when reverse check availability for locatorTo
-		String des = getDescription();
-		if (des != null && des.contains("{->")) {
-			M_Locator_ID = line.getM_LocatorTo_ID();
-			AD_Org_ID = line.getM_LocatorTo().getAD_Org_ID();
+		boolean isProductAvailable=false;
+		
+		boolean isASIMandatory=false;
+		int M_Product_ID=line.getM_Product_ID();
+		int M_Locator_ID=line.getM_Locator_ID();
+		int AD_Org_ID=getAD_Org_ID();
+		///shyamal on 2021-01-14: when reverse check availability for locatorTo
+		String des=getDescription();
+		if(des != null && des.contains("{->"))
+		{
+			M_Locator_ID=line.getM_LocatorTo_ID();
+			AD_Org_ID=line.getM_LocatorTo().getAD_Org_ID();
 		}
-		// end
+		//end
 		MProduct product = MProduct.get(getCtx(), M_Product_ID);
-		if (product != null && product.isASIMandatory(isSOTrx())) {
-			isASIMandatory = true;
+		if (product != null && product.isASIMandatory(isSOTrx(line)))
+		{
+			isASIMandatory=true;
 		}
-		// getM_AttributeSetInstance_ID()
-		ArrayList data = new ArrayList();
+		//getM_AttributeSetInstance_ID()
+		ArrayList data=new ArrayList();
 		StringBuffer sql = new StringBuffer("");
-		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
+		int AD_Client_ID=Env.getAD_Client_ID(Env.getCtx());
 		sql = new StringBuffer("");
-		sql.append("SELECT" +
-		// -- Product
-				" s.M_Product_ID,p.Value," + // 1,2,3
-				// -- Locator
-				" s.M_Locator_ID, " + // 4
-				// -- Storage
-				" coalesce(sum(s.QtyOnHand), 0) AS QtyAvailable" + // 5
-				// " FROM M_Storage s"+ //Ayesha
-				" FROM M_StorageOnHand s" + " INNER JOIN M_Locator l ON (s.M_Locator_ID=l.M_Locator_ID)"
-				+ " INNER JOIN M_Product p ON (s.M_Product_ID=p.M_Product_ID)"
-				+ " LEFT OUTER JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
-				+
-				// get data by organization and location
-				" WHERE " + " s.AD_Org_ID=" + AD_Org_ID + " AND " + " s.M_Locator_ID=" + M_Locator_ID + " AND "
-				+ " s.M_Product_ID=" + M_Product_ID + " AND " + " s.AD_Client_ID=" + AD_Client_ID + "");
-		if (isASIMandatory) {
-			// Ayesha for reverse to consider M_AttributeSetInstanceTo_ID
-			if (des != null && des.contains("{->"))
-
+		sql.append(
+		"SELECT"+ 
+		//-- Product
+		" s.M_Product_ID,p.Value,"+  //1,2,3
+		//--  Locator
+		" s.M_Locator_ID, "+// 4
+		//-- Storage
+		" coalesce(sum(s.QtyOnHand), 0) AS QtyAvailable"+ //5 
+		//" FROM M_Storage s"+   //Ayesha
+		" FROM M_StorageOnHand s"+
+		" INNER JOIN M_Locator l ON (s.M_Locator_ID=l.M_Locator_ID)"+
+		" INNER JOIN M_Product p ON (s.M_Product_ID=p.M_Product_ID)"+
+		" LEFT OUTER JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) " +
+		//get data by organization and location
+		" WHERE " +
+		" s.AD_Org_ID="+AD_Org_ID+" AND " +
+		" s.M_Locator_ID="+M_Locator_ID+" AND " +
+		" s.M_Product_ID="+M_Product_ID+" AND " +
+		" s.AD_Client_ID="+AD_Client_ID+
+		"");
+		if(isASIMandatory)
+		{	
+			//Ayesha  for reverse to consider M_AttributeSetInstanceTo_ID
+			if(des != null && des.contains("{->"))
+		
 			{
-				sql.append(" AND s.M_AttributeSetInstance_ID=" + line.getM_AttributeSetInstanceTo_ID() + "" + "");
-			} else {
-				// end
-				sql.append(" AND s.M_AttributeSetInstance_ID=" + line.getM_AttributeSetInstance_ID() + "" + "");
+				sql.append(
+						" AND s.M_AttributeSetInstance_ID="+line.getM_AttributeSetInstanceTo_ID()+"" +
+					    "");
+			}else {
+			//end
+				sql.append(
+						" AND s.M_AttributeSetInstance_ID="+line.getM_AttributeSetInstance_ID()+"" +
+					    "");
 			}
 		}
-		sql.append(" GROUP BY s.M_Product_ID,p.Value,s.M_Locator_ID" + "");
-		String avlQty_str = "";
-		System.out.println("sql.toString()$$$$$$$$$$$$::" + sql.toString());
+		sql.append(				
+				" GROUP BY s.M_Product_ID,p.Value,s.M_Locator_ID" +
+					"");
+		String avlQty_str="";
+		System.out.println("sql.toString()$$$$$$$$$$$$::"+sql.toString());
 		log.fine("InvSQL=" + sql.toString());
-		try {
-			PreparedStatement pstmt = DB.prepareStatement(sql.toString(), get_TrxName()); /// get_TrxName() insteadof
-																							/// null
-			ResultSet rs = pstmt.executeQuery();
-			while (rs.next()) {
-				avlQty_str = rs.getString(4);
-				BigDecimal avlQty = new BigDecimal(avlQty_str);
-				if (avlQty.compareTo(line.getMovementQty()) >= 0) {
-					isProductAvailable = true;
+			try
+			{
+				PreparedStatement pstmt = DB.prepareStatement(sql.toString(), get_TrxName()); ///get_TrxName() insteadof null
+				ResultSet rs = pstmt.executeQuery();
+				while (rs.next())
+				{
+					avlQty_str=rs.getString(4);
+					BigDecimal avlQty=new BigDecimal(avlQty_str);
+					if(avlQty.compareTo(line.getMovementQty())>=0)
+					{
+						isProductAvailable=true;
+					}
 				}
-			}
 			rs.close();
 			pstmt.close();
-		} catch (SQLException e) {
+		}
+		catch (SQLException e)
+		{
 			log.log(Level.SEVERE, sql.toString(), e);
 		}
 
-		System.out.println("avlQty_str:" + avlQty_str + "isProductAvailable::" + isProductAvailable);
+		System.out.println("avlQty_str:"+avlQty_str+"isProductAvailable::"+isProductAvailable);
 		return isProductAvailable;
 	}
 
+	public boolean isSOTrx(MMovementLine line) {
+		return line.getMovementQty().signum() < 0;
+	}
+	
 	//
 
 	public static final String COLUMNNAME_M_Batch_ID = "M_Batch_ID";

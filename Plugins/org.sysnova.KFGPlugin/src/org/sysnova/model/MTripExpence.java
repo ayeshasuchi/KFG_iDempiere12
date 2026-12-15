@@ -12,6 +12,7 @@ import org.adempiere.exceptions.DBException;
  import org.compiere.util.CLogger;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
+import org.compiere.util.Msg;
 
 public class MTripExpence extends X_T_TripExpence{
 	
@@ -108,6 +109,10 @@ public class MTripExpence extends X_T_TripExpence{
 		count =DB.getSQLValue(get_TrxName(), sql);
 		
 		if(count>0){
+			log.saveError(
+				    "Error",
+				    Msg.parseTranslation(getCtx(), "Trip expense already exists for this vehicle trip")
+				);
 			return false;
 		}
 		
@@ -244,7 +249,8 @@ public class MTripExpence extends X_T_TripExpence{
 					setdriverkmcom(allowLoc.getDriverTripAllowance());
 					sethelperkmcom(allowLoc.getHelperTripAllowance());		
 				}			
-			} catch (Exception e) {				
+			} catch (Exception e) {	
+				System.out.print(e.getMessage());
 			}
 		}		
 	}

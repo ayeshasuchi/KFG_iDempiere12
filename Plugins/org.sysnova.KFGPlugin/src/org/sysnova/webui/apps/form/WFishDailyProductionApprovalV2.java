@@ -65,8 +65,7 @@ import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 import org.sysnova.webui.window.WPAttributeDialog1;
-import org.sysnova.process.KFGProductionProcess;
-import org.compiere.model.GridField;
+ import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.GridWindow;
@@ -2342,7 +2341,7 @@ public class WFishDailyProductionApprovalV2 extends DailyProductionDataEntry
 		return qnty;
 	}
 
-	private BigDecimal checkqntyWithoutAttribute(int xid, int AD_Org_ID, int M_Locator_ID, int ad_warehouse_id,
+	private BigDecimal checkqntyWithoutAttribute(int xid, int AD_Org_ID, int M_Locator_ID,
 			MProduct issueProduct) {
 		BigDecimal qnty = Env.ZERO;
 		StringBuffer sql = new StringBuffer("");
@@ -2456,6 +2455,7 @@ public class WFishDailyProductionApprovalV2 extends DailyProductionDataEntry
 					if (isSelectionSelected(m_selectionList.get(i)) && isCommit) {
 
 						issuelistProduct_LocWise.clear();
+						reservedset.clear();
 
 						Object source = m_selectionList.get(i);
 						int Product_id = m_productList.get(i);
@@ -2546,6 +2546,12 @@ public class WFishDailyProductionApprovalV2 extends DailyProductionDataEntry
 								BigDecimal movqty = Env.ZERO;
 								Boolean isEnter = true;
 								MProduct issProduct = new MProduct(Env.getCtx(), issueProduct_id, get_TrxName());
+								
+								
+								if(issueProduct_id  == 1048242 && loc_ID == 1002900) {
+									System.out.println(" issueProduct_id  == 1048242 && loc_ID == 1002900 ");
+								}
+								
 								ArrayList attributeset = product_AttributeIns_ID(issueProduct_id, loc_ID);
 								if (attributeset.size() < 1) {
 									isCommit = false;
@@ -2581,7 +2587,7 @@ public class WFishDailyProductionApprovalV2 extends DailyProductionDataEntry
 									}
 
 									if (reservedQty.compareTo(Env.ZERO) == 1) {
-										//lineqty = lineqty.subtract(reservedQty); //@02jun2025@ as mstorage updated on isuue 
+										lineqty = lineqty.subtract(reservedQty); //10may2026 reserve in same loc added //@02jun2025@ as mstorage updated on isuue 
 									}
 									if (lineqty.compareTo(Env.ZERO) <= 0) {
 										continue;
@@ -2677,12 +2683,12 @@ public class WFishDailyProductionApprovalV2 extends DailyProductionDataEntry
 									 */
 									Vector<Object> line_r = new Vector<Object>();
 
-									line_r.add(loc_ID);
-									line_r.add(M_AttributeSetInstance_ID);
+									line_r.add(loc_ID); //0
+									line_r.add(M_AttributeSetInstance_ID); //1
 									line_r.add(movqty);
 									line_r.add(issueProduct_id);
 
-									System.out.println("order Product----------------------" + line_r);
+									//System.out.println("order Product----------------------" + line_r);
 									reservedset.add(line_r);
 									// end
 								}
@@ -2728,7 +2734,7 @@ public class WFishDailyProductionApprovalV2 extends DailyProductionDataEntry
 
 								ArrayList consumeList = (ArrayList) mapElement.getValue();
 
-								System.out.println("conList: \n" + consumeList);
+								//System.out.println("conList: \n" + consumeList);
 
 								if (isCommit) {
 									MPPOrder order = new MPPOrder(Env.getCtx(), PP_Order_ID, get_TrxName());
@@ -2762,7 +2768,7 @@ public class WFishDailyProductionApprovalV2 extends DailyProductionDataEntry
 					int mInventory_ID = mInventory.get_ID();
 
 					if (!isSaveSO) {
-						System.out.println("Internal Use not saved");
+						//System.out.println("Internal Use not saved");
 						isCommit = false;
 						info = info + "Internal Use not saved";
 					} else {
@@ -2909,7 +2915,7 @@ public class WFishDailyProductionApprovalV2 extends DailyProductionDataEntry
 			MProduct issueProduct = new MProduct(Env.getCtx(), iusse_prod_ID, null);
 			BigDecimal cqty = (BigDecimal) entry1.getValue();
 
-			BigDecimal Availqnty = checkqntyWithoutAttribute(iusse_prod_ID, AD_Org_ID, loc_ID, ad_warehouse_id,
+			BigDecimal Availqnty = checkqntyWithoutAttribute(iusse_prod_ID, AD_Org_ID, loc_ID,
 					issueProduct);
 			
 			System.out.println(" prod: "+issueProduct.getValue()+" ; cqty: "+cqty+" ; loc "+loc.getValue()+";  Availqnty "+Availqnty+" ; ");
@@ -2922,6 +2928,8 @@ public class WFishDailyProductionApprovalV2 extends DailyProductionDataEntry
 		}
 		//end
 
+		HashMap loc_product_Qty_map = new HashMap();
+		
 		Set entries = issuelistProduct.entrySet();
 		Iterator it = entries.iterator();
 		while (it.hasNext()) {
@@ -2941,15 +2949,47 @@ public class WFishDailyProductionApprovalV2 extends DailyProductionDataEntry
 				MLocator loc = new MLocator(Env.getCtx(), loc_ID, null);
 				MProduct issueProduct = new MProduct(Env.getCtx(), xid, null); // issue
 
-				BigDecimal Availqnty = checkqntyWithoutAttribute(xid, AD_Org_ID, loc_ID, ad_warehouse_id, issueProduct);
+				BigDecimal Availqnty = checkqntyWithoutAttribute(xid, AD_Org_ID, loc_ID, issueProduct);
 
 				if (Availqnty.compareTo(qty) < 0) {
 					msg = msg + "\nInsufficient inventory for " + issueProduct.getValue() + "_" + issueProduct.getName()
 							+ " in " + loc.getValue() + ",Can not continue.";
 
 				}
+				
+				//
+				String key = xid+"_"+loc_ID;
+				if(loc_product_Qty_map.containsKey(key)) {
+					BigDecimal exist_qty = (BigDecimal) loc_product_Qty_map.get(key);
+					exist_qty = exist_qty.add(qty);
+					loc_product_Qty_map.put(key, exist_qty);
+				}else {
+  					loc_product_Qty_map.put(key, qty);
+				}				
+			}
+		}
+		
+		//
+		entries = loc_product_Qty_map.entrySet();
+		it = entries.iterator();
+		while (it.hasNext()) {
+			Map.Entry entry = (Map.Entry) it.next();
+			
+			String key = ""+entry.getKey();
+			int product_ID = Integer.valueOf(key.split("_")[0]).intValue();
+			int loc_ID = Integer.valueOf(key.split("_")[1]).intValue();
+			
+			BigDecimal qty = (BigDecimal) entry.getValue();
+			
+			MLocator loc = new MLocator(Env.getCtx(), loc_ID, null);
+			MProduct issueProduct = new MProduct(Env.getCtx(), product_ID, null); // issue
+			BigDecimal Availqnty = checkqntyWithoutAttribute(product_ID, AD_Org_ID, loc_ID, issueProduct);
+			if (Availqnty.compareTo(qty) < 0) {
+				msg = msg + "\nInsufficient inventory for " + issueProduct.getValue() + "_" + issueProduct.getName()
+						+ " in " + loc.getValue() + ",Can not continue.";
 
 			}
+
 		}
 
 		return msg;

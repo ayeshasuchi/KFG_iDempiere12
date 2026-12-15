@@ -834,7 +834,9 @@ public class WFeedProduction extends FeedProduction implements IFormController,E
 			+"SELECT M_Locator_ID,Value  FROM  M_Locator  " +
 					"WHERE  M_Warehouse_ID="+wareHouseId
 					//+" AND value like '%-RawMaterials%'"//std cost
-					+" ORDER BY Value";	//17 June 09
+					+" "
+					+ "  and isintransit = 'N' "
+					+ " ORDER BY Value";	//17 June 09
 			
 		System.out.println("sql"+sql);
 		return DB.getKeyNamePairs(MRole.getDefault().addAccessSQL(

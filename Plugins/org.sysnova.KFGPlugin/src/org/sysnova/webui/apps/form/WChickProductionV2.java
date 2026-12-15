@@ -1132,7 +1132,7 @@ public class WChickProductionV2 extends ChickProduction
 
 					// if (product.getName().contains("Male A") || (
 					// product.getM_Product_Category().getName().equals("LayerCChick")) ) {
-					if (type.contains("6000A") || (product.getM_Product_Category().getName().equals("LayerCChick"))) {
+					if (type.contains("6000A") || type.contains("8000A") || (product.getM_Product_Category().getName().equals("LayerCChick"))) {
 
 						if (selected) {
 							m_chick_Male_A.setEnabled(selected);
@@ -1143,7 +1143,7 @@ public class WChickProductionV2 extends ChickProduction
 
 					}
 					// if (product.getName().contains("Male BP")) {
-					if (type.contains("6000BP")) {
+					if (type.contains("6000BP") || type.contains("8000BP")) {
 
 						if (selected) {
 							m_chick_Male_BP.setEnabled(selected);
@@ -2219,7 +2219,7 @@ public class WChickProductionV2 extends ChickProduction
 								if (value.contains("5000A") && m_chick_Female_A_Qty.signum() > 0) {
 									producedQty = producedQty.add(m_chick_Female_A_Qty);
 								}
-								if (value.contains("6000A") && m_chick_Male_A_Qty.signum() > 0) {
+								if ((value.contains("6000A") || value.contains("8000A")) && m_chick_Male_A_Qty.signum() > 0) {
 									producedQty = producedQty.add(m_chick_Male_A_Qty);
 								}
 								if (value.contains("0000A") && m_chick_A_COM_Qty.signum() > 0) {
@@ -2914,7 +2914,7 @@ public class WChickProductionV2 extends ChickProduction
 
 									COProducedQty = COProducedQty.add(m_chick_BP_COM_Qty);
 								}
-								if (value.contains("6000BP") && m_chick_Male_BP_Qty.signum() > 0) {
+								if ((value.contains("6000BP") || value.contains("8000BP")) && m_chick_Male_BP_Qty.signum() > 0) {
 
 									COProducedQty = COProducedQty.add(m_chick_Male_BP_Qty);
 								}
@@ -2929,7 +2929,7 @@ public class WChickProductionV2 extends ChickProduction
 								) {
 									COProducedQty = COProducedQty.add(m_chick_B_COM_Qty);
 								}
-								if (value.contains("6000A") && m_chick_Male_A_Qty.signum() > 0
+								if ((value.contains("6000A") || value.contains("8000A")) && m_chick_Male_A_Qty.signum() > 0
 										&& product.getM_Product_Category().getName().equals("LayerCChick")) {
 									COProducedQty = COProducedQty.add(m_chick_Male_A_Qty);
 								}
@@ -3580,7 +3580,7 @@ public class WChickProductionV2 extends ChickProduction
 										enteredQty = (BigDecimal) producedline.get(5); // m_chick_BP_COM_Qty
 										issueQty = issueQty.add(enteredQty);
 									}
-									if (value.contains("6000BP")) {
+									if (value.contains("6000BP") || value.contains("8000BP")) {
 
 										enteredQty = (BigDecimal) producedline.get(8); // m_chick_Male_BP_Qty
 										issueQty = issueQty.add(enteredQty);
@@ -3617,7 +3617,7 @@ public class WChickProductionV2 extends ChickProduction
 											enteredQty = (BigDecimal) producedline.get(10);// b com
 											issueQty = issueQty.add(enteredQty);
 										}
-										if (value.endsWith("6000A")) {
+										if (value.endsWith("6000A") || value.endsWith("8000A")) {
 											enteredQty = (BigDecimal) producedline.get(11);// male a
 											issueQty = issueQty.add(enteredQty);
 										}
@@ -4211,7 +4211,7 @@ public class WChickProductionV2 extends ChickProduction
 
 					// if (product.getName().contains("Male A") || (
 					// product.getM_Product_Category().getName().equals("LayerCChick")) ) {
-					if (type.contains("6000A") || (product.getM_Product_Category().getName().equals("LayerCChick"))) {
+					if (type.contains("6000A") || type.contains("8000A") || (product.getM_Product_Category().getName().equals("LayerCChick"))) {
 
 						if (selected) {
 							m_chick_Male_A.setEnabled(selected);
@@ -4222,7 +4222,7 @@ public class WChickProductionV2 extends ChickProduction
 
 					}
 					// if (product.getName().contains("Male BP")) {
-					if (type.contains("6000BP")) {
+					if (type.contains("6000BP") || type.contains("8000BP")) {
 
 						if (selected) {
 							m_chick_Male_BP.setEnabled(selected);
@@ -4916,7 +4916,8 @@ public class WChickProductionV2 extends ChickProduction
 									MO_AttributeSetInstanceID, get_TrxName());
 
 							if (PP_Order <= 0) {
-								info = info + "MFG not created\n";
+								String msg = "" + CLogger.retrieveError().getName();								    
+ 								info = info + "MFG not created\n<br><font color=red> @ERROR@ <br>" + msg + "</font>" + "\n";
 								isCommit = false;
 								mfgDoc = "";
 
@@ -5291,7 +5292,7 @@ public class WChickProductionV2 extends ChickProduction
 													enteredQty = (BigDecimal) producedline.get(5); // m_chick_BP_COM_Qty
 													issueQty = issueQty.add(enteredQty);
 												}
-												if (value.contains("6000BP")) {
+												if (value.contains("6000BP") || value.contains("8000BP")) {
 
 													enteredQty = (BigDecimal) producedline.get(8); // m_chick_Male_BP_Qty
 													issueQty = issueQty.add(enteredQty);
@@ -5328,7 +5329,7 @@ public class WChickProductionV2 extends ChickProduction
 														enteredQty = (BigDecimal) producedline.get(10);// b com
 														issueQty = issueQty.add(enteredQty);
 													}
-													if (value.endsWith("6000A")) {
+													if (value.endsWith("6000A") || value.endsWith("8000A")) {
 														enteredQty = (BigDecimal) producedline.get(11);// male a
 														issueQty = issueQty.add(enteredQty);
 													}
@@ -7759,7 +7760,7 @@ public class WChickProductionV2 extends ChickProduction
 		ArrayList list = new ArrayList();
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 
-		String sql = " select bom.m_productbom_id,p.value from M_Product_BOM bom join m_product p "
+		String sql = " select bom.m_productbom_id,p.value from t_M_Product_BOM bom join m_product p "
 				+ " on(p.m_product_id= bom.m_productbom_id)" + " where bom.m_product_id= " + prod_id
 				+ " and bom.isactive ='Y' " + " and bom.ad_client_id =" + AD_Client_ID
 				/*

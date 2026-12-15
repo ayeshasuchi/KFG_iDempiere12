@@ -2218,6 +2218,9 @@ public class WKFGLeaveApplicationForm extends KFGLeaveApplicationForm implements
 
 		Object value = evt.getNewValue();
 		Object value2 = empField.getValue();
+		
+		if(value == null)
+			return;
 
 		if (name.equals("C_BPartner_ID")) {
 
@@ -4584,7 +4587,7 @@ public class WKFGLeaveApplicationForm extends KFGLeaveApplicationForm implements
 			if (IsCommit == true) {
 				trx.commit();
 				info = "Save Successfully";
-				FDialog.error(m_WindowNo, form, "Message", info);
+				FDialog.info(m_WindowNo, form, "Message", info);
 				//===========
 				ClearItem();
 				try {
@@ -5277,8 +5280,9 @@ public class WKFGLeaveApplicationForm extends KFGLeaveApplicationForm implements
 		
 		String openingALSql = "select opening_leave from t_hr_alhistory "
 				+ " where c_year_id = (select c_year_id from c_year "
-				+ "                  where fiscalyear::numeric= "+year+")" 
-				+ " and hr_employee_id = " + hr_employee_id + " ";
+				+ "                  where fiscalyear::numeric= "+year+"  fetch first row only   )" 
+				+ " and hr_employee_id = " + hr_employee_id + ""
+						+ " fetch first row only  ";
 		BigDecimal openingALAmt = DB.getSQLValueBD(get_TrxName(), openingALSql);
 		if (openingALAmt == null)
 			openingALAmt = Env.ZERO;

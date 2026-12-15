@@ -2285,6 +2285,8 @@ public class FindWindow extends Window implements EventListener<Event>, ValueCha
 		            if (table.getSelectedItem() != null && !table.getSelectedItem().getValue().equals(m_AD_Tab_UU))
 					{       
 						if (!isCompositeExists) {
+							System.out.println(m_gridTab.getTableName());
+							System.out.println(m_gridTab.getLinkColumnName());
 							MTable refTable = MTable.get(Env.getCtx(), m_tableName);
 							exists.append("SELECT 1 FROM ").append(m_gridTab.getTableName())
 							.append(" WHERE ").append(m_gridTab.getTableName()).append(".").append(m_gridTab.getLinkColumnName())

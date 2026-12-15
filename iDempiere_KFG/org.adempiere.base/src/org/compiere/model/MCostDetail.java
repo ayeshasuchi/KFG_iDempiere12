@@ -375,7 +375,7 @@ public class MCostDetail extends X_M_CostDetail
 	 *	@deprecated
 	 */
 	@Deprecated
-	public static boolean createInventory (MAcctSchema as, int AD_Org_ID, 
+	public static boolean createInventory_Deprecated (MAcctSchema as, int AD_Org_ID, 
 		int M_Product_ID, int M_AttributeSetInstance_ID,
 		int M_InventoryLine_ID, int M_CostElement_ID, 
 		BigDecimal Amt, BigDecimal Qty,
@@ -469,7 +469,7 @@ public class MCostDetail extends X_M_CostDetail
 	 *	@deprecated
 	 */
 	@Deprecated
-	public static boolean createMovement (MAcctSchema as, int AD_Org_ID, 
+	public static boolean createMovement_Deprecated (MAcctSchema as, int AD_Org_ID, 
 		int M_Product_ID, int M_AttributeSetInstance_ID,
 		int M_MovementLine_ID, int M_CostElement_ID, 
 		BigDecimal Amt, BigDecimal Qty, boolean from,
@@ -1543,6 +1543,10 @@ public class MCostDetail extends X_M_CostDetail
 			cost.setSkipAverageCostingQtyCheck(i.getReversal_ID() > 0);
 		}
 		
+		/**
+		 * Rifat Block for KFG
+		 * Cost not calculate from History
+		 *
 		ICostInfo costInfo = MCost.getCostInfo(product.getCtx(), product.getAD_Client_ID(), Org_ID, product.getM_Product_ID(), 
 					as.getM_CostType_ID(), as.getC_AcctSchema_ID(), ce.getM_CostElement_ID(), M_ASI_ID, getDateAcct(), 
 					cd != null ? cd : this, get_TrxName());
@@ -1553,6 +1557,7 @@ public class MCostDetail extends X_M_CostDetail
 			cost.setCumulatedQty(costInfo.getCumulatedQty());
 			cost.setCumulatedAmt(costInfo.getCumulatedAmt());
 		}
+		*/
 		
 		DB.getDatabase().forUpdate(cost, 120);
 		
@@ -2490,16 +2495,16 @@ public class MCostDetail extends X_M_CostDetail
 	 * Rifat Block 1 sep 2025 Mail: Mismatch in Product Inventory Account and Steps
 	 * for Resolution
 	 */
-	public static BigDecimal getStdCost(Properties ctx, int ID, String trxName) {
+	public static BigDecimal getStdCost(Properties ctx, int ID, String trxName, String whereClause) {
 
 		StringBuilder sql = new StringBuilder(
-				" select sum(amt) from m_costdetail where " + "M_InventoryLine_ID= " + ID);
+				" select sum(amt) from m_costdetail where " + whereClause);
 		BigDecimal amt = Env.ZERO;
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;
 		try {
 			pstmt = DB.prepareStatement(sql.toString(), trxName);
-			// pstmt.setInt (1, ID);
+			pstmt.setInt (1, ID);
 			rs = pstmt.executeQuery();
 			if (rs.next())
 				amt = rs.getBigDecimal(1);

@@ -2989,6 +2989,7 @@ public class WFeedSalesForm extends SundrySales implements IFormController, Even
 						// }
 
 						mOrder.setC_DocType_ID(C_DocType_ID);
+						mOrder.setC_DocTypeTarget_ID(C_DocType_ID);
 						mOrder.setM_Warehouse_ID(M_Warehouse_ID);
 						mOrder.setAD_Org_ID(AD_Org_ID);
 						mOrder.setDateOrdered(DateTrx);

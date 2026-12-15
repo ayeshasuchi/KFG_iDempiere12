@@ -70,7 +70,8 @@ import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WDatetimeEditor;
 import org.adempiere.webui.editor.WEditor;
- import org.adempiere.webui.editor.WTableDirEditor;
+import org.sysnova.webui.editor.WPAttributeEditor1;
+import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
 import org.adempiere.webui.panel.ADForm;
@@ -79,6 +80,7 @@ import org.adempiere.webui.window.FDialog;
 import org.compiere.model.GridField;
 import org.compiere.model.GridTab;
 import org.compiere.model.MAttributeInstance;
+import org.compiere.model.MBPartner;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MOrg;
@@ -101,7 +103,15 @@ import org.zkoss.zul.Caption;
 import org.zkoss.zul.Groupbox;
 import org.zkoss.zul.Radio;
 import org.zkoss.zul.Radiogroup;
-
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.logging.Level;
+import org.compiere.util.DB;
 
 import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController; 
@@ -178,7 +188,9 @@ public class WEggAuction extends SendSmsByType implements IFormController, Event
 	MAttributeInstance mAttributeInstance=null;
 	int M_AttributeSetInstance_ID=0;
 	/**	List of all m_attributesetInsList		*/
- 	GridField m_gridField=null;
+	private ArrayList<WPAttributeEditor1>	m_attributesetInsList = new ArrayList<WPAttributeEditor1>();
+	WPAttributeEditor1 productAttribute=null;
+	GridField m_gridField=null;
     //////////////////////////////////////////////
 	//private int AD_Org_ID=0;
 	private int M_Locator_ID=0;
@@ -556,7 +568,8 @@ public class WEggAuction extends SendSmsByType implements IFormController, Event
 		m_attributesetInsFromList.clear();
 		m_locatorList.clear();
 		m_MovQtyList.clear();
- 		summaryMap.clear();
+		m_attributesetInsList.clear();  //my codde 28 aug aded this line
+		summaryMap.clear();
 		
 		form.appendChild(grpSelectionPanel);
 		form.appendChild(grpSelectProd);
@@ -733,24 +746,11 @@ public class WEggAuction extends SendSmsByType implements IFormController, Event
 				sms_text=new String(sms_textBox.getValue());
 				BigDecimal bid_qty=number_box.getValue();
 				bid_offer_rate=Env.ZERO;
-				bid_offer_rate=number_box1.getValue();
-				
-//				Timestamp DateTrx1 = (Timestamp)dateField1.getValue();
-//				System.out.println("DateTrx1::"+DateTrx1);
-//				//String S = new SimpleDateFormat("MM/dd/yyyy KK:mmaa").format(DateTrx1); //2011-10-06 09:51:12.0 as 06102011 09:09AM 
-//				String S = new SimpleDateFormat("MM/dd/yyyy HH:mm").format(DateTrx1); //2011-10-06 09:51:12.0 as 06102011 09:09AM
-//				System.out.println("S::"+S);
-				
+				bid_offer_rate=number_box1.getValue();				
 				Timestamp DateTrx1 = (Timestamp)dateField1.getValue();
 
 				String closing_date = new SimpleDateFormat("dd/MM/yyyy HH:mm").format(DateTrx1); //2011-10-06 09:51:12.0 as 06102011 09:51
-				System.out.println("closing_date::"+closing_date);
-				
-				//===========added by ayesha for 30 minutes checking
-				//Timestamp sendingdate = (Timestamp)dateField.getValue();
 				Timestamp sendingdate = new Timestamp(System.currentTimeMillis());
-
-				//System.out.println("sendingdate::"+sendingdate);
 				long sendingsec= sendingdate.getTime();
 				long closingsec=DateTrx1.getTime();				
 				long diffsecondinMinutes= (closingsec-sendingsec)/(1000*60);
@@ -808,8 +808,33 @@ public class WEggAuction extends SendSmsByType implements IFormController, Event
 					isEntered=false;// 29 July 09
 					return;
 				}*/
+				
+				Object product_typeName =null;
+				ListItem listitem = productCategoryField.getSelectedItem();
+				KeyNamePair product_typeKeyNamePair = null;
+				product_type="";
+				product_type_1="";
+				
+				if (listitem != null)
+				{
+					product_typeKeyNamePair = (KeyNamePair)listitem.getValue();
+					product_typeName= product_typeKeyNamePair.getName();
+				}
+				if(product_typeName!=null)
+				{
+					product_type = product_typeName+"";
+					if(product_type.contains(" [")) {
+						String[] tt=product_type.split("\\[");
+						product_type=tt[0].split("\\ ")[0];
+					}
+					product_type_1=product_typeName+"";
+				}
+				mobileList.clear();
+				mobileList=getBP_Mobile_List(product_type);
+				
+				
 				try {
-					FDialog.ask(m_WindowNo, form,"", "Do You Want To Save ?", new Callback<Boolean>() {
+					FDialog.ask(m_WindowNo, form,"", confirmation+"", new Callback<Boolean>() {
 						
 						@Override
 						public void onCallback(Boolean result) 
@@ -931,6 +956,9 @@ public class WEggAuction extends SendSmsByType implements IFormController, Event
 				enableOK();
 		}
 	}	//	actionPerformed
+	HashMap mobileList=new HashMap();
+	String product_type="";
+	String product_type_1="";
 
 	/**
 	 * 	Enable/disable OK on selection
@@ -1003,6 +1031,7 @@ public class WEggAuction extends SendSmsByType implements IFormController, Event
 		
 		//  
 		int mobile_count=0;
+		/*
 		Object product_typeName =null;
 		ListItem listitem = productCategoryField.getSelectedItem();
 		KeyNamePair product_typeKeyNamePair = null;
@@ -1025,6 +1054,7 @@ public class WEggAuction extends SendSmsByType implements IFormController, Event
 		}
 
 		HashMap mobileList=getBP_Mobile_List(product_type);
+		*/
 		//Description
 		String sms_text="";
 		sms_text=new String(sms_textBox.getValue());
@@ -1498,7 +1528,7 @@ public class WEggAuction extends SendSmsByType implements IFormController, Event
 	{
 		HashMap data=new HashMap();
 		StringBuffer sql = new StringBuffer("");
-		
+		String cBPartnerIds="";
 		int AD_Client_ID=Env.getAD_Client_ID(Env.getCtx());
 
 		sql = new StringBuffer("");
@@ -1517,7 +1547,7 @@ public class WEggAuction extends SendSmsByType implements IFormController, Event
 			sql.append(" AND pro.AD_Org_ID ="+AD_Org_ID+" ");*/
 		
 		sql.append(
-				"SELECT"+ 
+				" SELECT"+ 
 				" distinct bp.c_bpartner_id, phone"+  //1,2,3
 				" FROM " +
 				" T_BIDBP pro" +
@@ -1538,8 +1568,10 @@ public class WEggAuction extends SendSmsByType implements IFormController, Event
 				{
 					String c_bpartner_id=rs.getString(1);
 					String ph_no=rs.getString(2);
-					if(ph_no !=null && !ph_no.equals(""))
+					if(ph_no !=null && !ph_no.equals("")) {
 						data.put(c_bpartner_id,ph_no);
+						cBPartnerIds += (cBPartnerIds.isEmpty() ? "" : ",") + c_bpartner_id;
+					}
 				}
 			rs.close();
 			pstmt.close();
@@ -1549,8 +1581,164 @@ public class WEggAuction extends SendSmsByType implements IFormController, Event
 			log.log(Level.SEVERE, sql.toString(), e);
 		}
 		//System.out.println("data::"+data);
+		loadCreditAgeLimit();
+		String C_Activity_ID=""; 
+		if(product_type.compareTo("BR")==0) {
+			C_Activity_ID="1000001,1000005";
+		}
+		else if (product_type.compareTo("EB")==0) {
+			C_Activity_ID="1000009";
+		}
+		else {
+			return data;
+		}
+		confirmation="<br><b><font size=4><center>Confirm! Do You Want To Save ?<center></font></b>"					
+				+"<center><font size=1><center>Restricted Partner List</center></font></b></b>"
+				+ "<table border='1'>" +
+				"<tr BGCOLOR='#87AFC7'>"
+				+ "<td><font size=2>Code</font></td>"
+				+ "<td><font size=2>Name</font></td>"
+				+ "<td><font size=2>UnAllocated</font></td>"
+				+ "<td><font size=2>OldestInvoiceDate</font></td>"
+				+ "</tr>";
+		String sql1 = " SELECT "
+                + " bp.C_BPartner_ID, "
+                + " bploc.Phone, "
+                + " bpg.C_BP_Group_ID, "
+                + " STRING_AGG('DocumentNo: ' || i.DocumentNo "
+                + " || ' DateAcct: ' || TO_CHAR(i.DateAcct, 'DD-MM-YYYY') "
+                + " || ' InvoiceAmt: ' || i.GrandTotal::TEXT "
+                + " || ' PayAmt: ' || AllocatedAmt::TEXT "
+                + " || ' UnpaidAmt: ' || UnpaidAmt::TEXT, CHR(10) "
+                + " ORDER BY i.DateAcct) AS InvoiceDetails, "
+                + " SUM(UnpaidAmt) AS TotalUnpaidAmt, "
+                + " MIN(i.DateInvoiced::Date) AS OldestInvoiceDate "
+                + " FROM C_Invoice i "
+                + " JOIN C_BPartner bp ON bp.C_BPartner_ID = i.C_BPartner_ID "
+                + " JOIN C_BP_Group bpg ON bpg.C_BP_Group_ID = bp.C_BP_Group_ID "
+                + " JOIN C_BPartner_Location bploc ON (bp.C_BPartner_ID = bploc.C_BPartner_ID AND bploc.IsActive = 'Y') "
+                + " CROSS JOIN LATERAL ( "
+                + "     SELECT COALESCE((SELECT SUM(al.Amount) "
+                + "     FROM C_AllocationLine al "
+                + "     JOIN C_AllocationHdr ah ON ah.C_AllocationHdr_ID = al.C_AllocationHdr_ID "
+                + "     WHERE al.C_Invoice_ID = i.C_Invoice_ID "
+                + "     AND ah.DocStatus = 'CO'), 0) AS AllocatedAmt "
+                + " ) a "
+                + " CROSS JOIN LATERAL ( "
+                + "     SELECT i.GrandTotal - a.AllocatedAmt AS UnpaidAmt "
+                + " ) u "
+                + " WHERE i.IsSOTrx = 'Y' AND  i.C_Activity_ID IN (1000001,1000005,1000009) AND bp.C_BPartner_ID IN ("+cBPartnerIds
+                + ") AND i.DocStatus = 'CO' "
+                + " AND i.IsPaid = 'N' "
+                + " AND bp.IsActive = 'Y' "
+                + " AND bpg.IsActive = 'Y' "
+                + " AND u.UnpaidAmt >= 1 "//egnore fraction
+                + " AND EXISTS ( "
+                + "     SELECT 1 FROM T_CreditCategory cc "
+                + "     WHERE cc.C_BP_Group_ID = bp.C_BP_Group_ID "
+                + "     AND cc.IsActive = 'Y' "
+                + " ) "
+                + " GROUP BY bp.C_BPartner_ID, bploc.Phone, bpg.C_BP_Group_ID "
+                + " HAVING MIN(i.DateInvoiced) <= CURRENT_DATE - " + barredDayStartsFrom
+                + " ORDER BY bp.C_BPartner_ID";
+
+        int customerCount = 0;
+        int smsRecordCount = 0;
+
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+
+        try {
+
+        	pstmt = DB.prepareStatement(sql1, null);
+            rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+
+                customerCount++;
+
+                int bpartnerId = rs.getInt("C_BPartner_ID");
+                String mobileNumber = rs.getString("Phone");
+                String invoiceDetails = rs.getString("InvoiceDetails");
+                BigDecimal totalUnpaidAmt = rs.getBigDecimal("TotalUnpaidAmt");
+                java.sql.Date oldestInvoiceDate = rs.getDate("OldestInvoiceDate");
+
+                if (mobileNumber == null || mobileNumber.trim().isEmpty()) {
+                    continue;
+                }
+
+                if (oldestInvoiceDate == null) {
+                    continue;
+                }
+
+                long creditAge = (System.currentTimeMillis() - oldestInvoiceDate.getTime()) / (1000 * 60 * 60 * 24);
+
+                String smsText = null;
+
+                if (creditAge > barredDayStartsFrom) {
+                	data.remove(bpartnerId);
+                	MBPartner bp= new MBPartner(Env.getCtx(), bpartnerId, null); 
+                	 confirmation = confirmation + "<tr>" +
+                     		"<td><font size=1>" + bp.getValue() + "</font></td>" +
+                     		"<td><font size=1>" + bp.getName() + "</font></td>" +
+                     		"<td><font size=1>" + totalUnpaidAmt.setScale(2, BigDecimal.ROUND_CEILING) + "</font></td>" +
+                     		"<td><font size=1>" + oldestInvoiceDate + "</font></td>" +
+                     		"</tr>";
+                }  
+            }
+
+        } catch (SQLException e) {
+        } finally {
+            DB.close(rs, pstmt);
+            rs = null;
+            pstmt = null;
+
+        }
+        confirmation = confirmation + "</table>";
+			
+			
+			
 		return data;
 	}
+	String confirmation ="";
+	private int smsStartDay;
+    private int barredDayStartsFrom;
+	
+	 private boolean loadCreditAgeLimit() {
+		smsStartDay=0;
+		barredDayStartsFrom=0;
+        String sql = " SELECT smsstartday ,barreddaystarts "
+                + " FROM T_CreditAgeLimit "
+                + " WHERE IsActive = 'Y' "
+                + " ORDER BY T_CreditAgeLimit_ID ";
+
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+
+        try {
+
+            pstmt = DB.prepareStatement(sql, null);
+            rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                smsStartDay = rs.getInt("smsstartday");
+                barredDayStartsFrom = rs.getInt("barreddaystarts");
+                return true;
+            }
+
+        } catch (SQLException e) {
+
+            log.log(Level.SEVERE, sql, e);
+
+        } finally {
+
+            DB.close(rs, pstmt);
+            rs = null;
+            pstmt = null;
+        }
+
+        return false;
+	    }
 
 	public int getStatusID()
 	{

@@ -793,7 +793,7 @@ public class DocLine
 		else
 			if (whereClause != null && as.getCostingMethod().equals(costingMethod)){
 				BigDecimal cost= MCostDetail.getStdCost (Env.getCtx(), 
-						get_ID(), p_po.get_TrxName());
+						get_ID(), p_po.get_TrxName(),whereClause); //,whereClause @29Sept2026@
 				if (cost != null)
 					if(cost.signum()!=0) {
 						return cost;

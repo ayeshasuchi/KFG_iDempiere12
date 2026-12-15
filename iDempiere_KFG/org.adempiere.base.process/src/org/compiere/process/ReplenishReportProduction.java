@@ -803,7 +803,7 @@ public class ReplenishReportProduction extends SvrProcess
 
 				production.createLines(false);
 
-				production.setIsCreated("Y");
+				production.setIsCreated(true); //production.setIsCreated("Y");
 				production.saveEx(get_TrxName());
 				addBufferLog(production.getM_Production_ID(), production.getMovementDate(), null,
 						Msg.parseTranslation(getCtx(), "@M_Production_ID@ @Created@"),

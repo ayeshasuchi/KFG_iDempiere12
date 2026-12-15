@@ -344,4 +344,18 @@ public interface I_T_FeedRequest
 	/** Get Week5Qty	  */
 	public BigDecimal getWeek5Qty();
 
+//
+	public static final String COLUMNNAME_ApprovedQty = "ApprovedQty";
+	public void setApprovedQty(BigDecimal ApprovedQty);
+	public BigDecimal getApprovedQty();	
+
+    	public static final String COLUMNNAME_Request_Qty = "Request_Qty";
+	public void setRequest_Qty (BigDecimal Request_Qty);
+	public BigDecimal getRequest_Qty();
+
+
+	public static final String COLUMNNAME_IsPlanUpdated = "IsPlanUpdated";
+	public void setIsPlanUpdated(boolean IsPlanUpdated);
+	public boolean IsPlanUpdated();
+
 }

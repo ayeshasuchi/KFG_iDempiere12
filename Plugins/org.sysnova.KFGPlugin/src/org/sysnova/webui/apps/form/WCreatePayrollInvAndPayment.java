@@ -332,6 +332,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 				"	,sum(case when b.name ilike '%Dutch bangla%' and payroll_payType ilike '%AgentBanking%' then charge_amt else 0 end ) dbbl_agent_charge \n" + 
 				"	,sum(case when b.name is not null then coalesce(taxAmt,0) else 0 end) bank_tax_amt \n" + 
 				"	,sum(case when b.name is null then coalesce(taxAmt,0) else 0 end) cash_tax_amt \n" + 
+				"	,sum(case when b.name ilike '%Eastern Bank%' then coalesce(PayAmt,0) else 0 end ) ebl_amount \n" + //==Added on 07-10-26 by Shusmita
 
 
 				"\n" + 
@@ -367,6 +368,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 				line.add(rs.getBigDecimal(12)); // dbbl_agent_charge
 				line.add(rs.getBigDecimal(13)); // bank_tax_amt
 				line.add(rs.getBigDecimal(14)); // cash_tax_amt
+				line.add(rs.getBigDecimal(15)); // ebl_amt
 
 				confirmOrglist.add(line);
 
@@ -447,6 +449,11 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 		productColRow.appendCellChild(t,2);
 		
 		t=new Label("BBL Amount");
+		t.setStyle("font-weight:bold;color:blue");
+		productColRow.appendCellChild(t,2);
+		
+		//=====Added by Shusmita on 07-10-26
+		t=new Label("EBL Amount");
 		t.setStyle("font-weight:bold;color:blue");
 		productColRow.appendCellChild(t,2);
 		
@@ -645,6 +652,8 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 		  //  "<td BGCOLOR='#C0C0C0'><font size=1>IBL Amount</font></td>"+ //==blocked on 02-06-25 by Shusmita
 		    "<td BGCOLOR='#C0C0C0'><font size=1>SCBL Amount</font></td>"+ //==Added on 02-06-25 by Shusmita
 		    "<td BGCOLOR='#C0C0C0'><font size=1>BBL Amount</font></td>"+
+		    "<td BGCOLOR='#C0C0C0'><font size=1>EBL Amount</font></td>"+  //==Added on 07-10-26 by Shusmita
+
 		    "<td BGCOLOR='#C0C0C0'><font size=1>BKash Amount</font></td>"+
 		    "<td BGCOLOR='#C0C0C0'><font size=1>DBBL Agent Banking Amount</font></td>"+
 		    "<td BGCOLOR='#C0C0C0'><font size=1>Cash Amount</font></td>"+
@@ -665,6 +674,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 		BigDecimal total_bkash_chrg=Env.ZERO;
 		BigDecimal total_agent_chrg=Env.ZERO;
 		BigDecimal total_payable_chrg=Env.ZERO;
+		BigDecimal total_ebl_amt=Env.ZERO;
 
 		if(m_selectionList != null){
 			if(m_selectionList.size() != 0)
@@ -691,6 +701,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 						BigDecimal dbbl_agent_amount=(BigDecimal)line.get(9);
 						BigDecimal bkash_charge=(BigDecimal)line.get(10);
 						BigDecimal dbbl_agent_charge=(BigDecimal)line.get(11);
+						BigDecimal ebl_amt=(BigDecimal)line.get(14);
 
 						BigDecimal total_amt_charge=total_amt.add(dbbl_agent_charge).add(bkash_charge);
 						
@@ -722,13 +733,15 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 							total_bkash_chrg=total_bkash_chrg.add(bkash_charge);
 							total_agent_chrg=total_agent_chrg.add(dbbl_agent_charge);
 							total_payable_chrg=total_payable_chrg.add(total_amt_charge);
-							
+							total_ebl_amt=total_ebl_amt.add(ebl_amt);
+
 							givenMovementList_msg=givenMovementList_msg+"" +
 									"<tr >" +
 									"<td  colspan='3' ><font size=-2>"+org.getName()+"</font></td>" +
 									"<td align=right><font size=-2>"+dbbl_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 									"<td align=right><font size=-2>"+ibl_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 									"<td align=right><font size=-2>"+bbl_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
+									"<td align=right><font size=-2>"+ebl_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 									"<td align=right><font size=-2>"+bkash_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 									"<td align=right><font size=-2>"+dbbl_agent_amount.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 									"<td align=right><font size=-2>"+cash_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
@@ -758,7 +771,8 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 						BigDecimal dbbl_agent_amount=(BigDecimal)line.get(7);
 						BigDecimal bkash_charge=(BigDecimal)line.get(8);
 						BigDecimal dbbl_agent_charge=(BigDecimal)line.get(9);
-	
+						BigDecimal ebl_amt=(BigDecimal)line.get(12);
+
 						BigDecimal total_amt_charge=total_amt.add(dbbl_agent_charge).add(bkash_charge);
 						
 						MOrg org= new MOrg(Env.getCtx(),parent_org_id,null);
@@ -773,13 +787,15 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 						total_bkash_chrg=total_bkash_chrg.add(bkash_charge);
 						total_agent_chrg=total_agent_chrg.add(dbbl_agent_charge);
 						total_payable_chrg=total_payable_chrg.add(total_amt_charge);
-						
+						total_ebl_amt=total_ebl_amt.add(ebl_amt);
+
 						givenMovementList_msg=givenMovementList_msg+"" +
 								"<tr >" +
 								"<td  colspan='3' ><font size=-2>"+org.getName()+"</font></td>" +
 								"<td align=right><font size=-2>"+dbbl_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 								"<td align=right><font size=-2>"+ibl_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 								"<td align=right><font size=-2>"+bbl_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
+								"<td align=right><font size=-2>"+ebl_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 								"<td align=right><font size=-2>"+bkash_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 								"<td align=right><font size=-2>"+dbbl_agent_amount.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 								"<td align=right><font size=-2>"+cash_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
@@ -799,6 +815,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 						"<td align=right><font size=-2>"+total_dbbl_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 						"<td align=right><font size=-2>"+total_ibl_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 						"<td align=right><font size=-2>"+total_bbl_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
+						"<td align=right><font size=-2>"+total_ebl_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 						"<td align=right><font size=-2>"+total_bkash_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 						"<td align=right><font size=-2>"+total_agent_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
 						"<td align=right><font size=-2>"+total_cash_amt.setScale(2,BigDecimal.ROUND_HALF_UP)+"</font></td>" +
@@ -1544,9 +1561,10 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 						BigDecimal dbbl_agent_charge=(BigDecimal)orgline.get(11);
 						BigDecimal bank_tax_amt=(BigDecimal)orgline.get(12); //====Added by Shusmita on 2022-09-28
 						BigDecimal cash_tax_amt=(BigDecimal)orgline.get(13); //====Added by Shusmita on 2022-09-28
+						BigDecimal ebl_amt=(BigDecimal)orgline.get(14); //====Added by Shusmita on 2026-10-07
 
 					//	BigDecimal total_amt_charge=total_amt.add(dbbl_agent_charge).add(bkash_charge);
-						BigDecimal totalBank_amt=dbbl_amt.add(ibl_amt).add(bbl_amt).add(bkash_amt);
+						BigDecimal totalBank_amt=dbbl_amt.add(ibl_amt).add(bbl_amt).add(bkash_amt).add(ebl_amt);
 
 						MOrg org= new MOrg(Env.getCtx(),org_ID,null);
 						
@@ -1684,12 +1702,13 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 							BigDecimal dbbl_agent_charge=(BigDecimal)line.get(9);
 							BigDecimal bank_tax_amt=(BigDecimal)line.get(10); //====Added by Shusmita on 2022-09-28
 							BigDecimal cash_tax_amt=(BigDecimal)line.get(11); //====Added by Shusmita on 2022-09-28
+							BigDecimal ebl_amt=(BigDecimal)line.get(12);
 
 							BigDecimal total_amt_charge=total_amt.add(dbbl_agent_charge).add(bkash_charge);
 							
 							MOrg org= new MOrg(Env.getCtx(),org_ID,null);
 							
-							BigDecimal totalBank_amt=dbbl_amt.add(ibl_amt).add(bbl_amt).add(bkash_amt);
+							BigDecimal totalBank_amt=dbbl_amt.add(ibl_amt).add(bbl_amt).add(bkash_amt).add(ebl_amt);
 
 							
 							//===========For salary payable in Bank 
@@ -3157,6 +3176,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 				"	,sum(case when b.name ilike '%Dutch bangla%' and payroll_payType ilike '%AgentBanking%' then charge_amt else 0 end ) dbbl_agent_charge \n" + 
 				"	,sum(case when b.name is not null then coalesce(taxAmt,0) else 0 end) bank_tax_amt \n" + 
 				"	,sum(case when b.name is null then coalesce(taxAmt,0) else 0 end) cash_tax_amt \n" + 
+				"	,sum(case when b.name ilike '%Easten Bank%' then coalesce(PayAmt,0) else 0 end ) ebl_amount \n" +  //==Added on 07-10-26 by Shusmita
 
 
 				"\n" + 
@@ -3190,6 +3210,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 				line.add(rs.getBigDecimal(10)); // dbbl_agent_charge
 				line.add(rs.getBigDecimal(11)); // bank_tax_amt
 				line.add(rs.getBigDecimal(12)); // cash_tax_amt
+				line.add(rs.getBigDecimal(13)); // ebl_amt
 
 				confirmOrglist.add(line);
 
@@ -3517,7 +3538,8 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 		BigDecimal bkash_charge=(BigDecimal)line.get(10);
 		BigDecimal dbbl_agent_charge=(BigDecimal)line.get(11);
 		BigDecimal total_amt_charge=total_amt.add(dbbl_agent_charge).add(bkash_charge);
-		
+		BigDecimal ebl_amt=(BigDecimal)line.get(14);
+
 		MOrg org= new MOrg(Env.getCtx(),org_ID,null);
 
 		Checkbox cb = new Checkbox();
@@ -3532,6 +3554,7 @@ public class WCreatePayrollInvAndPayment extends EditBillInvoiceFinancing implem
 		productColRow.appendCellChild(new Label(""+dbbl_amt.setScale(2, BigDecimal.ROUND_HALF_UP)),2);
 		productColRow.appendCellChild(new Label(""+ibl_amt.setScale(2, BigDecimal.ROUND_HALF_UP)),2);
 		productColRow.appendCellChild(new Label(""+bbl_amt.setScale(2, BigDecimal.ROUND_HALF_UP)),2);
+		productColRow.appendCellChild(new Label(""+ebl_amt.setScale(2, BigDecimal.ROUND_HALF_UP)),2);
 		productColRow.appendCellChild(new Label(""+bkash_amt.setScale(2, BigDecimal.ROUND_HALF_UP)),2);
 		productColRow.appendCellChild(new Label(""+dbbl_agent_amount.setScale(2, BigDecimal.ROUND_HALF_UP)),2);
 		productColRow.appendCellChild(new Label(""+cash_amt.setScale(2, BigDecimal.ROUND_HALF_UP)),2);

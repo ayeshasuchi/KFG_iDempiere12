@@ -5772,7 +5772,7 @@ public class WChickProductionDraft extends ChickProduction
 		ArrayList list = new ArrayList();
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 
-		String sql = " select bom.m_productbom_id,p.value from M_Product_BOM bom join m_product p "
+		String sql = " select bom.m_productbom_id,p.value from t_M_Product_BOM bom join m_product p "
 				+ " on(p.m_product_id= bom.m_productbom_id)" + " where bom.m_product_id= " + prod_id
 				+ " and bom.isactive ='Y' " + " and bom.ad_client_id =" + AD_Client_ID
 				/*

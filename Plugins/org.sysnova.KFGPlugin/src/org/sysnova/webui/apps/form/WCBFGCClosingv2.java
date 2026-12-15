@@ -24,6 +24,7 @@
 package org.sysnova.webui.apps.form;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -341,6 +342,34 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 	private BigDecimal grossGCAmt = Env.ZERO;
 	private BigDecimal minimumGCCharge = new BigDecimal(6);
 
+	// -------------------- GC formula toggle & standard/variance parameters --------------------
+	// All loaded from T_GC_structure (via T_GC_structureLine, keyed by the batch's
+	// M_Batch.T_CBFFeedSchedule_ID) by loadGCConstants(); the literal defaults above/below are
+	// only a fallback if no matching row is found for the GC Closing date.
+	/** T_GC_structure.Name of the row these GC constants were loaded from, for display only. */
+	private String gcStructureName = "";
+	/** 'Y' = existing regression/cFCR formula (constant1-3 + getregressionAmt). 'N' = standard+variance formula below. */
+	private String useRegression = "Y";
+	private BigDecimal stdFCR = new BigDecimal(1.50);
+	private BigDecimal stdMortalityPct = new BigDecimal(5);
+	private BigDecimal feedAllocationKg = new BigDecimal(3.00);
+	private BigDecimal stdPriceFrom = new BigDecimal(120);
+	private BigDecimal stdGCPerKG = new BigDecimal(16.57);
+	private BigDecimal fcrVariationStep = new BigDecimal(0.01);
+	private BigDecimal fcrVariationAmt = new BigDecimal(0.25);
+	private BigDecimal weightVariationStep = new BigDecimal(0.1);
+	private BigDecimal weightVariationAmt = new BigDecimal(0.53);
+	private BigDecimal mortalityVariationStep = Env.ONE;
+	private BigDecimal mortalityVariationAmt = new BigDecimal(0.13);
+	private BigDecimal priceVariationStep = new BigDecimal(10);
+	private BigDecimal priceVariationAmt = Env.ONE;
+	/** 100 - Livability, computed by adddisplay() for the standard+variance formula. */
+	private BigDecimal MortalityPct = Env.ZERO;
+	private BigDecimal fcrVarianceAmt = Env.ZERO;
+	private BigDecimal weightVarianceAmt = Env.ZERO;
+	private BigDecimal mortalityVarianceAmt = Env.ZERO;
+	private BigDecimal priceVarianceAmt = Env.ZERO;
+
 	private String AntibioticsList = " '50598', '50600' " + " ";
 	private BigDecimal AntibioticsCost = Env.ZERO;
 
@@ -369,7 +398,12 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 	 */
 	int othres_C_Activity_ID = 0;
 	//end
-
+	
+	private BigDecimal stdPriceTo = new BigDecimal(130);
+	//
+	private boolean isSetupFound = false; 
+	//
+	
 	public WCBFGCClosingv2() {
 		log.info("");
 		Env.setContext(Env.getCtx(), m_WindowNo, "", "");
@@ -945,9 +979,12 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 		growingCharge = Env.ZERO;
 		finalgrowingCharge = Env.ZERO;
 		grossGCAmt = Env.ZERO;
+		gcStructureName = "";
 		
-
 		if (M_Batch_ID > 0) {
+			//
+			isSetupFound = false; 
+			//
 			X_M_Batch batch = new X_M_Batch(Env.getCtx(), M_Batch_ID, get_TrxName());
 
 			meatqty = getMeatQty();
@@ -955,10 +992,21 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 			selling_price = selling_price.setScale(5, BigDecimal.ROUND_HALF_EVEN);
 			transitMortalityQty = getTransitMortalityQty();
 			MortalityQty = getMortalityQty();
-			MortalityQty=MortalityQty.subtract(transitMortalityQty);
+			//MortalityQty=MortalityQty.subtract(transitMortalityQty); //@28apr2024
 			feedConsumedQty = getfeedConsumedQty();
 			avgWeight = getavgWeightfrombatch();
-			productList = this.getProductList(AD_Org_ID, M_Locator_ID);
+			productList = this.getProductList(AD_Org_ID, M_Locator_ID); // also sets Bird_Product_ID
+
+			// Load the GC formula toggle + all standard/variance parameters for this batch, via
+			// T_GC_structureLine (M_Batch.T_CBFFeedSchedule_ID -> T_GC_structure), as of the GC
+			// Closing Date, so a batch closed today keeps today's values even if they change later.
+			loadGCConstants(batch.getT_CBFFeedSchedule_ID(), (Timestamp) dateField.getValue());
+			
+			if(!isSetupFound) {
+				FDialog.error(m_WindowNo, form, "Error", "GC Structure - Setup not found.");
+				return;
+			}
+
 			shortageQty = getShortageQty();
 			IFTPaidAmt = getIFTPaidAmt();
 
@@ -969,7 +1017,9 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 				shortageFeedAmt = shortageFeedQty.multiply(shortageFeedPrice).setScale(5, BigDecimal.ROUND_HALF_EVEN);
 			}
 
-			regressionAmt = getregressionAmt(selling_price);
+			if ("Y".equals(useRegression)) {
+				regressionAmt = getregressionAmt(selling_price);
+			}
 
 			//if (AntibioticsList != null && AntibioticsList.length() > 1) {
 				AntibioticsCost = getAntibioticCost(batch.getAD_Org_ID());
@@ -1000,6 +1050,107 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 
 		t = new Label("");
 		productRow.appendCellChild(t, 12);
+	}
+
+	/**
+	 * Load the GC formula toggle (regressionequation) and every formula constant/parameter for
+	 * this batch from T_GC_structure, resolved via T_GC_structureLine: the batch's
+	 * M_Batch.T_CBFFeedSchedule_ID selects the active line, which points at the T_GC_structure
+	 * row to use (the one with the latest ValidFrom on/before asOf, the GC Closing Date, in case
+	 * more than one line/version is ever active for the same feed schedule). Falls back to the
+	 * current field values (see field declarations) if no matching line/structure is found, so
+	 * the form still works for a feed schedule that hasn't been mapped yet.
+	 *
+	 * T_GC_structure has no Weight Variation columns (Sasso's KPI sheet never had one; Broiler's
+	 * did), so weightVariationAmt is always reset to 0 here - the weight term simply drops out of
+	 * the standard+variance formula for every structure read through this table.
+	 */
+	private void loadGCConstants(int t_CBFFeedSchedule_ID, Timestamp asOf) {
+
+		if (asOf == null) {
+			asOf = new Timestamp(System.currentTimeMillis());
+		}
+
+		weightVariationStep = Env.ONE;
+		weightVariationAmt = Env.ZERO;
+
+		if (t_CBFFeedSchedule_ID <= 0) {
+			log.warning("Batch has no T_CBFFeedSchedule_ID - cannot resolve a GC structure, using built-in fallback values");
+			return;
+		}
+
+		String sql = "SELECT s.Name, s.regressionequation, s.constraint1, s.constraint2, s.constraint3, "
+				+ " s.StandardWeight, s.MinimumGC, s.FCR, s.mortality, s.FeedAllocation, s.AveragePriceFrom, s.StandardGC, "
+				+ " s.FCRVariation, s.FCRCommission, s.MortalityVariation, s.MortalityCommission, s.PriceVariation, s.PriceCommission"
+				+ ", s.AveragePriceTo "
+				+ " FROM T_GC_structureLine l "
+				+ " JOIN T_GC_structure s ON s.T_GC_structure_ID = l.T_GC_structure_ID "
+				+ " WHERE l.IsActive='Y' AND s.IsActive='Y' AND l.T_CBFFeedSchedule_ID = ? "
+				+ " AND (s.ValidFrom IS NULL OR s.ValidFrom <= ?) "
+				+ " ORDER BY s.ValidFrom DESC NULLS LAST ";
+
+		PreparedStatement pstmt = null;
+		ResultSet rs = null;
+		try {
+			pstmt = DB.prepareStatement(sql, get_TrxName());
+			pstmt.setInt(1, t_CBFFeedSchedule_ID);
+			pstmt.setTimestamp(2, asOf);
+			rs = pstmt.executeQuery();
+			if (rs.next()) {
+				
+				isSetupFound = true;
+				
+				gcStructureName = rs.getString(1);
+				String reg = rs.getString(2);
+				if (reg != null && reg.length() > 0) {
+					useRegression = reg;
+				}
+				constant1 = nz(rs.getBigDecimal(3), constant1);
+				constant2 = nz(rs.getBigDecimal(4), constant2);
+				constant3 = nz(rs.getBigDecimal(5), constant3);
+				StandardWeight = nz(rs.getBigDecimal(6), StandardWeight);
+				minimumGCCharge = nz(rs.getBigDecimal(7), minimumGCCharge);
+				stdFCR = nz(rs.getBigDecimal(8), stdFCR);
+				stdMortalityPct = nz(rs.getBigDecimal(9), stdMortalityPct);
+				feedAllocationKg = nz(rs.getBigDecimal(10), feedAllocationKg);
+				stdPriceFrom = nz(rs.getBigDecimal(11), stdPriceFrom);
+				stdGCPerKG = nz(rs.getBigDecimal(12), stdGCPerKG);
+				fcrVariationStep = nz(rs.getBigDecimal(13), fcrVariationStep);
+				fcrVariationAmt = nz(rs.getBigDecimal(14), fcrVariationAmt);
+				mortalityVariationStep = nz(rs.getBigDecimal(15), mortalityVariationStep);
+				mortalityVariationAmt = nz(rs.getBigDecimal(16), mortalityVariationAmt);
+				priceVariationStep = nz(rs.getBigDecimal(17), priceVariationStep);
+				priceVariationAmt = nz(rs.getBigDecimal(18), priceVariationAmt);
+				stdPriceTo  = nz(rs.getBigDecimal(19), stdPriceTo);
+			} else {
+				log.warning("No active T_GC_structureLine found for T_CBFFeedSchedule_ID=" + t_CBFFeedSchedule_ID
+						+ " (ValidFrom <= " + asOf + ") - using built-in fallback values");
+			}
+		} catch (SQLException e) {
+			log.log(Level.SEVERE, sql, e);
+		} finally {
+			DB.close(rs, pstmt);
+		}
+	}
+
+	/** Returns v, or fallback if v is null - used when reading nullable T_GC_structure columns. */
+	private static BigDecimal nz(BigDecimal v, BigDecimal fallback) {
+		return v != null ? v : fallback;
+	}
+
+	/**
+	 * One term of the standard+variance formula: (delta / step) * amt, e.g. FCR/Weight/Mortality/
+	 * Price variance. T_GC_structure's *Variation columns are user-editable and can be entered as
+	 * 0 (or left blank, defaulting to 0 via the column's NUMERIC type) before someone fills in a
+	 * real step - dividing by that would throw ArithmeticException and crash the whole GC Closing
+	 * screen, so a zero/null step is treated as "no variance configured yet" (contributes 0)
+	 * rather than a fatal error.
+	 */
+	private static BigDecimal variance(BigDecimal delta, BigDecimal step, BigDecimal amt) {
+		if (step == null || step.compareTo(Env.ZERO) == 0) {
+			return Env.ZERO;
+		}
+		return delta.divide(step, 10, BigDecimal.ROUND_HALF_EVEN).multiply(amt).setScale(5, BigDecimal.ROUND_HALF_EVEN);
 	}
 
 	private void shortageFeed() {
@@ -1213,7 +1364,20 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 
 		productRow = productRows.newRow();
 
-		Label t = new Label("Bird");
+		Label t = new Label("GC Structure");
+		productRow.appendCellChild(t, 2);
+		t.setStyle("font-weight: bold;color:#666699;padding-left: 10px");
+
+		String structureLabel = (gcStructureName == null || gcStructureName.length() == 0) ? "(not found)" : gcStructureName;
+		t = new Label(structureLabel + (("Y".equals(useRegression)) ? " (Regression)" : " (Standard+Variance)"));
+		productRow.appendCellChild(t.rightAlign(), 2);
+
+		t = new Label("");
+		productRow.appendCellChild(t, 12);
+
+		productRow = productRows.newRow();
+
+		t = new Label("Bird");
 		productRow.appendCellChild(t, 2);
 		t.setStyle("font-weight: bold;color:#666699;padding-left: 10px");
 
@@ -1341,46 +1505,129 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 
 		// cFCR = (Standar weight - Actual weight) / 3.20 + FCR (Note: Standard weight
 		// is 2 Kg)
+		// Constant3 comes from T_GC_structure.constraint3 and is 0 for any structure that doesn't
+		// use the regression formula (e.g. Sasso) - cFCR is still shown here for every batch as a
+		// diagnostic, so treat that term as 0 rather than divide by zero when constant3 isn't set.
 		constant3 = constant3.setScale(2, BigDecimal.ROUND_HALF_EVEN);
-		cFCR = (((StandardWeight.subtract(ActualWeight)).divide(constant3, 10, BigDecimal.ROUND_HALF_EVEN)).add(FCR))
+		cFCR = variance(StandardWeight.subtract(ActualWeight), constant3, Env.ONE).add(FCR)
 				.setScale(5, BigDecimal.ROUND_HALF_EVEN);
 
 		t = new Label(cFCR.toString());
 		productRow.appendCellChild(t.rightAlign(), 2);
 
-		t = new Label("Regression");
-		productRow.appendCellChild(t, 2);
-		t.setStyle("font-weight: bold;color:#666699;padding-left: 10px;");
+		if ("Y".equals(useRegression)) {
 
-		regressionAmt = regressionAmt.setScale(3, BigDecimal.ROUND_HALF_EVEN);
-		t = new Label(regressionAmt.toString());
-		productRow.appendCellChild(t.rightAlign(), 2);
+			t = new Label("Regression");
+			productRow.appendCellChild(t, 2);
+			t.setStyle("font-weight: bold;color:#666699;padding-left: 10px;");
 
-		productRow = productRows.newRow();
+			regressionAmt = regressionAmt.setScale(3, BigDecimal.ROUND_HALF_EVEN);
+			t = new Label(regressionAmt.toString());
+			productRow.appendCellChild(t.rightAlign(), 2);
 
-		// Growing Charge tk./Kg = 29.293 – (16.932 * cFCR) + 0.20009 * (Livability /
-		// FCR)
+			productRow = productRows.newRow();
 
-		t = new Label("Growing Charge tk./Kg");
-		productRow.appendCellChild(t, 2);
-		t.setStyle("font-weight: bold;color:#666699;padding-left: 10px;");
+			// Growing Charge tk./Kg = Regression – (Constant1 * cFCR) + Constant2 * (Livability /
+			// FCR)
 
-		BigDecimal LivabilityRatio = Env.ZERO;
-		if (FCR.compareTo(Env.ZERO) == 1) {
-			LivabilityRatio = (Livability.divide(FCR, 10, BigDecimal.ROUND_HALF_EVEN)).setScale(5,
-					BigDecimal.ROUND_HALF_EVEN);
+			t = new Label("Growing Charge tk./Kg");
+			productRow.appendCellChild(t, 2);
+			t.setStyle("font-weight: bold;color:#666699;padding-left: 10px;");
+
+			BigDecimal LivabilityRatio = Env.ZERO;
+			if (FCR.compareTo(Env.ZERO) == 1) {
+				LivabilityRatio = (Livability.divide(FCR, 10, BigDecimal.ROUND_HALF_EVEN)).setScale(5,
+						BigDecimal.ROUND_HALF_EVEN);
+			}
+
+			growingCharge = ((regressionAmt.subtract(constant1.multiply(cFCR))).add(constant2.multiply(LivabilityRatio)))
+					.setScale(5, BigDecimal.ROUND_HALF_EVEN);
+
+			t = new Label(growingCharge.toString());
+			productRow.appendCellChild(t.rightAlign(), 2);
+			t.setStyle("font-weight: bold");
+
+		} else {
+
+			// Standard + variance formula (see loadGCConstants()/T_GC_structure):
+			// GrowingCharge = StdGCPerKG + FCR variance + Weight variance + Mortality variance + Price variance
+			// Lower-than-standard FCR/Mortality, a heavier bird, and a higher price all favour the farmer.
+
+			productRow = productRows.newRow();
+
+			MortalityPct = Env.ONEHUNDRED.subtract(Livability);
+
+			t = new Label("Std. GC tk./Kg");
+			productRow.appendCellChild(t, 2);
+			t.setStyle("font-weight: bold;color:#666699;padding-left: 10px;");
+			t = new Label(stdGCPerKG.toString());
+			productRow.appendCellChild(t.rightAlign(), 2);
+
+			fcrVarianceAmt = variance(stdFCR.subtract(FCR), fcrVariationStep, fcrVariationAmt);
+			t = new Label("FCR Variance");
+			productRow.appendCellChild(t, 2);
+			t.setStyle("font-weight: bold;color:#666699;padding-left: 10px;");
+			t = new Label(fcrVarianceAmt.toString());
+			productRow.appendCellChild(t.rightAlign(), 2);
+
+			weightVarianceAmt = variance(ActualWeight.subtract(StandardWeight), weightVariationStep, weightVariationAmt);
+			t = new Label("Weight Variance");
+			//productRow.appendCellChild(t, 2);
+			t.setStyle("font-weight: bold;color:#666699;padding-left: 10px;");
+			t = new Label(weightVarianceAmt.toString());
+			//productRow.appendCellChild(t.rightAlign(), 2);
+
+			//productRow = productRows.newRow();
+			//@23sept02026//
+			BigDecimal consideredMortalityPct =
+			        getConsideredMortalityPct(
+			                MortalityPct,
+			                stdMortalityPct
+			        );
+
+			mortalityVarianceAmt = variance(
+			        stdMortalityPct.subtract(consideredMortalityPct),
+			        mortalityVariationStep,
+			        mortalityVariationAmt
+			);
+
+			//mortalityVarianceAmt = variance(stdMortalityPct.subtract(MortalityPct), mortalityVariationStep, mortalityVariationAmt);
+			t = new Label("Mortality Variance");
+			productRow.appendCellChild(t, 2);
+			t.setStyle("font-weight: bold;color:#666699;padding-left: 10px;");
+			t = new Label(mortalityVarianceAmt.toString());
+			productRow.appendCellChild(t.rightAlign(), 2);
+
+			priceVarianceAmt = calculatePriceVariance(
+			        selling_price,
+			        stdPriceFrom,
+			        stdPriceTo,
+			        priceVariationStep,
+			        priceVariationAmt
+			);
+					//variance(selling_price.subtract(stdPriceFrom), priceVariationStep, priceVariationAmt);
+			t = new Label("Price Variance");
+			productRow.appendCellChild(t, 2);
+			t.setStyle("font-weight: bold;color:#666699;padding-left: 10px;");
+			t = new Label(priceVarianceAmt.toString());
+			productRow.appendCellChild(t.rightAlign(), 2);
+
+			growingCharge = stdGCPerKG.add(fcrVarianceAmt).add(weightVarianceAmt).add(mortalityVarianceAmt)
+					.add(priceVarianceAmt).setScale(5, BigDecimal.ROUND_HALF_EVEN);
+
+			productRow = productRows.newRow();
+
+			t = new Label("Growing Charge tk./Kg");
+			productRow.appendCellChild(t, 2);
+			t.setStyle("font-weight: bold;color:#666699;padding-left: 10px;");
+			t = new Label(growingCharge.toString());
+			productRow.appendCellChild(t.rightAlign(), 2);
+			t.setStyle("font-weight: bold");
 		}
-
-		growingCharge = ((regressionAmt.subtract(constant1.multiply(cFCR))).add(constant2.multiply(LivabilityRatio)))
-				.setScale(5, BigDecimal.ROUND_HALF_EVEN);
-
-		t = new Label(growingCharge.toString());
-		productRow.appendCellChild(t.rightAlign(), 2);
-		t.setStyle("font-weight: bold");
 
 		if (growingCharge != null
 				// && growingCharge.compareTo(Env.ZERO) == 1
-				&& growingCharge.compareTo(new BigDecimal(6)) < 0) {
+				&& growingCharge.compareTo(minimumGCCharge) < 0) {
 			finalgrowingCharge = minimumGCCharge;
 
 			t = new Label("Final Growing Charge tk./Kg");
@@ -2285,8 +2532,8 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 
 		sql = new StringBuffer("");
-		sql.append(" select coalesce(sum(transitmortality),0) from t_cbfdailydata where batch ='" + M_Batch_ID + "'"
-				+ " and processed ='Y' ");
+		sql.append(" select coalesce(sum(transitmortality),0) from t_cbfdailydata where batch ='" + M_Batch_ID + "'"+ " and processed ='Y' ");
+		//sql.append(" select coalesce(sum(transitmortality),0) from M_BatchLine where M_Batch_ID ='" + M_Batch_ID + "'"+ " and moveproducttype = 'Bird' ");
 
 		//System.out.println("getProductList sql.toString()$$$$$$$$$$$$::" + sql.toString());
 		log.fine("InvSQL=" + sql.toString());
@@ -2820,8 +3067,7 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 				 * }
 				 */
 
-				
-				if(regressionAmt.compareTo(Env.ZERO) != 1) {
+ 				if("Y".equals(useRegression) && regressionAmt.compareTo(Env.ZERO) != 1) {
 					FDialog.error(m_WindowNo, form, "Error", "Regression Amount not found");
 					isEntered = false;// 29 July 09
 					return;
@@ -3116,6 +3362,9 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 		}
 		// =========================
 		else if (source == BatchField) {
+			
+			M_Batch_ID = 0;
+			
 			ListItem listitemBatch = BatchField.getSelectedItem();
 			KeyNamePair BatchFieldKeyNamePair = null;
 			Object BatchFieldvalue = null;
@@ -4986,11 +5235,9 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 		}
 
 		// ==================
-		if (value == null) {
-			AD_Org_ID = 0;
-		} else {
+		 
 			if (((String) name).equals("AD_Org_ID")) {
-				if (value != "") {
+				if (value != null) {
 					AD_Org_ID = Integer.parseInt(("" + value));
 				} else {
 					AD_Org_ID = 0;
@@ -5063,7 +5310,7 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 				M_Locator_ID = Integer.parseInt(("" + value));
 			} else {
 			}
-		}
+		
 
 	} // vetoableChange
 
@@ -5838,85 +6085,40 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 	}
 
 //---------------- 06 may 2023
+	/**
+	 * Computes the Avg. Sales Price -> Regression amount (was a hardcoded 23-band if/else-if
+	 * ladder, then a T_GCRegressionBand table lookup) - used only when the resolved
+	 * T_GC_structure row has regressionequation='Y'. Now computed directly from that same
+	 * structure row's own price fields, continuous from the lower bound of its Average Price
+	 * band - the same shape as the standard+variance formula's own price variance term:
+	 *
+	 *   regressionAmt = (price - AveragePriceFrom) / PriceVariation * PriceCommission
+	 *
+	 * stdPrice/priceVariationStep/priceVariationAmt are AveragePriceFrom/PriceVariation/
+	 * PriceCommission as loaded by loadGCConstants() - AveragePriceTo is not used here.
+	 */
 	private BigDecimal getregressionAmt(BigDecimal price) {
 
 		regressionAmt = Env.ZERO;
 
 		if (price == null) {
 			return regressionAmt;
-
 		}
 
-		if (price.compareTo(new BigDecimal(20)) >= 0 && price.compareTo(new BigDecimal(30)) <= 0) { // 20-30 19.293
-			regressionAmt = new BigDecimal(19.293);
-		} else if (price.compareTo(new BigDecimal(30)) > 0 && price.compareTo(new BigDecimal(40)) <= 0) { // 30.01-40
-																											// 20.293
-			regressionAmt = new BigDecimal(20.293);
-		} else if (price.compareTo(new BigDecimal(40)) > 0 && price.compareTo(new BigDecimal(50)) <= 0) { // 40.01-50
-																											// 21.293
-			regressionAmt = new BigDecimal(21.293);
-		} else if (price.compareTo(new BigDecimal(50)) > 0 && price.compareTo(new BigDecimal(60)) <= 0) { // 50.01-60
-																											// 22.293
-			regressionAmt = new BigDecimal(22.293);
-		} else if (price.compareTo(new BigDecimal(60)) > 0 && price.compareTo(new BigDecimal(70)) <= 0) { // 60.01-70
-																											// 23.293
-			regressionAmt = new BigDecimal(23.293);
-		} else if (price.compareTo(new BigDecimal(70)) > 0 && price.compareTo(new BigDecimal(80)) <= 0) { // 70.01-80
-																											// 24.293
-			regressionAmt = new BigDecimal(24.293);
-		} else if (price.compareTo(new BigDecimal(80)) > 0 && price.compareTo(new BigDecimal(90)) <= 0) { // 80.01-90
-																											// 25.293
-			regressionAmt = new BigDecimal(25.293);
-		} else if (price.compareTo(new BigDecimal(90)) > 0 && price.compareTo(new BigDecimal(100)) <= 0) { // 90.01-100
-																											// 26.293
-			regressionAmt = new BigDecimal(26.293);
-		} else if (price.compareTo(new BigDecimal(100)) > 0 && price.compareTo(new BigDecimal(110)) <= 0) { // 100.01-110
-																											// 27.293
-			regressionAmt = new BigDecimal(27.293);
-		} else if (price.compareTo(new BigDecimal(110)) > 0 && price.compareTo(new BigDecimal(120)) <= 0) { // 110.01-120
-																											// 28.293
-			regressionAmt = new BigDecimal(28.293);
-		} else if (price.compareTo(new BigDecimal(120)) > 0 && price.compareTo(new BigDecimal(130)) <= 0) { // 120.01-130
-																											// 29.293
-			regressionAmt = new BigDecimal(29.293);
-		} else if (price.compareTo(new BigDecimal(130)) > 0 && price.compareTo(new BigDecimal(140)) <= 0) { // 130.01-140
-																											// 30.293
-			regressionAmt = new BigDecimal(30.293);
-		} else if (price.compareTo(new BigDecimal(140)) > 0 && price.compareTo(new BigDecimal(150)) <= 0) { // 140.01-150
-																											// 31.293
-			regressionAmt = new BigDecimal(31.293);
-		} else if (price.compareTo(new BigDecimal(150)) > 0 && price.compareTo(new BigDecimal(160)) <= 0) { // 150.01-160
-																											// 32.293
-			regressionAmt = new BigDecimal(32.293);
-		} else if (price.compareTo(new BigDecimal(160)) > 0 && price.compareTo(new BigDecimal(170)) <= 0) { // 160.01-170
-																											// 33.293
-			regressionAmt = new BigDecimal(33.293);
-		} else if (price.compareTo(new BigDecimal(170)) > 0 && price.compareTo(new BigDecimal(180)) <= 0) { // 170.01-180
-																											// 34.293
-			regressionAmt = new BigDecimal(34.293);
-		} else if (price.compareTo(new BigDecimal(180)) > 0 && price.compareTo(new BigDecimal(190)) <= 0) { // 180.01-190
-																											// 35.293
-			regressionAmt = new BigDecimal(35.293);
-		} else if (price.compareTo(new BigDecimal(190)) > 0 && price.compareTo(new BigDecimal(200)) <= 0) { // 190.01-200
-																											// 36.293
-			regressionAmt = new BigDecimal(36.293);
-		} else if (price.compareTo(new BigDecimal(200)) > 0 && price.compareTo(new BigDecimal(210)) <= 0) { // 200.01-210
-																											// 37.293
-			regressionAmt = new BigDecimal(37.293);
-		} else if (price.compareTo(new BigDecimal(210)) > 0 && price.compareTo(new BigDecimal(220)) <= 0) { // 210.01-220
-																											// 38.293
-			regressionAmt = new BigDecimal(38.293);
-		} else if (price.compareTo(new BigDecimal(220)) > 0 && price.compareTo(new BigDecimal(230)) <= 0) { // 220.01-230
-																											// 39.293
-			regressionAmt = new BigDecimal(39.293);
-		} else if (price.compareTo(new BigDecimal(230)) > 0 && price.compareTo(new BigDecimal(240)) <= 0) { // 230.01-240
-																											// 40.293
-			regressionAmt = new BigDecimal(40.293);
-		} else if (price.compareTo(new BigDecimal(240)) > 0 && price.compareTo(new BigDecimal(250)) <= 0) { // 240.01-250
-																											// 41.293
-			regressionAmt = new BigDecimal(41.293);
-		}
+		regressionAmt = calculatePriceVariance(
+		        selling_price,
+		        stdPriceFrom,
+		        stdPriceTo,
+		        priceVariationStep,
+		        priceVariationAmt
+		); 
+				
+				//variance(price.subtract(stdPriceFrom), priceVariationStep, priceVariationAmt);
 
+		regressionAmt = regressionAmt.setScale(0, BigDecimal.ROUND_CEILING);
+		
+		regressionAmt = stdGCPerKG.add(regressionAmt);
+		
 		System.out.println("regressionAmt: " + regressionAmt);
 
 		return regressionAmt;
@@ -6560,18 +6762,60 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 			batchln.setMoveProductType("GC");
 			batchln.setMovementDate(DateTrx);
 			
-			batchln.setGCType("constant3");	
-			batchln.setTotalAmt(constant3);	
-			
+			batchln.setGCType("constant3");
+			batchln.setTotalAmt(constant3);
+
 			if(!batchln.save()) {
 				isCommit = false;
 				System.out.println("GC info not saved batchline");
 				info = info + " GC info not saved batchline ";
 			}
 		}
-				
+
+		//UseRegression - which GC formula produced this closing (1 = regression/cFCR, 0 = standard+variance)
+		if(isCommit) {
+			X_M_BatchLine batchln = new X_M_BatchLine(Env.getCtx(), 0, get_TrxName());
+			batchln.setM_Batch_ID(m_Batch_ID);
+			batchln.setDescription("C_Invoice_ID:" +inv_ID);
+			batchln.setMoveProductType("GC");
+			batchln.setMovementDate(DateTrx);
+
+			batchln.setGCType("UseRegression");
+			batchln.setTotalAmt("Y".equals(useRegression) ? Env.ONE : Env.ZERO);
+
+			if(!batchln.save()) {
+				isCommit = false;
+				System.out.println("GC info not saved batchline");
+				info = info + " GC info not saved batchline ";
+			}
+		}
+
+		//Standard+variance scheme breakdown (only meaningful when UseRegression = 'N')
+		if(isCommit && !"Y".equals(useRegression)) {
+
+			String[] varianceTypes = { "Std GC Per KG", "FCR Variance", "Weight Variance", "Mortality Variance", "Price Variance" };
+			BigDecimal[] varianceAmts = { stdGCPerKG, fcrVarianceAmt, weightVarianceAmt, mortalityVarianceAmt, priceVarianceAmt };
+
+			for (int i = 0; i < varianceTypes.length && isCommit; i++) {
+				X_M_BatchLine batchln = new X_M_BatchLine(Env.getCtx(), 0, get_TrxName());
+				batchln.setM_Batch_ID(m_Batch_ID);
+				batchln.setDescription("C_Invoice_ID:" +inv_ID);
+				batchln.setMoveProductType("GC");
+				batchln.setMovementDate(DateTrx);
+
+				batchln.setGCType(varianceTypes[i]);
+				batchln.setTotalAmt(varianceAmts[i]);
+
+				if(!batchln.save()) {
+					isCommit = false;
+					System.out.println("GC info not saved batchline");
+					info = info + " GC info not saved batchline ";
+				}
+			}
+		}
+
 		//========================================
-		
+
 		return isCommit;
 	}
 
@@ -6694,4 +6938,60 @@ public class WCBFGCClosingv2 extends CBFGCClosing
 		return price;
 	}
 	//end
+	
+	private static BigDecimal calculatePriceVariance(
+	        BigDecimal sellingPrice,
+	        BigDecimal priceFrom,
+	        BigDecimal priceTo,
+	        BigDecimal variationStep,
+	        BigDecimal variationAmt) {
+
+	    if (sellingPrice == null
+	            || priceFrom == null
+	            || priceTo == null
+	            || variationStep == null
+	            || variationAmt == null
+	            || variationStep.compareTo(Env.ZERO) == 0) {
+	        return Env.ZERO;
+	    }
+
+	    BigDecimal delta;
+
+	    if (sellingPrice.compareTo(priceFrom) < 0) {
+	        // Below target range
+	        delta = sellingPrice.subtract(priceFrom);
+
+	    } else if (sellingPrice.compareTo(priceTo) > 0) {
+	        // Above target range
+	        delta = sellingPrice.subtract(priceTo);
+
+	    } else {
+	        // Inside target range
+	        return Env.ZERO;
+	    }
+
+	    return delta
+	            .divide(variationStep, 10, BigDecimal.ROUND_HALF_EVEN)
+	            .multiply(variationAmt)
+	            .setScale(5, BigDecimal.ROUND_HALF_EVEN);
+	}
+	
+	//
+	private BigDecimal getConsideredMortalityPct(BigDecimal mortalityPct, BigDecimal stdMortalityPct) {
+
+		if (mortalityPct == null || stdMortalityPct == null) {
+			return BigDecimal.ZERO;
+		}
+
+		BigDecimal integerPart = mortalityPct.setScale(0, RoundingMode.FLOOR);
+
+		// Below standard: move to the next whole-number point
+		if (mortalityPct.compareTo(stdMortalityPct) < 0) {
+			return integerPart.add(BigDecimal.ONE);
+		}
+
+		// At or above standard: keep the whole-number point
+		return integerPart;
+	}
+	
 }

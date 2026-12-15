@@ -497,7 +497,7 @@ public class X_M_Cost extends PO implements I_M_Cost, I_Persistent
 
 	/** Set Percent.
 		@param Percent Percentage
-	*/
+	 
 	public void setPercent (int Percent)
 	{
 		set_Value (COLUMNNAME_Percent, Integer.valueOf(Percent));
@@ -505,7 +505,7 @@ public class X_M_Cost extends PO implements I_M_Cost, I_Persistent
 
 	/** Get Percent.
 		@return Percentage
-	  */
+	   
 	public int getPercent()
 	{
 		Integer ii = (Integer)get_Value(COLUMNNAME_Percent);
@@ -513,6 +513,9 @@ public class X_M_Cost extends PO implements I_M_Cost, I_Persistent
 			 return 0;
 		return ii.intValue();
 	}
+	*/
+	
+	
 
 	/** Set Processed.
 		@param Processed The document has been processed
@@ -535,4 +538,22 @@ public class X_M_Cost extends PO implements I_M_Cost, I_Persistent
 		}
 		return false;
 	}
+	
+	//from idempiere 7 ayesha
+	
+	public void setPercent (BigDecimal Percent)
+	{
+//		if (Percent == null)
+//			throw new IllegalArgumentException ("Percent is mandatory.");
+		set_Value (COLUMNNAME_Percent, Percent);
+	}
+	
+	public BigDecimal getPercent () 
+	{
+		BigDecimal bd = (BigDecimal)get_Value(COLUMNNAME_Percent);
+		if (bd == null)
+			 return Env.ZERO;
+		return bd;
+	}
+	//
 }

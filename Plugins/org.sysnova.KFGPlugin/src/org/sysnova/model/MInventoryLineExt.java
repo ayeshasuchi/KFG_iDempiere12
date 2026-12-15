@@ -124,15 +124,24 @@ public class MInventoryLineExt extends MInventoryLine {
 	 * @return true/false
 	 */
 	public boolean ifNotPossibleIntUse() {
-		boolean ifNotPossibleIntUse = false;
+		boolean ifNotPossibleIntUse=false;
 //		if(!isAdminKFG() && getQtyInternalUse().signum() <= 0)
 //		{
 //			ifNotPossibleIntUse=true;
 //		}
-		// 27 April 11
-		if (!isPhysicalInventoryAdjustmentRole() && getQtyInternalUse().signum() <= 0) {
-			ifNotPossibleIntUse = true;
+		//27 April 11
+		if(!isPhysicalInventoryAdjustmentRole() && getQtyInternalUse().signum() <= 0)
+		{
+		ifNotPossibleIntUse=true;
 		}
+		//==================by ayesha for cbf avg product 		
+		if( (get_TrxName().contains("WCBFPreBatchClosingAdjustment") 
+				|| get_TrxName().contains("WCBFConvertToKg"))
+				&& getQtyInternalUse().signum() <= 0 ) {
+			ifNotPossibleIntUse=false;
+		}
+		//==================by ayesha for cbf avg product 
+		
 		return ifNotPossibleIntUse;
 	} //
 
@@ -224,19 +233,27 @@ public class MInventoryLineExt extends MInventoryLine {
 
 //kfg-kfi diferent	
 	public boolean isPhysicalInventoryAdjustmentRole() {
-		boolean isPhysicalInventoryAdjustment = false;
-		int AD_Role_ID = Env.getAD_Role_ID(Env.getCtx());
-		MRole mRole = new MRole(Env.getCtx(), AD_Role_ID, get_TrxName());
-		String roleName = mRole.getName();
+		boolean isPhysicalInventoryAdjustment=false;
+		int AD_Role_ID=Env.getAD_Role_ID(getCtx());
+		MRole mRole=new MRole(getCtx(),AD_Role_ID,get_TrxName());
+		String roleName=mRole.getName();
+		String TrxName=get_TrxName();
 		/*
-		 * Blocked for access from different server and different user 20-04-2014-Rifat
+		 * Blocked for access from different server and different user
+		 * 20-04-2014-Rifat
 		 * 
-		 * if(AD_Role_ID == 1000014) {
-		 * System.out.println("Role:Physical Inventory Adjustment");
-		 * isPhysicalInventoryAdjustment=true; }
-		 */
-		if (roleName.startsWith("Physical Inventory Adjustment")) {
-			isPhysicalInventoryAdjustment = true;
+		if(AD_Role_ID == 1000014)
+		{
+			System.out.println("Role:Physical Inventory Adjustment");
+			isPhysicalInventoryAdjustment=true;
+		}
+		*/
+	//	if(roleName.startsWith("Physical Inventory Adjustment") || TrxName.contains("EPDataApproval")) // by ayesha
+		if((roleName != null && roleName.startsWith("Physical Inventory Adjustment"))
+                || TrxName.contains("EPDataApproval")
+                || TrxName.contains("CBFProduction"))
+		{
+			isPhysicalInventoryAdjustment=true;
 		}
 		return isPhysicalInventoryAdjustment;
 	} //

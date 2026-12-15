@@ -415,7 +415,7 @@ public class WApprovalWorkflowRRTA extends LeaveApprovalWorkflow  implements IFo
 		int rec_ID=0;
 		String sql = "select hr_employee_ID from hr_employee where isactive='Y' \n" + 
 						"				and hr_job_id=(select hr_job_id from hr_job where name ='General Manager') \n" + 
-						"				and hr_department_id=(select hr_department_id from hr_department where name ilike '%HRM%'\n" + 
+						"				and hr_department_id=(select hr_department_id from hr_department where name ilike 'HR'\n" + 
 						"				)";
 
         PreparedStatement pstmt = null;
@@ -1622,11 +1622,31 @@ public class WApprovalWorkflowRRTA extends LeaveApprovalWorkflow  implements IFo
 				}
 				
 				//==================
+				/*
 				String sql = " select hr_department_id from hr_department "
 						+ " where hr_department_id in "
 						+ " (select hr_department_id from hr_department where name ilike '%HR%' ) "
 						+ " and hr_department_id = "+fwusr.getHR_Department_ID()
 						+ " ";
+						*/
+				
+				String sql =
+				        " WITH RECURSIVE department_hierarchy AS ( "
+				      + "    SELECT hr_department_id, name, hr_department_parent_id "
+				      + "    FROM hr_department "
+				      + "    WHERE hr_department_id = " + fwusr.getHR_Department_ID()
+				      + " "
+				      + "    UNION ALL "
+				      + " "
+				      + "    SELECT d.hr_department_id, d.name, d.hr_department_parent_id "
+				      + "    FROM hr_department d "
+				      + "    INNER JOIN department_hierarchy dh "
+				      + "        ON d.hr_department_id = dh.hr_department_parent_id "
+				      + ") "
+				      + " SELECT hr_department_id "
+				      + " FROM department_hierarchy "
+				      + " WHERE hr_department_parent_id IS NULL "
+				      + " AND (name ILIKE 'HR' or name ILIKE 'HRM') ";
 
 		        PreparedStatement pstmt = null;
 		        ResultSet rs = null;

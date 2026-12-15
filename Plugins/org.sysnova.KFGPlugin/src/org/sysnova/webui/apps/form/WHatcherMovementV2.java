@@ -70,7 +70,7 @@ import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
- 
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
@@ -79,6 +79,7 @@ import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
+import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 //import org.compiere.grid.ed.VPAttribute1;
 import org.compiere.model.GridField;
@@ -157,7 +158,7 @@ public class WHatcherMovementV2 extends EggMovement2
 	private VerticalBox selectionPanel = new VerticalBox();
 
 	private Label orgLabel = new Label();
-	private WEditor orgField;
+	private WTableDirEditor orgField;
 	private Label locatorLabel = new Label();
 	private Label wareHouseLabel = new Label();
 
@@ -173,7 +174,9 @@ public class WHatcherMovementV2 extends EggMovement2
 	MAttributeInstance mAttributeInstance = null;
 	int M_AttributeSetInstance_ID = 0;
 	/** List of all m_attributesetInsList */
-	 
+	private ArrayList<WPAttributeEditor1> m_attributesetInsList = new ArrayList<WPAttributeEditor1>();
+	WPAttributeEditor1 productAttribute = null;
+
 	GridField m_gridField = null;
 	//////////////////////////////////////////////
 	private int AD_Org_ID = 0;
@@ -293,6 +296,8 @@ public class WHatcherMovementV2 extends EggMovement2
 			}
 			// Center
 			createMainPanel();
+			
+			ZKUpdateUtil.setWidth(orgField.getComponent(), "100%");
 			confirmPanel.addActionListener(Events.ON_CLICK, this);
 		} catch (Exception e) {
 			log.log(Level.SEVERE, "", e);
@@ -788,7 +793,8 @@ public class WHatcherMovementV2 extends EggMovement2
 		m_CrackedQtyList.clear();
 		m_DamagedQtyList.clear();
 		m_AppExpectaionList.clear();
- 		summaryMap.clear();
+		m_attributesetInsList.clear(); // my codde 28 aug aded this line
+		summaryMap.clear();
 
 		productIDList.clear();// 20 June 09
 		attibuteSetInstanceIDList.clear();// 20 June 09
@@ -2174,7 +2180,7 @@ public class WHatcherMovementV2 extends EggMovement2
 				Productionpre.setUsageQuantity(Productionpre.getUsageQuantity().subtract((Production.getMovementQty().
 						add(Production.getCandlingQty()).add(Production.getBurstQty()))));
 				Productionpre.save();
-				DB.executeUpdateEx("DELETE t_productiondata WHERE t_productiondata_ID=" + rs.getInt(1), null);
+				DB.executeUpdateEx("DELETE from t_productiondata WHERE t_productiondata_ID=" + rs.getInt(1), null);
 			}
 		} catch (SQLException e) {
 			log.log(Level.SEVERE, sql.toString(), e);
@@ -2410,6 +2416,14 @@ public class WHatcherMovementV2 extends EggMovement2
 			// Getting data from saveList
 			int C_Charge_ID = getChatgeID();
 			ArrayList unHatchdata = new ArrayList();
+			//ayesha @17Aug2026@ Mail: Hatchery Production Entry Issue (Re: Regarding Hatcher movement data entry approval problem)
+			// Same product+attributeSetInstance can appear in saveList more than once
+			// (one saveList entry per T_ProductionData batch). M_InventoryLine has a
+			// unique constraint on (M_Inventory_ID,M_Locator_ID,M_Product_ID,
+			// M_AttributeSetInstance_ID,C_Charge_ID), so batches sharing the same
+			// product+attribute must be merged into a single line instead of each
+			// creating its own - otherwise the second batch throws a duplicate key error.
+			HashMap<String, MInventoryLineExt> invLineMap = new HashMap<String, MInventoryLineExt>();
 			try {
 				isCommit = true;
 
@@ -2540,23 +2554,31 @@ public class WHatcherMovementV2 extends EggMovement2
 							}
 							if (isCommit == true && QtyInternalUse.compareTo(Env.ZERO) == 1 && mInventory_ID > 0) {
 
-								MInventoryLineExt mInventoryLine = null;
-								mInventoryLine = new MInventoryLineExt(mInventory);
-								mInventoryLine.setM_Inventory_ID(mInventory_ID);
-								mInventoryLine.setInventoryType("C");
-								mInventoryLine.setAD_Org_ID(AD_Org_ID);
-								mInventoryLine.setM_Product_ID(M_Product_ID);
-								mInventoryLine.setM_AttributeSetInstance_ID(M_AttributeSetInstance_ID);
-								mInventoryLine.setQtyInternalUse(QtyInternalUse);
-								mInventoryLine.setLine(LineNo);
-								mInventoryLine.setM_Locator_ID(M_Locator_ID);
-								mInventoryLine.setAD_Org_ID(AD_Org_ID);
-								mInventoryLine.setC_Charge_ID(C_Charge_ID);
-								//
-								String descrip = "";
-								mInventoryLine.setDescription(descrip);
+								// merge by product+attribute so we never insert two lines with the
+								// same (Inventory,Locator,Product,ASI,Charge) key - see note above
+								String invLineKey = M_Product_ID + "-" + M_AttributeSetInstance_ID;
+								MInventoryLineExt mInventoryLine = invLineMap.get(invLineKey);
+								boolean isNewInvLine = (mInventoryLine == null);
+								if (isNewInvLine) {
+									mInventoryLine = new MInventoryLineExt(mInventory);
+									mInventoryLine.setM_Inventory_ID(mInventory_ID);
+									mInventoryLine.setInventoryType("C");
+									mInventoryLine.setAD_Org_ID(AD_Org_ID);
+									mInventoryLine.setM_Product_ID(M_Product_ID);
+									mInventoryLine.setM_AttributeSetInstance_ID(M_AttributeSetInstance_ID);
+									mInventoryLine.setQtyInternalUse(QtyInternalUse);
+									mInventoryLine.setLine(LineNo);
+									mInventoryLine.setM_Locator_ID(M_Locator_ID);
+									mInventoryLine.setAD_Org_ID(AD_Org_ID);
+									mInventoryLine.setC_Charge_ID(C_Charge_ID);
+									//
+									String descrip = "";
+									mInventoryLine.setDescription(descrip);
 
-								mInventoryLine.setProcessed(false);
+									mInventoryLine.setProcessed(false);
+								} else {
+									mInventoryLine.setQtyInternalUse(mInventoryLine.getQtyInternalUse().add(QtyInternalUse));
+								}
 								boolean isSave_mInventoryLine = mInventoryLine.save();
 								if (!isSave_mInventoryLine) {
 									isCommit = false;
@@ -2565,7 +2587,10 @@ public class WHatcherMovementV2 extends EggMovement2
 											+ "The reason May be:" + Msg.translate(ctx, mInventory.getProcessMsg())
 											+ "\n Please Contact System Admin\n";
 								} else {
-									LineNo += 10;
+									if (isNewInvLine) {
+										LineNo += 10;
+										invLineMap.put(invLineKey, mInventoryLine);
+									}
 									Vector<Object> line = new Vector<Object>();
 									line.add(mInventoryLine.get_ID());// mInventoryLine_ID
 									line.add(M_Locator_ID);// eggstore

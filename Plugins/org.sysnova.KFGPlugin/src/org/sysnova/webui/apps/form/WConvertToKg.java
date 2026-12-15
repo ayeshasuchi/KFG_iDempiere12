@@ -83,10 +83,10 @@ import org.compiere.model.MPAttributeLookup;
 import org.compiere.model.MPeriod;
 import org.compiere.model.MProduct;
 import org.compiere.model.MProductCategory;
-import org.compiere.model.MProduction;
-import org.compiere.model.MProductionLine;
+ import org.compiere.model.MProductionLine;
 import org.compiere.model.MProductionPlan;
 import org.compiere.model.MRole;
+import org.sysnova.model.MProductionExt;
 import org.sysnova.model.X_T_ProductionData;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
@@ -1427,7 +1427,7 @@ public class WConvertToKg extends ConvertToKg implements IFormController, EventL
 
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 
-		String sql = " select bom.m_product_id , p.value from M_Product_BOM bom join m_product p "
+		String sql = " select bom.m_product_id , p.value from t_M_Product_BOM bom join m_product p "
 				+ " on(p.m_product_id= bom.m_productbom_id)" + " where bom.m_productbom_id= " + product1.get_ID()
 				+ " and bom.isactive ='Y' " + " and bom.ad_client_id =" + AD_Client_ID + " order by p.value";
 
@@ -1610,7 +1610,7 @@ public class WConvertToKg extends ConvertToKg implements IFormController, EventL
 					// start saving
 					// for all product lines
 					boolean isProductionCreated = false;
-					MProduction mp = null;
+					MProductionExt mp = null;
 					// int M_Production_ID=0;
 					// System.out.println("m_selectionList.size():::"+m_selectionList.size());
 					int productionPlanLine = 0;
@@ -1694,12 +1694,12 @@ public class WConvertToKg extends ConvertToKg implements IFormController, EventL
 								mp = null;
 								int M_Production_ID = 0;
 								if (isProductionOrderCreated.containsKey(DateTrx)) {
-									mp = (MProduction) isProductionOrderCreated.get(DateTrx);
+									mp = (MProductionExt) isProductionOrderCreated.get(DateTrx);
 									M_Production_ID = mp.getM_Production_ID();
 								} else {
 									// save MProduction
 									M_Production_ID = 0;
-									mp = new MProduction(Env.getCtx(), M_Production_ID, get_TrxName());
+									mp = new MProductionExt(Env.getCtx(), M_Production_ID, get_TrxName());
 									String productionName = "Production-" + now;
 									mp.setName(productionName);
 									mp.setMovementDate(DateTrx);
@@ -1829,7 +1829,7 @@ public class WConvertToKg extends ConvertToKg implements IFormController, EventL
 					Iterator it = entries.iterator();
 					while (it.hasNext() && isCommit) {
 						Map.Entry entry = (Map.Entry) it.next();
-						mp = (MProduction) entry.getValue();
+						mp = (MProductionExt) entry.getValue();
 						int M_Production_ID = mp.getM_Production_ID();
 						productionOrderIDList.add("" + M_Production_ID);
 						mp.setDocAction(mp.DOCACTION_Complete);

@@ -33,8 +33,8 @@ public interface I_HR_Attribute
     public static final String Table_Name = "HR_Attribute";
 
     /** AD_Table_ID=53087 */
-    public static final int Table_ID = 53087;
-
+    //public static final int Table_ID = 53087;
+    public static final int Table_ID = MTable.getTable_ID("HR_Attribute");
     KeyNamePair Model = new KeyNamePair(Table_ID, Table_Name);
 
     /** AccessLevel = 3 - Client - Org 

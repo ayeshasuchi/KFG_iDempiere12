@@ -562,5 +562,54 @@ public class X_T_FeedRequest extends PO implements I_T_FeedRequest, I_Persistent
 			return Env.ZERO;
 		return bd;
 	}
+	//
+
+	public void setRequest_Qty(BigDecimal Request_Qty) {
+		set_Value(COLUMNNAME_Request_Qty, Request_Qty);
+	}
+
+	public BigDecimal getRequest_Qty() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_Request_Qty);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+
+	public void setApprovedQty(BigDecimal ApprovedQty) {
+		set_Value(COLUMNNAME_ApprovedQty, ApprovedQty);
+	}
+
+	public BigDecimal getApprovedQty() {
+		BigDecimal bd = (BigDecimal) get_Value(COLUMNNAME_ApprovedQty);
+		if (bd == null)
+			return Env.ZERO;
+		return bd;
+	}
+	
+	//
+	/**
+	 * Set Approved.
+	 * 
+	 * @param IsPlanUpdated Indicates if this document requires approval
+	 */
+	public void setIsPlanUpdated(boolean IsPlanUpdated) {
+		set_Value(COLUMNNAME_IsPlanUpdated, Boolean.valueOf(IsPlanUpdated));
+	}
+
+	/**
+	 * Get Approved.
+	 * 
+	 * @return Indicates if this document requires approval
+	 */
+	public boolean IsPlanUpdated() {
+		Object oo = get_Value(COLUMNNAME_IsPlanUpdated);
+		if (oo != null) {
+			if (oo instanceof Boolean)
+				return ((Boolean) oo).booleanValue();
+			return "Y".equals(oo);
+		}
+		return false;
+	}
+
 
 }

@@ -1977,9 +1977,11 @@ public class MPPOrder extends X_PP_Order implements DocAction
 		if(!isFound) {
 			throw new AdempiereException("Batch Total cost not found. m_costdetail+t_costvariancedetail Total cost Not found . ");
 		}
-		if(cost.compareTo(Env.ZERO)!=0) {
-			if(cost.compareTo(positiveTargete)==1 || cost.compareTo(nagetiveTargete)==-1) {
-				throw new AdempiereException("Work in Progress balance Not Zero. Please check Finish Product Standerd cost sheet for this org. Remaining Balance: "+cost);
+		if (cost.compareTo(Env.ZERO) != 0) {
+			if (cost.compareTo(positiveTargete) == 1 || cost.compareTo(nagetiveTargete) == -1) {
+				throw new AdempiereException(
+						"Work in Progress balance Not Zero. Please check Finish Product: "+ppOrder.getM_Product().getValue()+" Standerd cost sheet for this org. Remaining Balance: "
+								+ cost);
 			}
 		}
 	}

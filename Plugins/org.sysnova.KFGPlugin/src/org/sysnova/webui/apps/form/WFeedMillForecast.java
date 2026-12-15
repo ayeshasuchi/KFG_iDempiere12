@@ -60,11 +60,15 @@ import org.adempiere.webui.panel.StatusBarPanel;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
- import org.compiere.model.GridField;
+import org.sysnova.webui.window.FDialog1;
+import org.sysnova.model.CBFCalculateFeedQty;
+import org.sysnova.model.C_KFG_org_parameters;
+import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.I_AD_Org;
- import org.compiere.model.MAcctSchema;
+import org.sysnova.model.KfgDiscountCalc;
+import org.compiere.model.MAcctSchema;
 import org.compiere.model.MAttributeInstance;
 import org.compiere.model.MAttributeSet;
 import org.compiere.model.MAttributeSetInstance;
@@ -104,7 +108,6 @@ import org.compiere.util.Msg;
 import org.compiere.util.Trx;
 import org.sysnova.webui.factory.CBFSalesOrderForm;
 import org.sysnova.webui.factory.SundrySales;
-import org.sysnova.model.CBFCalculateFeedQty;
 import org.sysnova.model.X_T_FeedMillPlan;
 import org.sysnova.model.X_T_FeedRequest;
 import org.sysnova.model.X_T_ForecastLine_History;
@@ -244,7 +247,12 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 	Row leftBottom_ProductColRow = null;
 
 	int M_Forecast_ID = 0;
-
+	//
+	Label updatedataLbl = new Label("The demand data for this period has been updated. Please click 'Load Change Data' and save the changes.");
+	Button loadchngDataBtn = new Button("Load Change Data");
+	Button reloadBtn = new Button("Reload");
+	boolean isChangeDataLoaded = false;
+	private Groupbox BtnGroupbox1 = new Groupbox();
 	//
 	public WFeedMillForecast() {
 		log.info("");
@@ -410,9 +418,74 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 			
 			if(withoutReceipeMsg.length() > 41) {
 				FDialog.warn(m_WindowNo, withoutReceipeMsg);
-			}			
+			}
 			///
 		}
+
+		updateChangeDataVisibility();
+	}
+
+	/**
+	 * Show the "Load Change Data" button and its header note only when the T_FeedRequest
+	 * approved qty (grouped by period/product/feedmill) no longer matches what's already
+	 * saved in M_ForecastLine (when a forecast exists for the period) or T_FeedMillPlan
+	 * (otherwise) - i.e. there is demand data the user hasn't loaded/saved yet.
+	 */
+	private void updateChangeDataVisibility() {
+		boolean hasUpdatedRequest = hasUnloadedChangedRequest();
+		updatedataLbl.setVisible(hasUpdatedRequest);
+		loadchngDataBtn.setVisible(hasUpdatedRequest);
+	}
+
+	/**
+	 * @return true when a product/feedmill already has a saved M_ForecastLine (when a
+	 * forecast exists for the period) or T_FeedMillPlan (otherwise) row for the period, and
+	 * the T_FeedRequest approved qty (grouped by period/product/feedmill) no longer matches
+	 * it - i.e. there is demand data the user hasn't loaded/saved yet via the "Load Change
+	 * Data" button. Products/feedmills with no plan/forecast row yet (first time, nothing
+	 * saved) are not considered "changed" - there's nothing to reload.
+	 */
+	private boolean hasUnloadedChangedRequest() {
+		if (periodFrom_ID <= 0 || M_Product_Category_ID <= 0) {
+			return false;
+		}
+
+		// Resolve, per product/feedmill, the feedmill-specific 'L' variant product that
+		// save_request() actually saves the plan/forecast line against (same lookup used
+		// there: ref_m_product_id = generic product, product_org_id = this feedmill, value
+		// like '%L'). Falls back to the request's own product when no such variant exists.
+		String reqSql = "select mp.M_Product_ID as plan_product_id, tfr.AD_OrgTo_ID as feedmill_id, "
+				+ "        coalesce(( select p.M_Product_ID from M_Product p "
+				+ "                    where p.Ref_M_Product_ID = mp.M_Product_ID "
+				+ "                      and p.product_org_id = tfr.AD_OrgTo_ID "
+				+ "                      and p.value like '%L' "
+				+ "                    fetch first row only ), mp.M_Product_ID) as resolved_product_id, "
+				+ "        sum(coalesce(tfr.ApprovedQty,0)) as reqQty "
+				+ " from T_FeedRequest tfr "
+				+ " join M_Product mp on (mp.M_Product_ID = tfr.M_Product_ID) "
+				+ " where tfr.AD_OrgTo_ID > 0 "
+				+ " and tfr.C_Period_ID = " + periodFrom_ID
+				+ " and mp.M_Product_Category_ID = " + M_Product_Category_ID
+				+ " group by mp.M_Product_ID, tfr.AD_OrgTo_ID ";
+
+		String sql;
+		if (M_Forecast_ID > 0) {
+			sql = "select 1 from ( " + reqSql + " ) req "
+					+ " left join M_ForecastLine mfl on mfl.AD_Org_ID = req.feedmill_id "
+					+ "   and (mfl.M_Product_ID = req.resolved_product_id or mfl.M_Product_ID = req.plan_product_id )  "
+					+ "   and mfl.C_Period_ID = " + periodFrom_ID
+					+ "   and mfl.M_Forecast_ID = " + M_Forecast_ID
+					+ " where req.reqQty <> coalesce(mfl.Qty,0)/1000 "
+					+ " fetch first row only ";
+		} else {
+			sql = "select 1 from ( " + reqSql + " ) req "
+					+ " join T_FeedMillPlan tfp on tfp.AD_Org_ID = req.feedmill_id "
+					+ "   and tfp.M_Product_ID = req.plan_product_id "
+					+ "   and tfp.C_Period_ID = " + periodFrom_ID
+					+ " where req.reqQty <> coalesce(tfp.ForecastQty,0) "
+					+ " fetch first row only ";
+		}
+		return DB.getSQLValue(null, sql) > 0;
 	}
 
 	String withoutReceipeMsg = "";
@@ -470,7 +543,7 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 						planQty = ePlan.getForecastQty();
 					} else {
 						//
-						sql = " select sum(targetqty) from T_FeedRequest feedr  where feedr.AD_OrgTo_ID = "
+						sql = " select sum(ApprovedQty) from T_FeedRequest feedr  where feedr.AD_OrgTo_ID = "
 								+ feedMill_ID + " and feedr.m_product_ID =" + product_ID + " and  feedr.C_Period_ID = "
 								+ periodFrom_ID + "  ";
 						planQty = DB.getSQLValueBD(null, sql);
@@ -486,7 +559,7 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 					String sql = " select 1 "
 							+ "  from T_FM_ProductBOM tfpb "
 							+ " join T_FM_ProductBOMLine tfpbln on (tfpb.T_FM_ProductBOM_ID = tfpbln.T_FM_ProductBOM_ID )"
-							+ " where tfpb.AD_Org_ID = " + feedMill_ID 
+							+ " where tfpb.isprocessed = 'Y'  " 
 							+ " and tfpb.m_product_ID = (select m_product_id from m_product p "
 											+ " where ref_m_product_id = "+product_ID
 											+" and product_org_id = "+feedMill_ID
@@ -793,7 +866,9 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 			sql = "select mp.m_product_ID from m_product mp  " + " where" + " mp.M_Product_Category_ID = "
 					+ M_Product_Category_ID + " and exists ("
 					+ " select 1 from  T_FeedRequest tfr  where tfr.AD_OrgTo_ID > 0 "
-					+ " and mp.m_product_ID = tfr.m_product_ID " + " ) "
+					+ " and mp.m_product_ID = tfr.m_product_ID  and tfr.C_Period_ID = " +periodFrom_ID+ ""
+							+ " and coalesce(ApprovedQty,0::numeric) > 0 "
+							+ " ) "
 					// + " fetch first 50 row only "
 					+ " order by mp.value ";
 			;
@@ -958,8 +1033,20 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 
 		}
 
-		row1.appendCellChild(new Label(), 3);
+		reloadBtn.setName("btnReload");
+		reloadBtn.addActionListener(this);
+		reloadBtn.setStyle("background: #B0E0E6; font-weight: bold; color: blue;");
+		row1.appendCellChild(reloadBtn, 3);
+		//
+		row1 = rows.newRow();
+		row1.setStyle("background-color: #d9d3ea");
+		//
 
+		row1.appendCellChild(new Label(), 3);
+		row1.appendCellChild(updatedataLbl,8);
+		updatedataLbl.setStyle("font-weight:bold; color: red;");
+		row1.appendCellChild(new Label(), 3);
+		
 		// Date
 		Grid parameterLayout2 = new Grid();
 		parameterLayout2.setHeight("100%");
@@ -1069,7 +1156,7 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 		form.appendChild(grpSelectionPanel);
 		form.appendChild(grpProductPanel);
 		//
-		form.appendChild(leftBottom_grpProductPanel);
+		//form.appendChild(leftBottom_grpProductPanel);
 		form.appendChild(confirmPanel);
 		form.setBorder("normal");
 
@@ -1079,12 +1166,20 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 		leftBottom_grpProductPanel
 				.setStyle("height: 10%; width:45%; top:90%; left:0%;  position:absolute;overflow:auto; ");
 
-		BtnGroupbox.setStyle("width:10%;position:absolute; left:2%; top:90%; overflow:auto;border: none");
+		BtnGroupbox.setStyle("width:10%;position:absolute;  top:90%; overflow:auto;border: none");
 		form.appendChild(BtnGroupbox);
 		BtnGroupbox.appendChild(addbtn);
 		addbtn.addActionListener(this);
-		addbtn.setStyle("background: #B0E0E6; font-weight: bold; color: blue;");
+		addbtn.setStyle("background: #B0E0E6; font-weight: bold; color: blue; left: 1%; width: 10%;");
 		ZKUpdateUtil.setWidth(addbtn, "100%");
+		//
+		BtnGroupbox1.setStyle("width:10%;position:absolute; left:12%; top:90%; overflow:auto;border: none");
+		form.appendChild(BtnGroupbox1);
+		BtnGroupbox1.appendChild(loadchngDataBtn);
+		loadchngDataBtn.addActionListener(this);
+		loadchngDataBtn.setStyle("background: #B0E0E6; font-weight: bold; color: red;  left: 20%; width: 10%;");
+		ZKUpdateUtil.setWidth(loadchngDataBtn, "100%");
+		
 		//
 		confirmPanel.setEnabled("Ok", true);
 	} // createMainPanel
@@ -1156,6 +1251,62 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 			} else if (btnName != null && btnName.equals("btnSave")) {
 				isCheck_Save();
 			} else if (source == addbtn) {
+				
+				//add warning
+				if(M_Forecast_ID < 0) {
+					int cnt =0;
+					String catgName = "";
+					String sql = " SELECT DISTINCT\n"
+							+ "       pc.M_Product_Category_ID,\n"
+							+ "       pc.Name\n"
+							+ " FROM T_FeedRequest r\n"
+							+ " INNER JOIN M_Product p\n"
+							+ "    ON p.M_Product_ID = r.M_Product_ID\n"
+							+ " INNER JOIN M_Product_Category pc\n"
+							+ "    ON pc.M_Product_Category_ID = p.M_Product_Category_ID\n"
+							+ " WHERE r.C_Period_ID = "+periodFrom_ID+""
+									+ " and coalesce(ApprovedQty,0) > 0 "
+									+ " \n"
+							+ " AND NOT EXISTS (\n"
+							+ "    SELECT 1\n"
+							+ "    FROM T_FeedMillPlan fp\n"
+							+ "    INNER JOIN M_Product p2\n"
+							+ "        ON p2.M_Product_ID = fp.M_Product_ID\n"
+							+ "    WHERE fp.C_Period_ID = r.C_Period_ID\n"
+							+ "      AND p2.M_Product_Category_ID = p.M_Product_Category_ID\n"
+							+ " )";
+					 
+					//
+					PreparedStatement pstmt = null;
+					ResultSet rs = null;
+					try {
+						pstmt = DB.prepareStatement(sql, get_TrxName());
+						rs = pstmt.executeQuery();
+						while (rs.next()) {
+							cnt++;
+							if(catgName.length() > 1) {
+								catgName = catgName+"\n<b>"+cnt+". "+rs.getString(2)+"<b>";
+							}else {
+								catgName = "<font color='red'><b>Some Categories Not Saved/Reviewed :</b></font><br><br><b>"+cnt+". "+rs.getString(2)+"<b>";
+							}
+						}
+					} // try
+					catch (SQLException ex) {
+						throw new DBException(ex);
+					} finally {
+						DB.close(rs, pstmt);
+						rs = null;
+						pstmt = null;
+					}
+					
+					if(catgName.length() > 80) {
+						FDialog.error(m_WindowNo, form, "Error", catgName);
+						return;
+					}
+
+					//
+				}
+				//
 				WFeedMillPlanView ss = new WFeedMillPlanView(m_WindowNo, periodFrom_ID, feedMillList, M_Forecast_ID);
 				ss.addEventListener(DialogEvents.ON_WINDOW_CLOSE, new EventListener<Event>() {
 					@Override
@@ -1181,6 +1332,13 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 						}
 					}
 				});
+			}else if(source == loadchngDataBtn) {
+
+				isChangeDataLoaded = true;
+				addUserEntryApprovedData();
+			}else if(source == reloadBtn) {
+
+				addProductData();
 			}
 		} else if (vector_cbf_qtyList.contains(source)) {
 			//
@@ -1226,6 +1384,317 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 
 		}
 	} // actionPerformed
+
+	private void addUserEntryApprovedData() {
+		String productName = "";
+		MProduct product1 = null;
+		int M_Product_ID = 0;
+		BigDecimal requestQty = Env.ZERO;
+		BigDecimal old_requestQty = Env.ZERO;
+ 
+		int T_FeedRequest_ID = 0;
+		int M_ForecastLine_ID = 0;
+		boolean isAtLeastOneSelected = false;
+		boolean isQtyAtLeastOneSelected = false;
+		int new_attr_ID = 0;
+		BigDecimal reqQty = Env.ZERO;
+		//existing in forecast
+		for (int i = 0; i < m_selectionProductList.size(); i++) {
+				//
+ 				//
+				M_Product_ID = 0;
+				product1 = null;
+				requestQty = Env.ZERO;
+				old_requestQty = Env.ZERO;
+				//
+				M_Product_ID = (Integer) ProductDataList.get(i);
+				product1 = new MProduct(Env.getCtx(), M_Product_ID, null);			 
+				//
+				ArrayList qtyListByProduct = (ArrayList) ProductQtyList.get(M_Product_ID);
+				for (int j = 0; j < qtyListByProduct.size(); j++) {
+					Vector qtyListByProductln = (Vector) qtyListByProduct.get(j);
+					T_FeedRequest_ID = (Integer) qtyListByProductln.get(0);
+					Textbox qtyField = (Textbox) qtyListByProductln.get(1);
+
+					Textbox old_qtyField = (Textbox) qtyListByProductln.get(3);
+					
+					Vector pline = (Vector) feedMillList.get(j);
+					int feedMill_ID = (Integer) pline.get(0);
+					
+					int reqProduct_ID = product1.get_ValueAsInt("Ref_M_Product_ID") > 0
+							? product1.get_ValueAsInt("Ref_M_Product_ID") : product1.get_ID();
+					
+					int reqProductOrg_ID = product1.get_ValueAsInt("Product_Org_ID") > 0
+							? product1.get_ValueAsInt("Product_Org_ID") : 0;
+					
+					if(reqProductOrg_ID != feedMill_ID)
+						continue;
+					
+					if(product1.getValue().equals("TH1060L")  & feedMill_ID == 1000028 ) {
+						//System.out.println("1060");
+					}
+
+					// Sum ApprovedQty across all FeedReqType rows for this product/feedmill/period
+					// (not just the one flagged IsPlanUpdated='Y') - a single type being marked
+					// updated means the whole product/feedmill total needs reloading.
+					String sql = " select sum(ApprovedQty) from T_FeedRequest feedr  where feedr.AD_OrgTo_ID = "
+							+ feedMill_ID + " and feedr.m_product_ID =" + reqProduct_ID + " and  feedr.C_Period_ID = "
+							+ periodFrom_ID
+							+ " and exists ( select 1 from T_FeedRequest feedr2 "
+							+ "   where feedr2.AD_OrgTo_ID = feedr.AD_OrgTo_ID "
+							+ "   and feedr2.m_product_ID = feedr.m_product_ID "
+							+ "   and feedr2.C_Period_ID = feedr.C_Period_ID "
+							+ "   and feedr2.IsPlanUpdated ='Y' ) "
+							+ "   ";
+					reqQty = DB.getSQLValueBD(null, sql);
+
+					if(reqQty != null ) {
+						qtyField.setValue(""+reqQty);
+						qtyField.setStyle("font-weight:bold; text-align:right;background-color:#EDF4F2;color: red;");
+					}else {
+						sql = " select sum(ApprovedQty) from T_FeedRequest feedr  where feedr.AD_OrgTo_ID = "
+								+ feedMill_ID + " and feedr.m_product_ID =" + reqProduct_ID + " and  feedr.C_Period_ID = "
+								+ periodFrom_ID
+ 								+ "   ";
+						reqQty = DB.getSQLValueBD(null, sql);
+
+						if(reqQty != null ) {
+							qtyField.setValue(""+reqQty);
+							qtyField.setStyle("font-weight:bold; text-align:right;background-color:#EDF4F2;color: blue;");
+						}
+					}
+				}
+				//			
+		}	
+		//new - append products that now have an approved request but weren't in the originally loaded list
+		addNewlyApprovedProducts();
+		//
+	}
+
+	/**
+	 * Products that now have an approved T_FeedRequest for the current period/category but
+	 * weren't part of ProductDataList when the screen was first loaded (e.g. requested later)
+	 * are appended as new rows here, without touching qty already entered on existing rows.
+	 */
+	private void addNewlyApprovedProducts() {
+		StringBuilder existingIds = new StringBuilder("0");
+		for (int i = 0; i < ProductDataList.size(); i++) {
+			Integer existingProductId = (Integer) ProductDataList.get(i);
+			existingIds.append(",").append(existingProductId);
+
+			// if an existing row already sources its qty from this Ref_M_Product_ID, it's
+			// already represented on screen - don't load it again as a separate new row
+			MProduct existingMp = new MProduct(Env.getCtx(), existingProductId, null);
+			int refProductId = existingMp.get_ValueAsInt("Ref_M_Product_ID");
+			if (refProductId > 0) {
+				existingIds.append(",").append(refProductId);
+			}
+		}
+
+		String sql = "select mp.m_product_ID from m_product mp  " + " where" + " mp.M_Product_Category_ID = "
+				+ M_Product_Category_ID + " and mp.m_product_ID not in (" + existingIds + ")"
+				+ " and exists ("
+				+ " select 1 from  T_FeedRequest tfr  where tfr.AD_OrgTo_ID > 0 "
+				+ " and mp.m_product_ID = tfr.m_product_ID  and tfr.C_Period_ID = " + periodFrom_ID + ""
+						+ " and coalesce(ApprovedQty,0::numeric) > 0 "
+						+ " ) "
+				+ " order by mp.value ";
+
+		ArrayList<Integer> newProductList = new ArrayList<Integer>();
+		PreparedStatement pstmt = null;
+		ResultSet rs = null;
+		try {
+			pstmt = DB.prepareStatement(sql, get_TrxName());
+			rs = pstmt.executeQuery();
+			while (rs.next()) {
+				newProductList.add(rs.getInt(1));
+			}
+		} catch (SQLException ex) {
+			throw new DBException(ex);
+		} finally {
+			DB.close(rs, pstmt);
+			rs = null;
+			pstmt = null;
+		}
+
+		for (Integer product_ID : newProductList) {
+			MProduct mp = new MProduct(Env.getCtx(), product_ID, null);
+
+			ArrayList qtyListByProduct = new ArrayList();
+			for (int j = 0; j < feedMillList.size(); j++) {
+				Vector line = (Vector) feedMillList.get(j);
+				int feedMill_ID = (Integer) line.get(0);
+
+				Textbox current_qtyField = new Textbox();
+
+				String qtySql = " select sum(ApprovedQty) from T_FeedRequest feedr  where feedr.AD_OrgTo_ID = "
+						+ feedMill_ID + " and feedr.m_product_ID =" + product_ID + " and  feedr.C_Period_ID = "
+						+ periodFrom_ID + "  ";
+				BigDecimal planQty = DB.getSQLValueBD(null, qtySql);
+				if (planQty == null) {
+					planQty = Env.ZERO;
+				}
+
+				if (planQty.signum() != 0 && !mp.getValue().endsWith("L")) {
+					String recipeSql = " select 1 "
+							+ "  from T_FM_ProductBOM tfpb "
+							+ " join T_FM_ProductBOMLine tfpbln on (tfpb.T_FM_ProductBOM_ID = tfpbln.T_FM_ProductBOM_ID )"
+							+ " where tfpb.isprocessed = 'Y'  "
+							+ " and tfpb.m_product_ID = (select m_product_id from m_product p "
+											+ " where ref_m_product_id = " + product_ID
+											+" and product_org_id = " + feedMill_ID
+											+" and p.value like '%L' fetch first row only )"
+									+ "  order by validfrom desc "
+									+ " fetch first row only  "
+									+ "  ";
+					int recepe_ID = DB.getSQLValue(null, recipeSql);
+					if (recepe_ID <= 0) {
+						MOrg feedmillorg = new MOrg(Env.getCtx(), feedMill_ID, null);
+						if (withoutReceipeMsg.length() > 1) {
+							withoutReceipeMsg = withoutReceipeMsg + "\nProduct: " + mp.getValue() + ", FeedMill: " + feedmillorg.getName();
+						} else {
+							withoutReceipeMsg = "<font color=red> Receipe Missing:</font>\n\nProduct: " + mp.getValue() + ", FeedMill: " + feedmillorg.getName();
+						}
+					}
+				}
+
+				Textbox qtyField = new Textbox();
+				qtyField.setValue("" + planQty);
+
+				Vector qtyListByProduct_v = new Vector();
+				qtyListByProduct_v.add(0); // T_FeedMillPlan_ID // 0
+				qtyListByProduct_v.add(qtyField); // 1
+				qtyListByProduct_v.add(""); // 2
+				qtyListByProduct_v.add(current_qtyField); // 3
+				qtyListByProduct_v.add(0); // M_ForecastLine_ID // 4
+				qtyListByProduct.add(qtyListByProduct_v);
+			}
+
+			ProductQtyList.put(product_ID, qtyListByProduct);
+			ProductDataList.add(product_ID);
+			displayProductRow(ProductDataList.size() - 1, product_ID);
+		}
+
+		if (withoutReceipeMsg.length() > 41) {
+			FDialog.warn(m_WindowNo, withoutReceipeMsg);
+		}
+	}
+
+	private void getProductDataOnlyApprovedFromUserReqList() {
+		ProductDataList.clear();
+		//
+		String sql = "";
+
+		 
+		sql = "select mp.m_product_ID from m_product mp  " + " where" + " mp.M_Product_Category_ID = "
+				+ M_Product_Category_ID + " and exists ("
+				+ " select 1 from  T_FeedRequest tfr  where tfr.AD_OrgTo_ID > 0 "
+				+ " and mp.m_product_ID = tfr.m_product_ID  and tfr.C_Period_ID = " +periodFrom_ID+ ""
+						+ " and coalesce(ApprovedQty,0::numeric) > 0 "
+						+ " ) "
+				// + " fetch first 50 row only "
+				+ " order by mp.value ";
+		;
+		 
+
+		PreparedStatement pstmt = null;
+		ResultSet rs = null;
+		try {
+			pstmt = DB.prepareStatement(sql, get_TrxName());
+			rs = pstmt.executeQuery();
+			while (rs.next()) {
+				ProductDataList.add(rs.getInt(1));
+			}
+		} // try
+		catch (SQLException ex) {
+			throw new DBException(ex);
+		} finally {
+			DB.close(rs, pstmt);
+			rs = null;
+			pstmt = null;
+		}
+		//
+	}
+
+	private void makeProductQtyOnlyApprovedFromUserReqList() {
+
+		ProductQtyList.clear();
+		withoutReceipeMsg = "";
+		//
+		int T_FeedMillPlan_ID = 0;
+		int M_ForecastLine_ID = 0;
+		BigDecimal planQty = Env.ZERO;
+		for (int i = 0; i < ProductDataList.size(); i++) {
+			Integer product_ID = (Integer) ProductDataList.get(i);
+			MProduct mp = new MProduct(Env.getCtx(), product_ID, null);			
+			//
+			ArrayList qtyListByProduct = new ArrayList();
+			planQty = Env.ZERO;
+			//
+			for (int j = 0; j < feedMillList.size(); j++) {
+				//
+				T_FeedMillPlan_ID = 0;
+				M_ForecastLine_ID = 0;
+				//
+				Vector line = (Vector) feedMillList.get(j);
+				int feedMill_ID = (Integer) line.get(0);
+							
+				//
+				planQty = Env.ZERO;
+				//
+				Textbox current_qtyField = new Textbox();
+ 				//
+				String sql = " select sum(ApprovedQty) from T_FeedRequest feedr  where feedr.AD_OrgTo_ID = "
+						+ feedMill_ID + " and feedr.m_product_ID =" + product_ID + " and  feedr.C_Period_ID = "
+						+ periodFrom_ID + "  ";
+				planQty = DB.getSQLValueBD(null, sql);
+
+				if (planQty == null) {
+					planQty = Env.ZERO;
+				}
+				
+				if(planQty.signum() != 0 && !mp.getValue().endsWith("L") ) {
+					//check receipe
+					sql = " select 1 "
+							+ "  from T_FM_ProductBOM tfpb "
+							+ " join T_FM_ProductBOMLine tfpbln on (tfpb.T_FM_ProductBOM_ID = tfpbln.T_FM_ProductBOM_ID )"
+							+ " where tfpb.isprocessed = 'Y'  " 
+							+ " and tfpb.m_product_ID = (select m_product_id from m_product p "
+											+ " where ref_m_product_id = "+product_ID
+											+" and product_org_id = "+feedMill_ID
+											+" and p.value like '%L' fetch first row only )" 
+									+ "  order by validfrom desc "
+									+ " fetch first row only  "
+									+ "  ";
+					int recepe_ID  = DB.getSQLValue(null, sql);
+					if(recepe_ID <= 0) {
+						MOrg feedmillorg = new MOrg(Env.getCtx(), feedMill_ID, null);
+						if(withoutReceipeMsg.length() > 1) {
+							withoutReceipeMsg = withoutReceipeMsg+"\nProduct: "+mp.getValue()+", FeedMill: "+feedmillorg.getName();
+						}else {
+							withoutReceipeMsg = "<font color=red> Receipe Missing:</font>\n\nProduct: "+mp.getValue()+", FeedMill: "+feedmillorg.getName();
+						}
+					}
+				}
+
+				Textbox qtyField = new Textbox(); // calculator take more space
+				qtyField.setValue("" + planQty);
+
+				//
+				Vector qtyListByProduct_v = new Vector();
+				qtyListByProduct_v.add(T_FeedMillPlan_ID); // pick existing ID //0
+				qtyListByProduct_v.add(qtyField); // 1
+				qtyListByProduct_v.add(""); // 2
+				qtyListByProduct_v.add(current_qtyField); // 3
+				qtyListByProduct_v.add(M_ForecastLine_ID); // 4
+				qtyListByProduct.add(qtyListByProduct_v);
+				//
+			}
+			//
+			ProductQtyList.put(product_ID, qtyListByProduct);
+		}
+		//
+	}
 
 	private void clearViewPanel() {
 
@@ -1289,6 +1758,13 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 			if (isPeriodOpen != null && !isPeriodOpen.equals("")) {
 				isPeriodOpen = "Period is not opened yet,Can not continue. <br>" + isPeriodOpen;
 				FDialog.error(m_WindowNo, form, "Error", isPeriodOpen);
+				isEntered = false;// 29 July 09
+				return;
+			}
+
+			if (!isChangeDataLoaded && hasUnloadedChangedRequest()) {
+				FDialog.error(m_WindowNo, form, "Error",
+						"Demand data has changed. Please click 'Load Change Data' before saving.");
 				isEntered = false;// 29 July 09
 				return;
 			}
@@ -1389,7 +1865,7 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 							String sql = " select 1 "
 									+ "  from T_FM_ProductBOM tfpb "
 									+ " join T_FM_ProductBOMLine tfpbln on (tfpb.T_FM_ProductBOM_ID = tfpbln.T_FM_ProductBOM_ID )"
-									+ " where tfpb.AD_Org_ID = " + feedMill_ID 
+									+ " where tfpb.isprocessed = 'Y'  "  
 									+ " and tfpb.m_product_ID = (select m_product_id from m_product p "
 													+ " where ref_m_product_id = "+M_Product_ID
 													+" and product_org_id = "+feedMill_ID
@@ -1479,6 +1955,19 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 	}
 
 	private void addProductData() {
+		
+		// exists in forecast table
+		M_Forecast_ID = 0;
+
+		if (periodFrom_ID > 0) {
+			MPeriod pr = new MPeriod(Env.getCtx(), periodFrom_ID, null);
+			//
+			String sql = "select mf.M_Forecast_ID from M_Forecastline mf" + "  where mf.C_Period_ID = "
+					+ periodFrom_ID + " fetch first row only ";
+			M_Forecast_ID = DB.getSQLValue(null, sql);
+		}
+		//
+					
 		addProductPanel();
 	}
 
@@ -1722,6 +2211,14 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 						givenMovementList_msg = givenMovementList_msg + "<td BGCOLOR='#66FFCC'><font size=-2>"
 								+ requestQty + "</font></td>";
 						
+						
+						if(requestQty.signum() < 0) {
+							FDialog.error(m_WindowNo, form, "Error",
+									"Qty should not be negative for Product: " + product1.getValue());
+							isEntered = false;// 29 July 09
+							return;
+						}
+						
 						if(requestQty.signum() != 0) {
 							//check receipe
 							
@@ -1731,7 +2228,7 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 							String sql = " select 1 "
 									+ "  from T_FM_ProductBOM tfpb "
 									+ " join T_FM_ProductBOMLine tfpbln on (tfpb.T_FM_ProductBOM_ID = tfpbln.T_FM_ProductBOM_ID )"
-									+ " where tfpb.AD_Org_ID = " + feedMill_ID 
+									+ " where tfpb.isprocessed = 'Y'  "  
 									+ " and tfpb.m_product_ID = (select m_product_id from m_product p "
 													+ " where ref_m_product_id = "+M_Product_ID
 													+" and product_org_id = "+feedMill_ID
@@ -2019,10 +2516,13 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 				//
 
 				int M_Product_ID = 0;
+				int forecast_M_Product_ID = 0;
+				int feddMillPlan_M_Product_ID = 0;
 				BigDecimal planQty = Env.ZERO;
 				BigDecimal cbf_birdQty = Env.ZERO;
 				int T_FeedMillPlan_ID = 0;
 				MProduct product1 = null;
+				MProduct forecastproduct1 = null;
 				String name = "";
 				int M_ForecastLine_ID = 0;
 				// Description
@@ -2035,6 +2535,9 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 					if (isSelectionSelected(m_selectionProductList.get(i))) {
 						//
 						M_Product_ID = 0;
+						forecast_M_Product_ID = 0;
+						 feddMillPlan_M_Product_ID = 0;
+						forecastproduct1 = null;
 						planQty = Env.ZERO;
 						old_requestQty = Env.ZERO;
 						name = "";
@@ -2072,24 +2575,78 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 
 								if (planQty.compareTo(Env.ZERO) <= 0)
 									continue;
+								
+								if(product1.getValue().endsWith("L") ) { //L product
+									forecast_M_Product_ID = M_Product_ID;
+									forecastproduct1 = new MProduct(Env.getCtx(), forecast_M_Product_ID, null);
+									feddMillPlan_M_Product_ID = forecastproduct1.get_ValueAsInt("Ref_M_Product_ID");
+								}
+								
+								product1 = new MProduct(Env.getCtx(), M_Product_ID, null);
 
-								//
-								if (M_Forecast_ID > 0 && M_ForecastLine_ID <= 0) {
+								if(isChangeDataLoaded) {
+																		
+									if(!product1.getValue().endsWith("L") && M_Forecast_ID > 0  ) { //picking L product 
+										String sql = "select m_product_id from m_product p "
+												+ " where ref_m_product_id = "+M_Product_ID
+												+" and product_org_id = "+feedMill_ID
+												+" and p.value like '%L' "
+												+ " and (p.name not like 'TF %' and p.value not like '%-%')  " //trial field 
+												+ " ";
+										int rec_ID = DB.getSQLValue(null, sql);
+										if(rec_ID > 0) {
+											forecast_M_Product_ID = rec_ID;
+										}	
+									}
+									
+									if(forecast_M_Product_ID > 0 ) {
+										forecastproduct1 = new MProduct(Env.getCtx(), forecast_M_Product_ID, null);
+										feddMillPlan_M_Product_ID = forecastproduct1.get_ValueAsInt("Ref_M_Product_ID");
+									}
+									
+									
+									String sql = "select M_ForecastLine_ID from M_ForecastLine mfl "
+											+ " where M_Product_ID = "+M_Product_ID
+											+" and AD_Org_ID = "+feedMill_ID
+											+" and C_Period_ID = "+periodFrom_ID
+											+ " and M_Forecast_ID =  "+M_Forecast_ID
+											+ " ";
+									M_ForecastLine_ID = DB.getSQLValue(null, sql);
 									
 									//
-									String sql = "select m_product_id from m_product p "
-											+ " where ref_m_product_id = "+M_Product_ID
-											+" and product_org_id = "+feedMill_ID
-											+" and p.value like '%L' ";
-									int rec_ID = DB.getSQLValue(null, sql);
-									if(rec_ID > 0) {
-										M_Product_ID = rec_ID;
-									}									
+									
+									if(forecast_M_Product_ID > 0 ) {
+										sql = "select T_FeedMillPlan_ID from T_FeedMillPlan tfl "
+												+ " where M_Product_ID = "+forecastproduct1.get_ValueAsInt("Ref_M_Product_ID")
+												+" and AD_Org_ID = "+feedMill_ID
+												+" and C_Period_ID = "+periodFrom_ID
+	 											+ " ";
+										T_FeedMillPlan_ID = DB.getSQLValue(null, sql);	
+									}else {
+										sql = "select T_FeedMillPlan_ID from T_FeedMillPlan tfl "
+												+ " where M_Product_ID = "+M_Product_ID
+												+" and AD_Org_ID = "+feedMill_ID
+												+" and C_Period_ID = "+periodFrom_ID
+	 											+ " ";
+										T_FeedMillPlan_ID = DB.getSQLValue(null, sql);	
+									}
+									//
+									
+								}
+								
+								//
+								if(feddMillPlan_M_Product_ID <= 0) {
+									feddMillPlan_M_Product_ID =M_Product_ID;
+								}
+								
+								if (M_Forecast_ID > 0 && M_ForecastLine_ID <= 0) {
+									
+																	
 									//
 									MForecastLine forecastLine = new MForecastLine(Env.getCtx(), 0, get_TrxName());
 									forecastLine.setM_Forecast_ID(M_Forecast_ID);
 									forecastLine.setAD_Org_ID(feedMill_ID);
-									forecastLine.setM_Product_ID(M_Product_ID);
+									forecastLine.setM_Product_ID(forecast_M_Product_ID);
 									forecastLine.setM_Warehouse_ID(M_Warehouse_ID);
 									forecastLine.setC_Period_ID(periodFrom_ID);
 									forecastLine.setDatePromised(pr.getEndDate());
@@ -2100,10 +2657,31 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 										isSave = false;
 										info = info + "<font color=red>Error : Forecast Line not saved for product "
 												+ pr.getName() + ".</font>";
+									}else {
+										
+										name = "Plan Entry; Period:" + pr.getName() + ";Product:" + product1.getValue();
+										X_T_FeedMillPlan planRec = new X_T_FeedMillPlan(Env.getCtx(), T_FeedMillPlan_ID,
+												get_TrxName());
+										planRec.setAD_Org_ID(feedMill_ID);
+										planRec.setC_Period_ID(periodFrom_ID);
+										planRec.setM_Product_ID(feddMillPlan_M_Product_ID);
+										planRec.setForecastQty(planQty);
+										planRec.setName(name);
+										planRec.setDescription(description);
+ 										//
+										if (!planRec.save()) {
+											isSave = false;
+											info = info + "<font color=red>Error : Record not saved for Product "
+													+ product1.getValue() + ".</font>";
+										}																				
 									}
 								} else if (M_ForecastLine_ID > 0) {
 									MForecastLine planRec = new MForecastLine(Env.getCtx(), M_ForecastLine_ID,
 											get_TrxName());
+									
+									if(isChangeDataLoaded) {
+										old_requestQty = planRec.getQty().divide(new BigDecimal(1000),6,BigDecimal.ROUND_HALF_EVEN);
+									}
 									if (old_requestQty.compareTo(planQty) != 0) {
 										// update and save in log
 										planRec.setQty( planQty.multiply(new BigDecimal(1000)) );
@@ -2130,15 +2708,38 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 														+ product1.getValue() + ".</font>";
 											}
 										}
+										
+										
 										//
 									}
+									
+									
+									{
+										
+										name = "Plan Entry; Period:" + pr.getName() + ";Product:" + product1.getValue();
+										X_T_FeedMillPlan planRec1 = new X_T_FeedMillPlan(Env.getCtx(), T_FeedMillPlan_ID,
+												get_TrxName());
+										planRec1.setAD_Org_ID(feedMill_ID);
+										planRec1.setC_Period_ID(periodFrom_ID);
+										planRec1.setM_Product_ID(feddMillPlan_M_Product_ID);
+										planRec1.setForecastQty(planQty);
+										planRec1.setName(name);
+										planRec1.setDescription(description);
+ 										//
+										if (!planRec1.save()) {
+											isSave = false;
+											info = info + "<font color=red>Error : Record not saved for Product "
+													+ product1.getValue() + ".</font>";
+										}																				
+									}
+									
 								} else {
 									name = "Plan Entry; Period:" + pr.getName() + ";Product:" + product1.getValue();
 									X_T_FeedMillPlan planRec = new X_T_FeedMillPlan(Env.getCtx(), T_FeedMillPlan_ID,
 											get_TrxName());
 									planRec.setAD_Org_ID(feedMill_ID);
 									planRec.setC_Period_ID(periodFrom_ID);
-									planRec.setM_Product_ID(M_Product_ID);
+									planRec.setM_Product_ID(feddMillPlan_M_Product_ID);
 									planRec.setForecastQty(planQty);
 									planRec.setName(name);
 									planRec.setDescription(description);
@@ -2149,17 +2750,57 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 												+ product1.getValue() + ".</font>";
 									}
 								}
+								
+								//
+								
+								//update user request data  IsPlanUpdated ='N'
+								if(isChangeDataLoaded) {
+									// M_Product_ID may already have been swapped above for the feed mill's
+									// 'L' variant - T_FeedRequest keys off the ref product, same as
+									// addUserEntryApprovedData(), so resolve back through Ref_M_Product_ID
+									MProduct planProduct = new MProduct(Env.getCtx(), M_Product_ID, get_TrxName());
+									int reqProduct_ID = planProduct.get_ValueAsInt("Ref_M_Product_ID");
+									if (reqProduct_ID <= 0) {
+										reqProduct_ID = M_Product_ID;
+									}
+
+									String chk_sql = "select IsPlanUpdated from T_FeedRequest where AD_OrgTo_ID = "
+											+ feedMill_ID + "   and   C_Period_ID =  "  + periodFrom_ID
+											+" and M_Product_ID = "+reqProduct_ID
+											+ " and IsPlanUpdated = 'Y' "
+											+ " fetch first row only ";
+									String isPlanUpdated = DB.getSQLValueString(get_TrxName(), chk_sql);
+
+									if ("Y".equals(isPlanUpdated)) {
+										String o_sql= "Update T_FeedRequest set \n" +
+												" IsPlanUpdated = 'N' where AD_OrgTo_ID = "
+												+ feedMill_ID + "   and   C_Period_ID =  "  + periodFrom_ID
+												+" and M_Product_ID = "+reqProduct_ID
+												;
+
+										int no = DB.executeUpdate(o_sql.toString(), get_TrxName());
+
+										if(no<=0){
+											isSave = false;
+											info=info+" T_FeedRequest not updated .";
+										}
+									}
+								}
+								//
 
 							}
 						}
 					}
 				}
+				
+				
 
 				//
 				if (isSave != false) {
 					trx.commit();
 					FDialog.info(m_WindowNo, form, "Message", "Saved Successfully");
 					addProductPanel();
+					isChangeDataLoaded = false;
 				} else {
 					try {
 						trx.rollback();
@@ -2238,6 +2879,7 @@ public class WFeedMillForecast extends CBFSalesOrderForm
 					info = "Saved Successfully";
 					// FDialog.error(m_WindowNo, form, "Message", "Saved Successfully");
 					// addProductPanel();
+					isChangeDataLoaded = false;
 				} else {
 					try {
 						trx.rollback();

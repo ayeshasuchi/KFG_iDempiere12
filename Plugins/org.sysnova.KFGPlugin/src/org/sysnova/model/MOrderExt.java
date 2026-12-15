@@ -32,6 +32,7 @@ import org.compiere.model.MPriceList;
 import org.compiere.model.MProduct;
 import org.compiere.model.MUOM;
 import org.compiere.model.X_C_Order;
+import org.compiere.model.X_M_BatchLine;
 import org.compiere.model.X_M_Product;
 import org.compiere.process.DocAction;
 import org.compiere.util.DB;
@@ -1071,7 +1072,8 @@ public class MOrderExt extends MOrder {
 				oLine.setC_Currency_ID(getC_Currency_ID());
 				oLine.setDiscount(Env.ONEHUNDRED);
 
-				oLine.setC_Tax_ID(104); // Tax = Standard
+				//oLine.setC_Tax_ID(104); // Tax = Standard
+				oLine.setC_Tax_ID(getTax_ID());
 				// oLine.setM_AttributeSetInstance_ID(d_M_AttributeSetInstance_ID);
 
 				oLine.setPrice(virtualZero);
@@ -1201,7 +1203,7 @@ public class MOrderExt extends MOrder {
 					oLine.setC_Charge_ID(mDiscountSchema.getC_Charge_ID());
 
 					// ======end=========//
-					oLine.setC_Tax_ID(1000001); // Tax = Standard
+					oLine.setC_Tax_ID(getTax_ID()); // Tax = Standard
 					oLine.setM_AttributeSetInstance_ID(0);
 
 					/**
@@ -1535,7 +1537,7 @@ public class MOrderExt extends MOrder {
 					oLine.setC_Currency_ID(getC_Currency_ID());
 
 					oLine.setDiscount(Env.ONEHUNDRED);
-					oLine.setC_Tax_ID(1000001); // Tax = Standard
+					oLine.setC_Tax_ID(getTax_ID()); // Tax = Standard
 					// oLine.setM_AttributeSetInstance_ID(d_M_AttributeSetInstance_ID);
 					BigDecimal virtualZero = new BigDecimal("0.000000000000000000001");
 					oLine.setPrice(virtualZero);
@@ -2126,6 +2128,13 @@ public class MOrderExt extends MOrder {
 		return ii.intValue();
 	}
 
-	
+	//
+	private int getTax_ID() {
+
+		String sql = "select C_Tax_ID from C_Tax where Name='Standard' and AD_Client_ID = " + Env.getAD_Client_ID(Env.getCtx());
+		int C_Tax_ID = DB.getSQLValueEx(null, sql);
+		return C_Tax_ID;
+	}
+	//
 	
 }

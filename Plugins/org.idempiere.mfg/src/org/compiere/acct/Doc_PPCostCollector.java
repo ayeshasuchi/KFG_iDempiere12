@@ -1293,7 +1293,7 @@ public class Doc_PPCostCollector extends Doc {
 
 	public static int getAmortizationProductID(MPPCostCollector cc, String trxName) {
 		int M_Product_ID = 0;
-		String sql = (" select M_Product_ID from M_Product_BOM" + " where M_ProductBOM_ID=" + cc.getM_Product_ID()
+		String sql = (" select M_Product_ID from T_M_Product_BOM" + " where M_ProductBOM_ID=" + cc.getM_Product_ID()
 				+ " AND ad_client_id=" + cc.getAD_Client_ID());
 
 		PreparedStatement pstmt = null;

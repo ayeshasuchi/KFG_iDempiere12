@@ -164,7 +164,8 @@ public class AutoProduceEventDelegate extends ModelEventDelegate<MInOut> {
 		production.setM_Product_ID(endProductID);
 		production.setM_Locator_ID(M_Locator_ID);
 		production.setProductionQty(productionQty);
-		production.setIsCreated(MProduction.ISCREATED_No);
+		//production.setIsCreated(MProduction.ISCREATED_No);
+		production.setIsCreated(false);
 		production.setIsUseProductionPlan(false);
 		if (endProductID == mInOutLine.getM_Product_ID()) {
 			production.setM_InOutLine_ID(mInOutLine.getM_InOutLine_ID());
@@ -232,7 +233,8 @@ public class AutoProduceEventDelegate extends ModelEventDelegate<MInOut> {
 		}
 
 		// Indicate that lines have been created
-		production.setIsCreated(MProduction.ISCREATED_Yes);
+		//production.setIsCreated(MProduction.ISCREATED_Yes);
+		production.setIsCreated(true);
 		production.saveEx();
 
 		//complete the production

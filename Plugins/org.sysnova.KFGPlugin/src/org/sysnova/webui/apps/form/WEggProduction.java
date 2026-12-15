@@ -1037,7 +1037,7 @@ public class WEggProduction extends EggProduction
 			Label lblEggAQty = new Label(" Egg Qty");
 			// lblEggAQty.setWidth("200px");
 			lblEggAQty.setStyle("font-weight:bold");
-			productRow.appendCellChild(lblEggAQty, 1);
+			productRow.appendCellChild(lblEggAQty, 6);
 			/*
 			 * Label lblcrack = new Label("Cr"); lblcrack.setWidth("20px");
 			 * productRow.appendChild(lblcrack);
@@ -1199,7 +1199,7 @@ public class WEggProduction extends EggProduction
 		ArrayList ProductBOM = new ArrayList();
 		String egg_product_id_str = "";
 		MProduct mProduct = new MProduct(Env.getCtx(), prodId, null);
-		String sql1 = "SELECT M_ProductBOM_ID FROM M_Product_BOM WHERE M_Product_ID=" + prodId
+		String sql1 = "SELECT M_ProductBOM_ID FROM t_M_Product_BOM WHERE M_Product_ID=" + prodId
 				+ " and IsActive='Y' ORDER BY Line ";
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;
@@ -2430,6 +2430,7 @@ public class WEggProduction extends EggProduction
 				+ "</tr>";
 		int birdcount = 0;
 		String Cat = "";
+		String checkProductName = "";
 		String confirmationFeed = " ";
 		String mortalitymsg="";
 		String bodymsg="";
@@ -2462,6 +2463,7 @@ public class WEggProduction extends EggProduction
 				int finishedProduct_id = m_productList.get(loc);
 				MProduct mproduct = new MProduct(Env.getCtx(), finishedProduct_id, null);
 				Cat = mproduct.getM_Product_Category().getName();
+				checkProductName=mproduct.getName();
 				Vector statInfo = new Vector();
 				Vector productLine = (Vector) data.get(loc);
 				BigDecimal Available_BirdQty = (BigDecimal) productLine.get(1);
@@ -2813,13 +2815,29 @@ public class WEggProduction extends EggProduction
 
 			}
 		}
-		if (Cat.compareTo("BroilerGPProduction") == 0) {
-			if (birdcount != 4) {// BroilerGPGrowing
-				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPProduction");
+//		if (Cat.compareTo("BroilerGPProduction") == 0) {// rifat blocked 31 Aug
+//			if (birdcount != 4) {// BroilerGPGrowing
+//				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPProduction");
+//				isEntered = false;
+//				return;
+//			}
+//		}
+		
+		if (Cat.compareTo("BroilerGPProduction") == 0) {// rifat Added 31 Aug
+			if(checkProductName.startsWith("GP SASSO Fast Growing")) {
+				if (birdcount != 5) {// color bird
+					FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 5 For GP SASSO Fast Growing");
+					isEntered = false;
+					return;
+				}
+			}
+			else if (birdcount != 4) {// BroilerGPChick
+				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPGrowing");
 				isEntered = false;
 				return;
 			}
-		} else if (Cat.compareTo("BroilerPProduction") == 0) {
+		} 
+		else if (Cat.compareTo("BroilerPProduction") == 0) {
 			if (birdcount != 2) {// BroilerGPGrowing
 				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 2 For PProduction");
 				isEntered = false;

@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "idempiere-db": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://adempiere:adempiere@172.16.253.19:6666/kfg_idempiere"
+      ]
+    },
+    "vat-db": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://adempiere:Sysn0v%40vat@172.16.9.50:7570/sysnova_vat"
+      ]
+    }
+  }
+}

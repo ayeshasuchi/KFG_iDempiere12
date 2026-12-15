@@ -72,7 +72,7 @@ public class ProductionCreate extends SvrProcess {
 			if (!Util.isEmpty(msg))
 				throw new AdempiereUserError(msg);
 			
-			if (!recreate && "Y".equalsIgnoreCase(m_production.getIsCreated()))
+			if (!recreate && m_production.getIsCreated()) //if (!recreate && "Y".equalsIgnoreCase(m_production.getIsCreated()))
 				throw new AdempiereUserError("Production already created.");
 			
 			if (newQty != null )
@@ -86,7 +86,7 @@ public class ProductionCreate extends SvrProcess {
 			for(MProductionPlan plan : plans) {
 				validateEndProduct(plan.getM_Product_ID());
 				
-				if (!recreate && "Y".equalsIgnoreCase(m_production.getIsCreated()))
+				if (!recreate && m_production.getIsCreated())
 					throw new AdempiereUserError("Production already created.");
 				
 				plan.deleteLines(get_TrxName());
@@ -100,7 +100,7 @@ public class ProductionCreate extends SvrProcess {
 		{return "Failed to create production lines"; }
 		
 		
-		m_production.setIsCreated("Y");
+		m_production.setIsCreated(true); //m_production.setIsCreated("Y");
 		m_production.save(get_TrxName());
 		StringBuilder msgreturn = new StringBuilder().append(created).append(" production lines were created");
 		return msgreturn.toString();

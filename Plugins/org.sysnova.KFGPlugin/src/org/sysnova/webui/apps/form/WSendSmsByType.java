@@ -121,7 +121,10 @@ public class WSendSmsByType extends SendSmsByType implements IFormController, Ev
 {
 	private static final long serialVersionUID = 1L;
      	
-	private final String URL = "jdbc:postgresql://172.16.253.1:5432/sms"; //test[have to be open]
+	//private final String URL = "jdbc:postgresql://172.16.253.1:5432/sms"; //live
+	
+	private final String URL = "jdbc:postgresql://172.16.253.22:5433/sms_15nov2022"; //test[have to be open]
+	
 	//private final String URL = "jdbc:postgresql://192.168.133.250:5432/kfg360050215";
 	//private final String URL = "jdbc:postgresql://172.16.253.240:5432/sms";
 	private CustomForm form = new CustomForm();
@@ -757,6 +760,31 @@ public class WSendSmsByType extends SendSmsByType implements IFormController, Ev
 									isEntered=false;// 29 July 09
 									return;
 								}
+								
+								//
+								if(info !=null && !info.equals(""))
+								{
+									//01 Sep 09
+									if(info.contains("Error"))
+									{
+										
+									}
+									try
+									{
+										SessionManager.getAppDesktop().closeActiveWindow();
+									}
+									catch (Exception e3) 
+									{
+										System.out.println("Active Desktop closing exception e3:::"+e3.getMessage());
+									}
+									finally
+									{
+										if(trx !=null)
+										trx.close();
+									}
+									FDialog.info(m_WindowNo, form, info);	
+								}
+								
 						}
 					});
 				} 
@@ -794,28 +822,7 @@ public class WSendSmsByType extends SendSmsByType implements IFormController, Ev
 			{
 				e1.printStackTrace();
 			}
-			if(info !=null && !info.equals(""))
-			{
-				//01 Sep 09
-				if(info.contains("Error"))
-				{
-					
-				}
-				try
-				{
-					SessionManager.getAppDesktop().closeActiveWindow();
-				}
-				catch (Exception e3) 
-				{
-					System.out.println("Active Desktop closing exception e3:::"+e3.getMessage());
-				}
-				finally
-				{
-					if(trx !=null)
-					trx.close();
-				}
-				FDialog.info(m_WindowNo, form, info);	
-			}
+			
 		}
 		else if (confirmPanel.getButton("Cancel").equals(e.getTarget()))
 		{

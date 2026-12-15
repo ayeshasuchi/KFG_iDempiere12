@@ -152,12 +152,12 @@ public class KFGProductionfroPOS
 						raiseError("INSERT IN M_ProductionLine", sqlins);
 					toti += cnti;
 					//	Create First Level
-					sql = " SELECT m_product_bom_id, " + "ad_client_id, "
+					sql = " SELECT t_m_product_bom_id, " + "ad_client_id, "
 							+ "ad_org_id, " + "isactive, " + "created, "
 							+ "createdby, " + "updated, " + "updatedby, "
 							+ "line, " + "m_product_id, " + "m_productbom_id, "
 							+ "bomqty, " + "description, " + "bomtype "
-							+ " FROM	M_Product_BOM " + " WHERE M_Product_ID="
+							+ " FROM	t_M_Product_BOM " + " WHERE M_Product_ID="
 							+ pp.getInt("M_product_id") + " ORDER BY Line";
 					PreparedStatement curbom = null;
 					curbom = DB.prepareStatement(sql, get_TrxName());
@@ -243,13 +243,13 @@ public class KFGProductionfroPOS
 							line = pl.getInt("line");
 
 							// Resolve BOM Line in product line
-							sql = " SELECT m_product_bom_id, " + "ad_client_id, "
+							sql = " SELECT t_m_product_bom_id, " + "ad_client_id, "
 									+ "ad_org_id, " + "isactive, " + "created, "
 									+ "createdby, " + "updated, " + "updatedby, "
 									+ "line, " + "m_product_id, "
 									+ "m_productbom_id, " + "bomqty, "
 									+ "description, " + "bomtype "
-									+ " FROM	M_Product_BOM "
+									+ " FROM	t_M_Product_BOM "
 									+ " WHERE	M_Product_ID="
 									+ pl.getInt("M_Product_ID") + " ORDER BY Line";
 							PreparedStatement curbom1 = null;

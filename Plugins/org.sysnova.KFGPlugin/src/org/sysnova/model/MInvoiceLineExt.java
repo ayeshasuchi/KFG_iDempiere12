@@ -39,52 +39,13 @@ public class MInvoiceLineExt extends MInvoiceLine {
 
 	@Override
 	public void setOrderLine(MOrderLine oLine) {
-		super.setOrderLine(oLine);
-
-		// ##################### Start: T20 ##################
-		/// shyamal on 07-04-2018: if Fixed Asset Product, set the followings
-		int assetGroupID = oLine.getM_Product().getM_Product_Category().getA_Asset_Group_ID();
-		if (assetGroupID > 0) {
-			setA_CreateAsset(true);
-			setA_CapvsExp("Cap");
-			setA_Asset_Group_ID(assetGroupID);
-		}
-		/// end shyamal
-		// ##################### End: T20 ####################
+		super.setOrderLine(oLine);		
 	}
 
 	@Override
 	public void setShipLine(MInOutLine sLine) {
+		// not working 
 		super.setShipLine(sLine);
-
-		//
-		/// shyamal on 06-07-2020: if Fixed Asset Product, set the followings
-		int assetGroupID = sLine.getM_Product().getM_Product_Category().getA_Asset_Group_ID();
-		if (sLine.getM_Product_ID() > 0 && MProduct.PRODUCTTYPE_Asset.equals(sLine.getM_Product().getProductType())) {
-			setA_CreateAsset(true);
-			setA_CapvsExp("Cap");
-			setA_Asset_Group_ID(assetGroupID);
-		}
-		/// end shyamal
-
-		int C_OrderLine_ID = sLine.getC_OrderLine_ID();
-		if (C_OrderLine_ID != 0) {
-			MOrderLineExt oLine = new MOrderLineExt(getCtx(), C_OrderLine_ID, get_TrxName());
-			/**
-			 * Rifat added 12 jun 2022 TDS/VDS for Service/ product code Mail: Product,
-			 * Fixed asset and service TDS and VDS Automation Process for KFG and KFIL.
-			 */
-			setTDSexcluding(oLine.getTDSexcluding());
-			setTDSIncluding(oLine.getTDSIncluding());
-			setTDSexempted(oLine.getTDSexempted());
-			setVDSexcluding(oLine.getVDSexcluding());
-			setVDSIncluding(oLine.getVDSIncluding());
-			setVDSexempted(oLine.getVDSexempted());
-			setVATRate(oLine.getVATRate());
-			setIsTariffRate(oLine.isTariffRate());
-			// Rifat End
-
-		}
 	}
 
 	@Override

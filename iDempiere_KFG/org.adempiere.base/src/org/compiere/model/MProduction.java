@@ -604,7 +604,9 @@ public class MProduction extends X_M_Production implements DocAction {
 		MPeriod.testPeriodOpen(getCtx(), getMovementDate(), getC_DocType_ID(), getAD_Org_ID());
 		MAcctSchema.testBackDateTrxAllowed(getCtx(), getMovementDate(), get_TrxName());
 
-		if ( getIsCreated().equals("N") )
+		//System.out.println(getIsCreated().getClass().getName());
+		
+		if ( !getIsCreated() ) //if ( getIsCreated().equals("N") ) @ayesha@ 20Sept2026
 		{
 			m_processMsg = "Not created";
 			return DocAction.STATUS_Invalid; 
@@ -664,6 +666,10 @@ public class MProduction extends X_M_Production implements DocAction {
 	 */
 	protected String isBom(int M_Product_ID)
 	{
+		/**
+		 * Rifat block 03 Dec 
+		 * We have a lot of product where no recipe, like conversion, merger
+		 *
 		String bom = DB.getSQLValueString(get_TrxName(), "SELECT isbom FROM M_Product WHERE M_Product_ID = ?", M_Product_ID);
 		if ("N".compareTo(bom) == 0)
 		{
@@ -675,6 +681,7 @@ public class MProduction extends X_M_Production implements DocAction {
 		{
 			return "Attempt to create product line for Bill Of Materials with no BOM Components";
 		}
+		*/
 		return null;
 	}
 
@@ -759,7 +766,8 @@ public class MProduction extends X_M_Production implements DocAction {
 				|| DOCSTATUS_Approved.equals(getDocStatus())
 				|| DOCSTATUS_NotApproved.equals(getDocStatus()) )
 		{
-			setIsCreated("N");
+			//setIsCreated("N");
+			setIsCreated(false);
 			if (!isUseProductionPlan()) {
 				deleteLines(get_TrxName());
 				setProductionQty(BigDecimal.ZERO);
@@ -937,7 +945,7 @@ public class MProduction extends X_M_Production implements DocAction {
 		to.setDocAction(DOCACTION_Complete);
 		to.setMovementDate(reversalDate);
 		to.setIsComplete(false);
-		to.setIsCreated("Y");
+		to.setIsCreated(true); //to.setIsCreated("Y");
 		to.setProcessing(false);
 		to.setProcessed(false);
 		to.setIsUseProductionPlan(isUseProductionPlan());

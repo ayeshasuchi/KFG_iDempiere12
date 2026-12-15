@@ -76,6 +76,7 @@ import org.adempiere.webui.panel.StatusBarPanel;
 import org.adempiere.webui.process.WProcessInfo;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.theme.ThemeManager;
+import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 import org.sysnova.webui.window.FDialog1;
 import org.compiere.model.GridField;
@@ -130,7 +131,8 @@ import org.compiere.print.ReportEngine;
 import org.adempiere.report.jasper.ReportStarter;
 import org.adempiere.util.Callback;
 
-public class WFeedShipmentCommonProduct extends SundrySales implements IFormController, EventListener, ValueChangeListener
+public class WFeedShipmentCommonProduct extends SundrySales
+		implements IFormController, EventListener, ValueChangeListener
 //public class WIcecreamShipment extends ADForm implements EventListener , ValueChangeListener 
 {
 	private static final long serialVersionUID = 1L;
@@ -154,13 +156,13 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 	private VerticalBox selectionPanel = new VerticalBox();
 
 	private Label orgLabel = new Label();
-	private WEditor orgField;
+	private WTableDirEditor orgField;
 	private Listbox wareHouseField = new Listbox();
 	private WNumberEditor Qtyenter = new WNumberEditor();
 	private WNumberEditor productQty = new WNumberEditor();
-	private Label QtyLabel = new Label("Qty:");
-	private Label barCodeSearchLabel = new Label("BarCode:");
-	private Label movementSearchLabel = new Label("Sales Order Document No:");
+	private Label QtyLabel = new Label("Qty");
+	private Label barCodeSearchLabel = new Label("BarCode");
+	private Label movementSearchLabel = new Label("Sales Order Document No");
 
 	private Label locatorLabel = new Label();
 	private Label wareHouseLabel = new Label("WareHouse");
@@ -229,7 +231,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 	int ad_warehouse_id = 0;
 
 	private Label dateLabel = new Label();
-	private Label bpLabel = new Label("Customer Name:");
+	private Label bpLabel = new Label("Customer Name");
 	private Label bpLabelname = new Label("");
 	private Label dd1Label = new Label("");
 	private Label dd2Label = new Label("");
@@ -274,19 +276,19 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 
 	private Label OwnVehicleSearchLabel = new Label("Own Vehicle");
 	Checkbox OwnVehiclecb = new Checkbox();
-	
+
 	private Textbox descriptionBox = new Textbox();
-	
-	//2024-07-07
+
+	// 2024-07-07
 	private Label VtypeLabel = new Label("Vehicle Type");
 	private Label RegNoLabel = new Label("Vehicle Reg. No.");
 	Textbox RegNoSearch = new Textbox();
-	private Listbox VtypeSearch = new Listbox();; //2024-07-04
+	private Listbox VtypeSearch = new Listbox();; // 2024-07-04
 	private Label BPlLabel = new Label("Load Unload BP");
 //	private WSearchEditor bpSearch = null;
 	private Listbox bpSearchField = new Listbox();
 	int LoadUnload_ID = 0;
-	String Vtype_id="";
+	String Vtype_id = "";
 
 	/**
 	 * Initialize Panel
@@ -312,7 +314,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 				// return ;
 
 			} else {
-				//createSelectionPanel();
+				// createSelectionPanel();
 
 			}
 			createSelectionPanel();
@@ -345,7 +347,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		orgField.addValueChangeListener(this);
 		dateField.setValue(Env.getContextAsDate(Env.getCtx(), "#Date"));
 		deleverdateField.setValue(Env.getContextAsDate(Env.getCtx(), "#Date"));
-		AD_Client_ID=Env.getAD_Client_ID(Env.getCtx());
+		AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 
 		int status_id = 0;
 		for (int i = 0; i < orgL.getSize(); i++) {
@@ -439,17 +441,17 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 
 		int p_ID = (Integer) productLine.get(2);
 		BigDecimal aqqty = avala_product(p_ID, ad_warehouse_id);
-		aqqty = aqqty.setScale(2,BigDecimal.ROUND_HALF_UP);
+		aqqty = aqqty.setScale(2, BigDecimal.ROUND_HALF_UP);
 		String aqty = String.valueOf(aqqty);
 		topRow.appendCellChild(new Label(aqty), 2);
 
 		BigDecimal qqty = (BigDecimal) productLine.get(3);
-		qqty = qqty.setScale(2,BigDecimal.ROUND_HALF_UP);
+		qqty = qqty.setScale(5, BigDecimal.ROUND_HALF_UP);
 		String qty = String.valueOf(qqty);
 		topRow.appendCellChild(new Label(qty), 2);
 
 		BigDecimal dqty = (BigDecimal) productLine.get(4);
-		dqty = dqty.setScale(2,BigDecimal.ROUND_HALF_UP);
+		dqty = dqty.setScale(2, BigDecimal.ROUND_HALF_UP);
 		String dqtyy = String.valueOf(dqty);
 		topRow.appendCellChild(new Label(dqtyy), 2);
 
@@ -479,7 +481,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		allProductPanel.getChildren().clear();
 		allProductPanel1.getChildren().clear();
 		allProductPanel.appendChild(productgrid);
-		allProductPanel.setStyle("height:96%; width:96%;  position:absolute;  overflow:auto");
+		allProductPanel.setStyle("height:96%; width:99%;  position:absolute;  overflow:auto");
 		grpSelectProd.appendChild(allProductPanel);
 		shipMentPanel();
 		m_selectionList.clear();
@@ -522,8 +524,8 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 				}
 			}
 			descriptionBox.setValue("");
-			if(order.getDescription() != null) {
-				descriptionBox.setValue(order.getDescription());				
+			if (order.getDescription() != null) {
+				descriptionBox.setValue(order.getDescription());
 			}
 		}
 		// =======================
@@ -556,10 +558,10 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 	String documentno = "";
 
 	public ArrayList getProductForShipment() {
-		
+
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;
-				
+
 		StringBuffer sql = new StringBuffer("");
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 		int loginWarHouse = Env.getContextAsInt(Env.getCtx(), "#M_Warehouse_ID");
@@ -567,29 +569,23 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		documentno = movementSearch.getValue();
 		BigDecimal zero = Env.ZERO;
 		sql = new StringBuffer("");
-		sql.append(
-				"select "
-						+ "	ml.line,(p.value||'-'||p.name) as prod ,p.m_product_ID,ml.qtyordered,ml.qtydelivered,ml.linenetamt,ml.line,"
-						+ "m.totallines,m.grandtotal,bp.name,bp.c_bpartner_ID,ml.c_orderline_ID,ml.priceactual "
-				+ " from "
-					+ " c_order m "
-					+ " JOIN c_orderline ml ON (m.c_order_ID=ml.c_order_ID) "
-					+ " JOIN m_product p ON (ml.m_product_ID=p.m_product_ID)"
-					+ " JOIN c_bpartner bp ON ( bp.c_bpartner_ID=m.c_bpartner_ID)  "
-				+ "  where "
-					+ "	m.AD_Client_ID= " + AD_Client_ID + " and m.Processed = 'Y' and m.docstatus='CO' and m.issotrx='Y'"
-					+ " and ml.qtyordered>ml.qtydelivered"
-					+ "  and  ml.isActive='Y' AND UPPER(m.documentno)='" + documentno + "' " +
-				" order by line"
-				+ "");
+		sql.append("select "
+				+ "	ml.line,(p.value||'-'||p.name) as prod ,p.m_product_ID,ml.qtyordered,ml.qtydelivered,ml.linenetamt,ml.line,"
+				+ "m.totallines,m.grandtotal,bp.name,bp.c_bpartner_ID,ml.c_orderline_ID,ml.priceactual " + " from "
+				+ " c_order m " + " JOIN c_orderline ml ON (m.c_order_ID=ml.c_order_ID) "
+				+ " JOIN m_product p ON (ml.m_product_ID=p.m_product_ID)"
+				+ " JOIN c_bpartner bp ON ( bp.c_bpartner_ID=m.c_bpartner_ID)  " + "  where " + "	m.AD_Client_ID= "
+				+ AD_Client_ID + " and m.Processed = 'Y' and m.docstatus='CO' and m.issotrx='Y'"
+				+ " and ml.qtyordered>ml.qtydelivered" + "  and  ml.isActive='Y' AND UPPER(m.documentno)='" + documentno
+				+ "' " + " order by line" + "");
 
 		//// System.out.println("getProductinfo
 		//// sql.toString()$$$$$$$$$$$$::"+sql.toString());
 		log.fine("InvSQL=" + sql.toString());
 		Boolean conf = false;
 		try {
-			  pstmt = DB.prepareStatement(sql.toString(), null);
-			  rs = pstmt.executeQuery();
+			pstmt = DB.prepareStatement(sql.toString(), null);
+			rs = pstmt.executeQuery();
 			while (rs.next()) {
 				Vector<Object> line = new Vector<Object>();
 
@@ -609,15 +605,15 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 				//// System.out.println("order Product----------------------"+line);
 				data.add(line);
 			}
-			//rs.close();
-			//pstmt.close();
+			// rs.close();
+			// pstmt.close();
 		} catch (SQLException e) {
 			log.log(Level.SEVERE, sql.toString(), e);
+		} finally {
+			DB.close(rs, pstmt);
+			rs = null;
+			pstmt = null;
 		}
-		finally {
-            DB.close(rs, pstmt);
-            rs = null; pstmt = null;
-        } 
 		return data;
 
 	}
@@ -634,7 +630,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 	private void createSelectionPanel() {
 		orgLabel.setValue("Cost Center");
 		orgLabel.setTooltiptext(versionNo);
-		dateLabel.setText("Shipment Date :");
+		dateLabel.setText("Shipment Date");
 		deleverydateLabel.setText(Msg.getMsg(Env.getCtx(), "Departure Date,Time"));
 		String AD_Role_Name = Env.getContext(Env.getCtx(), "#AD_Role_Name");
 		Rows rows = null;
@@ -643,12 +639,37 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		grpSelectionPanel.appendChild(parameterLayout);
 		parameterLayout.setVisible(true);
 		rows = parameterLayout.newRows();
+
 		row1 = rows.newRow();
+		row1.setStyle("background-color: #faeaea");
+
+		row1.appendCellChild(movementSearchLabel, 2);
+		row1.appendCellChild(movementSearch, 3);
+		ZKUpdateUtil.setWidth(movementSearch, "100%");
+		movementSearchLabel.setStyle("font-weight: bold");
+
+		String tooltiptext = "Enter Sales order Document number & Press Here.";
+		srcbtn.setTooltiptext(tooltiptext);
+		srcbtn.setStyle("height: 30px; width:100px ");
+		srcbtn.setImage(ThemeManager.getThemeResource("images/Find24.png"));
+		row1.appendCellChild(srcbtn, 2);
+		srcbtn.setVisible(true);
+		srcbtn.addEventListener(Events.ON_CLICK, this);
+
+		row1.appendCellChild(new Label(), 9);
+
+		row1 = rows.newRow();
+		row1.setStyle("background-color: #f4f7ff");
+
+		row1.appendCellChild(bpLabel, 1);
+		row1.appendCellChild(bpLabelname, 3);
+		ZKUpdateUtil.setWidth(bpLabelname, "100%");
 
 		orgField.setReadWrite(false);
 		// orgField.setValue(AD_Org_ID);
-		row1.appendCellChild(orgLabel, 2);
+		row1.appendCellChild(orgLabel, 1);
 		row1.appendCellChild(orgField.getComponent(), 3);
+		ZKUpdateUtil.setWidth(orgField.getComponent(), "100%");
 
 		// wareHouse
 		// KeyNamePair[] wareHouseKeyNamePair = getWareHouses(""+AD_Org_ID);
@@ -673,78 +694,70 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 			wareHouseField.setSelectedIndex(select);
 		}
 		wareHouseField.setEnabled(false);
-		row1.appendCellChild(wareHouseLabel, 2);
+		row1.appendCellChild(wareHouseLabel, 1);
 		row1.appendCellChild(wareHouseField, 3);
 		wareHouseField.addEventListener(Events.ON_SELECT, this);
+		ZKUpdateUtil.setWidth(wareHouseField, "100%");
 
 		// dateField.addValueChangeListener(this);
-		row1.appendCellChild(dateLabel, 2);
-		row1.appendCellChild(dateField.getComponent(), 2);
+		row1.appendCellChild(dateLabel, 1);
+		row1.appendCellChild(dateField.getComponent(), 3);
+
 		row1 = rows.newRow();
-
-		row1.appendCellChild(movementSearchLabel, 2);
-		row1.appendCellChild(movementSearch, 3);
-
-		String tooltiptext = "Enter Sales order Document number & Press Here.";
-		srcbtn.setTooltiptext(tooltiptext);
-		srcbtn.setStyle("height: 30px; width:100px ");
-		srcbtn.setImage(ThemeManager.getThemeResource("images/Find24.png"));
-		row1.appendCellChild(srcbtn, 2);
-		srcbtn.setVisible(true);
-		srcbtn.addEventListener(Events.ON_CLICK, this);
-
-		row1.appendCellChild(bpLabel, 1);
-		row1.appendCellChild(bpLabelname, 2);
-		
-		//2024-07-06 shanzida
-		row1 = rows.newRow();
+		row1.setStyle("background-color: #eaf0ff");
+		// 2024-07-06 shanzida
 		KeyNamePair[] VtypeKeyNamePair = getTransportMode();
 		VtypeSearch.setRows(1);
 		VtypeSearch.setMold("select");
-		
-		for (int i = 0; i < VtypeKeyNamePair.length; i++)
-		{
+
+		for (int i = 0; i < VtypeKeyNamePair.length; i++) {
 			VtypeSearch.appendItem(VtypeKeyNamePair[i].getName(), VtypeKeyNamePair[i]);
 		}
-		
-		row1.appendCellChild(VtypeLabel,2);
-		row1.appendCellChild(VtypeSearch,3);
-		//VtypeLabel.setStyle("font-weight:bold;");
-		//VtypeSearch.setEnabled(false);
-		VtypeSearch.addEventListener(Events.ON_SELECT, this);
-			
-		//RegNoLabel.setStyle("font-weight:bold;");
-		row1.appendCellChild(RegNoLabel,2);
-		row1.appendCellChild(RegNoSearch,3);
 
-		//BPlLabel.setStyle("font-weight:bold;");
-//		row1.appendCellChild(BPlLabel,1);
-//		row1.appendCellChild(bpSearch.getComponent(),2);
-		//2024-07-06
-		//2024-09-23
+		row1.appendCellChild(VtypeLabel, 1);
+		row1.appendCellChild(VtypeSearch, 3);
+		// VtypeLabel.setStyle("font-weight:bold;");
+		// VtypeSearch.setEnabled(false);
+		VtypeSearch.addEventListener(Events.ON_SELECT, this);
+		ZKUpdateUtil.setWidth(VtypeSearch, "100%");
+
+		// RegNoLabel.setStyle("font-weight:bold;");
+		row1.appendCellChild(RegNoLabel, 1);
+		row1.appendCellChild(RegNoSearch, 3);
+		ZKUpdateUtil.setWidth(RegNoSearch, "100%");
+
+		// BPlLabel.setStyle("font-weight:bold;");
+//	row1.appendCellChild(BPlLabel,1);
+//	row1.appendCellChild(bpSearch.getComponent(),2);
+		// 2024-07-06
+		// 2024-09-23
 		KeyNamePair[] bpSearchKeyNamePair = getLoadUnloadBP_ID();
 		bpSearchField.setRows(1);
 		bpSearchField.setMold("select");
-		
-		for (int i = 0; i < bpSearchKeyNamePair.length; i++)
-		{
+
+		for (int i = 0; i < bpSearchKeyNamePair.length; i++) {
 			bpSearchField.appendItem(bpSearchKeyNamePair[i].getName(), bpSearchKeyNamePair[i]);
 		}
-		
-		row1.appendCellChild(BPlLabel,1);
-		row1.appendCellChild(bpSearchField,3);
-		//BPlLabel.setStyle("font-weight:bold;");
+
+		row1.appendCellChild(BPlLabel, 1);
+		row1.appendCellChild(bpSearchField, 3);
+		// BPlLabel.setStyle("font-weight:bold;");
 		bpSearchField.addEventListener(Events.ON_SELECT, this);
-		//2024-09-23
+		ZKUpdateUtil.setWidth(bpSearchField, "100%");
+		// 2024-09-23
+
+		row1.appendCellChild(new Label(), 4);
 
 		row1 = rows.newRow();
-		Label Desc =new Label();
+		row1.setStyle("background-color: #f4f7ff");
+
+		Label Desc = new Label();
 		Desc.setValue("Description");
-		//Desc.setStyle("");
-		row1.appendCellChild(Desc,1);
+		// Desc.setStyle("");
+		row1.appendCellChild(Desc, 1);
 		descriptionBox.setMultiline(true);
-		row1.appendCellChild(descriptionBox,13);
-		//Desc.setStyle("font-weight:bold;");
+		row1.appendCellChild(descriptionBox, 15);
+		// Desc.setStyle("font-weight:bold;");
 		descriptionBox.setStyle("width:100%;height:100%;left:0%");
 
 		// row1.appendCellChild(OwnVehicleSearchLabel,);
@@ -773,7 +786,6 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		// grandtotDisplay();
 		grandtotDisplay();
 		confirmPanel.setEnabled("Ok", true);
-
 	} // createSelectionPanel
 
 	/**
@@ -782,42 +794,36 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 	 * @return wareHouses
 	 */
 	private KeyNamePair[] getWareHouses(String orgId) {
-		String sql = "" + "SELECT M_Warehouse_ID,Value  FROM  M_Warehouse  " 
-						+ "WHERE  AD_Org_ID=" + orgId
-						+" and isactive ='Y' "
-						+ " ORDER BY Value";
+		String sql = "" + "SELECT M_Warehouse_ID,Value  FROM  M_Warehouse  " + "WHERE  AD_Org_ID=" + orgId
+				+ " and isactive ='Y' " + " ORDER BY Value";
 
 		////// System.out.println("sql"+sql);
 		return DB.getKeyNamePairs(
 				MRole.getDefault().addAccessSQL(sql, "M_Warehouse", MRole.SQL_NOTQUALIFIED, MRole.SQL_RO), true);
 	} // getWareHouses
-	//2024-07-07 added by Shanzida
+		// 2024-07-07 added by Shanzida
+
 	private KeyNamePair[] getTransportMode() {
-		//int AD_Client_ID=Env.getAD_Client_ID(Env.getCtx());
+		// int AD_Client_ID=Env.getAD_Client_ID(Env.getCtx());
 		ArrayList data = new ArrayList();
-		String sql= 
-				"Select rl.ad_ref_list_ID,rl.value "
-				+ " from AD_Reference r "
+		String sql = "Select rl.ad_ref_list_ID,rl.value " + " from AD_Reference r "
 				+ " join ad_ref_list rl on (rl.ad_reference_id = r.ad_reference_id) "
-				+ "  where r.name='Transport_Mode' " ;
-				System.out.println("TransportModeSql sql.toString()$$$$$$$$$$$$::"+sql.toString());
-				log.fine("TransportModeSQL=" + sql.toString());
-				return DB.getKeyNamePairs(sql,true);
-	}
-	//2024-07-07
-	//2024-09-23
-	private KeyNamePair[] getLoadUnloadBP_ID()
-	{
-		String sql = ""
-			+"select distinct tl.c_bpartner_id,cb.value||'-'||cb.name bp "
-			+ "from t_loadunload tl  "
-			+ "join c_bpartner cb on (tl.c_bpartner_id=cb.c_bpartner_id) "
-			+ "WHERE tl.isactive ='Y' and cb.isactive ='Y' " +
-			" and  tl.ad_client_id="+AD_Client_ID
-			+" ORDER BY bp";
-			
+				+ "  where r.name='Transport_Mode' ";
+		System.out.println("TransportModeSql sql.toString()$$$$$$$$$$$$::" + sql.toString());
+		log.fine("TransportModeSQL=" + sql.toString());
 		return DB.getKeyNamePairs(sql, true);
-	}	//	getLoadUnloadBP
+	}
+
+	// 2024-07-07
+	// 2024-09-23
+	private KeyNamePair[] getLoadUnloadBP_ID() {
+		String sql = "" + "select distinct tl.c_bpartner_id,cb.value||'-'||cb.name bp " + "from t_loadunload tl  "
+				+ "join c_bpartner cb on (tl.c_bpartner_id=cb.c_bpartner_id) "
+				+ "WHERE tl.isactive ='Y' and cb.isactive ='Y' " + " and  tl.ad_client_id=" + AD_Client_ID
+				+ " ORDER BY bp";
+
+		return DB.getKeyNamePairs(sql, true);
+	} // getLoadUnloadBP
 
 	/**************************************************************************
 	 * Create Main Panel. Called when changing Product
@@ -829,11 +835,11 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		m_SelectList.clear();//
 		m_productList.clear();
 
-		grpSelectionPanel.setStyle("width:98%; left:0%; top:0%; background:#ccffff;overflow:auto");
+		grpSelectionPanel.setStyle("width:100%; left:0%; top:0%; background:#ccffff;overflow:auto");
 		form.appendChild(grpSelectionPanel);
 		// form.setTooltiptext("www.sysnova.com");
 
-		grpSelectProd.setStyle("height:65%; width:98%;  position:absolute;  overflow:auto");
+		grpSelectProd.setStyle("height:65%; width:100%;  position:absolute;  overflow:auto");
 		form.appendChild(grpSelectProd);
 
 		voidbtn.setTooltiptext(tooltiptextvoid);
@@ -997,38 +1003,34 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 			// clearAll();
 			findSalesOrder();
 		}
-		//2024-07-06 shanzida
-		else if (source == VtypeSearch)
-		{	
+		// 2024-07-06 shanzida
+		else if (source == VtypeSearch) {
 			ListItem listVtype = VtypeSearch.getSelectedItem();
 			KeyNamePair VtypeFieldKeyNamePair = null;
-			Object VtypeFieldvalue=null;
-			if (listVtype != null)
-			{
-				VtypeFieldKeyNamePair = (KeyNamePair)listVtype.getValue();
-				VtypeFieldvalue= VtypeFieldKeyNamePair.getKey();
-				Vtype_id = String.valueOf(VtypeFieldKeyNamePair+""); //Integer.valueOf(VtypeFieldvalue+"").intValue();
+			Object VtypeFieldvalue = null;
+			if (listVtype != null) {
+				VtypeFieldKeyNamePair = (KeyNamePair) listVtype.getValue();
+				VtypeFieldvalue = VtypeFieldKeyNamePair.getKey();
+				Vtype_id = String.valueOf(VtypeFieldKeyNamePair + ""); // Integer.valueOf(VtypeFieldvalue+"").intValue();
 				System.out.println(Vtype_id);
 
 			}
 		}
-		//2024-07-06
-		//2024-09-23
-		else if (source == bpSearchField)
-		{	
+		// 2024-07-06
+		// 2024-09-23
+		else if (source == bpSearchField) {
 			ListItem listbpSearchField = bpSearchField.getSelectedItem();
 			KeyNamePair bpSearchFieldKeyNamePair = null;
-			Object bpSearchFieldvalue=null;
-			if (listbpSearchField != null)
-			{
-				bpSearchFieldKeyNamePair = (KeyNamePair)listbpSearchField.getValue();
-				bpSearchFieldvalue= bpSearchFieldKeyNamePair.getKey();
-				LoadUnload_ID = Integer.valueOf(bpSearchFieldvalue+"").intValue();
+			Object bpSearchFieldvalue = null;
+			if (listbpSearchField != null) {
+				bpSearchFieldKeyNamePair = (KeyNamePair) listbpSearchField.getValue();
+				bpSearchFieldvalue = bpSearchFieldKeyNamePair.getKey();
+				LoadUnload_ID = Integer.valueOf(bpSearchFieldvalue + "").intValue();
 				System.out.println(LoadUnload_ID);
 
 			}
 		}
-		//2024-09-23
+		// 2024-09-23
 
 		// OK
 		else if (source == srcbtn) {
@@ -1080,38 +1082,38 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		// attributeset
 		sql = new StringBuffer("");
 		/*
-		sql.append("SELECT " + "coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable  "
-				+ "FROM  m_warehouse w JOIN M_Locator l ON (l.m_warehouse_ID=w.m_warehouse_ID) JOIN M_Storage s  ON (l.M_Locator_ID=s.M_Locator_ID)"
-				+ " JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
-				+ "WHERE w.AD_Org_ID= " + AD_Org_ID + " AND w.AD_Client_ID= " + AD_Client_ID + " AND s.M_Product_ID ="
-				+ m_pro_ID +
-				// " AND l.m_warehouse_id=" +loginWarHouse +
-				" AND l.m_warehouse_id=" + ad_warehouse_id + " and asi.M_AttributeSetInstance_ID!=0"
-				+ "  and s.qtyonhand>0 " + " AND l.isintransit = 'N' " + " group by asi.guaranteedate " +
-				// " having sum(coalesce(case when s.qtyreserved < 0 then s.qtyonhand else
-				// s.qtyonhand end,0)) > 0" +
-				" order by asi.guaranteedate");
-		 	
-		sql.append(" SELECT coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable   FROM  M_Storage s"
-				+ " JOIN M_Locator l ON (l.M_Locator_ID=s.M_Locator_ID)  "
-				+ " JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
-				+ " join m_product mp on (s.m_product_id=mp.m_product_id)"
-				+ " WHERE  s.AD_Client_ID= "+AD_Client_ID
-				+ " AND s.AD_Org_ID= "+AD_Org_ID
-				+ " and mp.ref_m_product_id = "+m_pro_ID
-				+ " AND l.m_warehouse_id= "+ad_warehouse_id
-				+ " AND l.isintransit = 'N' and asi.M_AttributeSetInstance_ID!=0  and s.qtyonhand>=0 ");
-		*/
-		sql.append("SELECT\n"
-				+ "    coalesce(sum(s.qtyonhand) ,0) AS QtyAvailable\n"
-				+ " FROM\n"
-				+ "    M_StorageOnhand s\n"
-				+ " WHERE\n"
-				+ "    s.AD_Client_ID= "+AD_Client_ID+" AND s.AD_Org_ID= "+AD_Org_ID+"\n"
-				+ "    AND s.m_locator_id in(select m_locator_id from m_locator l where l.m_warehouse_id = "+ad_warehouse_id+" AND l.isintransit = 'N')\n"
-				+ "    and s.m_product_id in(select m_product_id from m_product p where p.m_product_id="+m_pro_ID +" OR p.ref_m_product_id = "+m_pro_ID+")\n"
+		 * sql.append("SELECT " + "coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable  " +
+		 * "FROM  m_warehouse w JOIN M_Locator l ON (l.m_warehouse_ID=w.m_warehouse_ID) JOIN M_Storage s  ON (l.M_Locator_ID=s.M_Locator_ID)"
+		 * +
+		 * " JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
+		 * + "WHERE w.AD_Org_ID= " + AD_Org_ID + " AND w.AD_Client_ID= " + AD_Client_ID
+		 * + " AND s.M_Product_ID =" + m_pro_ID + // " AND l.m_warehouse_id="
+		 * +loginWarHouse + " AND l.m_warehouse_id=" + ad_warehouse_id +
+		 * " and asi.M_AttributeSetInstance_ID!=0" + "  and s.qtyonhand>0 " +
+		 * " AND l.isintransit = 'N' " + " group by asi.guaranteedate " + // " having
+		 * sum(coalesce(case when s.qtyreserved < 0 then s.qtyonhand else // s.qtyonhand
+		 * end,0)) > 0" + " order by asi.guaranteedate");
+		 * 
+		 * sql.
+		 * append(" SELECT coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable   FROM  M_Storage s"
+		 * + " JOIN M_Locator l ON (l.M_Locator_ID=s.M_Locator_ID)  " +
+		 * " JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
+		 * + " join m_product mp on (s.m_product_id=mp.m_product_id)" +
+		 * " WHERE  s.AD_Client_ID= "+AD_Client_ID + " AND s.AD_Org_ID= "+AD_Org_ID +
+		 * " and mp.ref_m_product_id = "+m_pro_ID +
+		 * " AND l.m_warehouse_id= "+ad_warehouse_id +
+		 * " AND l.isintransit = 'N' and asi.M_AttributeSetInstance_ID!=0  and s.qtyonhand>=0 "
+		 * );
+		 */
+		sql.append("SELECT\n" + "    coalesce(sum(s.qtyonhand) ,0) AS QtyAvailable\n" + " FROM\n"
+				+ "    M_StorageOnhand s\n" + " WHERE\n" + "    s.AD_Client_ID= " + AD_Client_ID + " AND s.AD_Org_ID= "
+				+ AD_Org_ID + "\n"
+				+ "    AND s.m_locator_id in(select m_locator_id from m_locator l where l.m_warehouse_id = "
+				+ ad_warehouse_id + " AND l.isintransit = 'N')\n"
+				+ "    and s.m_product_id in(select m_product_id from m_product p where p.m_product_id=" + m_pro_ID
+				+ " OR p.ref_m_product_id = " + m_pro_ID + ")\n"
 				+ "    and s.M_AttributeSetInstance_ID > 0 and s.qtyonhand != 0 ");
-		
+
 		log.fine("InvSQL=" + sql.toString());
 		try {
 			PreparedStatement pstmt = DB.prepareStatement(sql.toString(), null);
@@ -1143,7 +1145,6 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 
 	private Boolean product_AttributeIns_ID(int M_Product_ID, String get_TrxName) {
 
-
 		attributeset.clear();
 		StringBuffer sql = new StringBuffer("");
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
@@ -1152,43 +1153,46 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		BigDecimal zero = Env.ZERO;
 		sql = new StringBuffer("");
 		/*
-		sql.append("SELECT s.M_Product_ID,s.M_Locator_ID,asi.M_AttributeSetInstance_ID, "
-				+ " coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable  "
-				+ " FROM  m_warehouse w JOIN M_Locator l ON (l.m_warehouse_ID=w.m_warehouse_ID) JOIN M_Storage s  ON (l.M_Locator_ID=s.M_Locator_ID)"
-				+ " JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
-				+ " WHERE w.AD_Org_ID= " + AD_Org_ID + " AND w.AD_Client_ID= " + AD_Client_ID
-				+ " AND s.M_Product_ID IN ( " + productID +
-				// " ) AND l.m_warehouse_id=" +loginWarHouse +
-				" ) AND l.m_warehouse_id=" + ad_warehouse_id + " and asi.M_AttributeSetInstance_ID!=0"
-				+ " and s.qtyonhand>0 " + " AND l.isintransit = 'N' "
-				+ " group by s.M_Product_ID,s.M_Locator_ID,asi.M_AttributeSetInstance_ID,asi.guaranteedate "
-				+ " order by s.M_Product_ID,asi.guaranteedate");
-		
-		sql.append("  SELECT s.m_product_id,s.M_AttributeSetInstance_ID,s.M_Locator_ID,coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable   FROM  M_Storage s"
-				+ " JOIN M_Locator l ON (l.M_Locator_ID=s.M_Locator_ID)  "
-				+ " JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
-				+ " join m_product mp on (s.m_product_id=mp.m_product_id) "
-				+ " WHERE  s.AD_Client_ID= "+AD_Client_ID
-				+ " AND s.AD_Org_ID= "+AD_Org_ID
-				+ " and mp.ref_m_product_id = "+M_Product_ID
-				+ " AND l.m_warehouse_id="+ad_warehouse_id
-				+ " AND l.isintransit = 'N' and asi.M_AttributeSetInstance_ID!=0  and s.qtyonhand>0  "
-				+ " group by s.m_product_id,s.M_AttributeSetInstance_ID,asi.guaranteedate,s.M_Locator_ID  order by asi.guaranteedate ");
-				*/
-		
+		 * sql.
+		 * append("SELECT s.M_Product_ID,s.M_Locator_ID,asi.M_AttributeSetInstance_ID, "
+		 * + " coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable  " +
+		 * " FROM  m_warehouse w JOIN M_Locator l ON (l.m_warehouse_ID=w.m_warehouse_ID) JOIN M_Storage s  ON (l.M_Locator_ID=s.M_Locator_ID)"
+		 * +
+		 * " JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
+		 * + " WHERE w.AD_Org_ID= " + AD_Org_ID + " AND w.AD_Client_ID= " + AD_Client_ID
+		 * + " AND s.M_Product_ID IN ( " + productID + // " ) AND l.m_warehouse_id="
+		 * +loginWarHouse + " ) AND l.m_warehouse_id=" + ad_warehouse_id +
+		 * " and asi.M_AttributeSetInstance_ID!=0" + " and s.qtyonhand>0 " +
+		 * " AND l.isintransit = 'N' " +
+		 * " group by s.M_Product_ID,s.M_Locator_ID,asi.M_AttributeSetInstance_ID,asi.guaranteedate "
+		 * + " order by s.M_Product_ID,asi.guaranteedate");
+		 * 
+		 * sql.
+		 * append("  SELECT s.m_product_id,s.M_AttributeSetInstance_ID,s.M_Locator_ID,coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable   FROM  M_Storage s"
+		 * + " JOIN M_Locator l ON (l.M_Locator_ID=s.M_Locator_ID)  " +
+		 * " JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
+		 * + " join m_product mp on (s.m_product_id=mp.m_product_id) " +
+		 * " WHERE  s.AD_Client_ID= "+AD_Client_ID + " AND s.AD_Org_ID= "+AD_Org_ID +
+		 * " and mp.ref_m_product_id = "+M_Product_ID +
+		 * " AND l.m_warehouse_id="+ad_warehouse_id +
+		 * " AND l.isintransit = 'N' and asi.M_AttributeSetInstance_ID!=0  and s.qtyonhand>0  "
+		 * +
+		 * " group by s.m_product_id,s.M_AttributeSetInstance_ID,asi.guaranteedate,s.M_Locator_ID  order by asi.guaranteedate "
+		 * );
+		 */
+
 		sql.append("select\n"
 				+ "    s.m_product_id,s.M_AttributeSetInstance_ID,s.M_Locator_ID,coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable,\n"
 				+ "    (select guaranteedate from M_AttributeSetInstance att where att.M_AttributeSetInstance_ID = s.M_AttributeSetInstance_ID) as guaranteedate\n"
-				+ " FROM  \n"
-				+ "    M_StorageOnhand s\n"
-				+ " WHERE\n"
-				+ "    s.AD_Client_ID= "+AD_Client_ID+" AND s.AD_Org_ID= "+AD_Org_ID+"\n"
-				+ "    AND s.m_locator_id in(select m_locator_id from m_locator l where l.m_warehouse_id = "+ad_warehouse_id+" AND l.isintransit = 'N')\n"
-				+ "    and s.m_product_id in(select m_product_id from m_product p where p.m_product_id="+M_Product_ID +" OR p.ref_m_product_id = "+M_Product_ID+")\n"
+				+ " FROM  \n" + "    M_StorageOnhand s\n" + " WHERE\n" + "    s.AD_Client_ID= " + AD_Client_ID
+				+ " AND s.AD_Org_ID= " + AD_Org_ID + "\n"
+				+ "    AND s.m_locator_id in(select m_locator_id from m_locator l where l.m_warehouse_id = "
+				+ ad_warehouse_id + " AND l.isintransit = 'N')\n"
+				+ "    and s.m_product_id in(select m_product_id from m_product p where p.m_product_id=" + M_Product_ID
+				+ " OR p.ref_m_product_id = " + M_Product_ID + ")\n"
 				+ "    and s.M_AttributeSetInstance_ID > 0 and s.qtyonhand != 0\n"
-				+ " group by s.M_Locator_ID, s.m_product_id,s.M_AttributeSetInstance_ID\n"
-				+ " order by guaranteedate");
-							
+				+ " group by s.M_Locator_ID, s.m_product_id,s.M_AttributeSetInstance_ID\n" + " order by guaranteedate");
+
 		//// System.out.println("getProductinfo
 		//// sql.toString()$$$$$$$$$$$$::"+sql.toString());
 		log.fine("InvSQL=" + sql.toString());
@@ -1270,7 +1274,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 			isEntered = false;
 			return;
 		}
-		
+
 		C_DocType_ID = 0;
 		C_DocType_ID = 1000011;
 		// findC_DocType_ID();
@@ -1286,23 +1290,24 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 			isEntered = false;
 			return;
 		}
-		
-		//====== Shipment and invoice date must be greater or equal to sales order date
+
+		// ====== Shipment and invoice date must be greater or equal to sales order date
 		Timestamp DateTrx = (Timestamp) dateField.getValue();
 		MOrder mOrder = new MOrder(Env.getCtx(), c_order_ID, get_TrxName());// added 080713 for activity--By
-		Timestamp orderDate  = mOrder.getDateOrdered();
-		orderDate= Util.removeTime(orderDate);
-		DateTrx= Util.removeTime(DateTrx);
-		
-		if(DateTrx.before(orderDate)) {			
-			FDialog.error(m_WindowNo, form, "Error", "Shipment and Invoice date must be greater or equal to Sales Order date.");
+		Timestamp orderDate = mOrder.getDateOrdered();
+		orderDate = Util.removeTime(orderDate);
+		DateTrx = Util.removeTime(DateTrx);
+
+		if (DateTrx.before(orderDate)) {
+			FDialog.error(m_WindowNo, form, "Error",
+					"Shipment and Invoice date must be greater or equal to Sales Order date.");
 			isEntered = false;
-			return;			
+			return;
 		}
-		
-		//=======================
-		
-		//BigDecimal totalShimpmentAmt = Env.ZERO; // shyamal
+
+		// =======================
+
+		// BigDecimal totalShimpmentAmt = Env.ZERO; // shyamal
 		HashMap prodtotalQtymap = new HashMap();
 		for (int i = 0; i < productList.size(); i++) {
 			if (isSelectionSelected(m_selectionList.get(i))) {
@@ -1320,9 +1325,9 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 					 * Date 10may2016 Added Rifat for ignore dicountline during Actual rate
 					 * calculation
 					 */
-					//if (lineNO < 9000000)
-					//	shimpmentAmt = (getActualRate(c_order_ID, pid)).multiply(shipqty);
-					//totalShimpmentAmt = totalShimpmentAmt.add(shimpmentAmt);
+					// if (lineNO < 9000000)
+					// shimpmentAmt = (getActualRate(c_order_ID, pid)).multiply(shipqty);
+					// totalShimpmentAmt = totalShimpmentAmt.add(shimpmentAmt);
 					// end Rifat
 					shipqty = shipqty.add(qtySum);
 					prodtotalQtymap.put("" + pid, "" + shipqty);
@@ -1333,9 +1338,9 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 					 * Date 10may2016 Added Rifat for ignore dicountline during Actual rate
 					 * calculation
 					 */
-					//if (lineNO < 9000000)
-					//	shimpmentAmt = (getActualRate(c_order_ID, pid)).multiply(shipqty);
-					//totalShimpmentAmt = totalShimpmentAmt.add(shimpmentAmt);
+					// if (lineNO < 9000000)
+					// shimpmentAmt = (getActualRate(c_order_ID, pid)).multiply(shipqty);
+					// totalShimpmentAmt = totalShimpmentAmt.add(shimpmentAmt);
 					// end Rifat
 					prodtotalQtymap.put("" + pid, "" + shipqty);
 				}
@@ -1372,8 +1377,9 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 				BigDecimal shipqty = new BigDecimal(qty_str);
 
 				// Shyamal
-				//BigDecimal shimpmentAmt = (getActualRate(c_order_ID, prdctid)).multiply(shipqty);
-				//totalShimpmentAmt = totalShimpmentAmt.add(shimpmentAmt);
+				// BigDecimal shimpmentAmt = (getActualRate(c_order_ID,
+				// prdctid)).multiply(shipqty);
+				// totalShimpmentAmt = totalShimpmentAmt.add(shimpmentAmt);
 				// end Shyamal
 				boolean is_avl = check_avala_product(prdctid, shipqty);
 				MProduct bproduct = new MProduct(Env.getCtx(), prdctid, null);
@@ -1672,11 +1678,12 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		}
 		return m_inout_id;
 	}
-	
+
 	private int findreferenceProduct_ID(int m_Product_ID) {
 		int referenceProduct_ID = 0;
 		StringBuffer sql = new StringBuffer("");
-		sql.append(" select coalesce(ref_m_product_id, m_product_id) from m_product mp where m_product_id ="+m_Product_ID);
+		sql.append(" select coalesce(ref_m_product_id, m_product_id) from m_product mp where m_product_id ="
+				+ m_Product_ID);
 		try {
 			PreparedStatement pstmt = DB.prepareStatement(sql.toString(), null);
 			ResultSet rs = pstmt.executeQuery();
@@ -1774,8 +1781,8 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 				return;
 			}
 
-			//int loginWarHouse = Env.getContextAsInt(Env.getCtx(), "#M_Warehouse_ID");
-			//getlocator(loginWarHouse);
+			// int loginWarHouse = Env.getContextAsInt(Env.getCtx(), "#M_Warehouse_ID");
+			// getlocator(loginWarHouse);
 			getlocator(order.getM_Warehouse_ID());
 			if (M_Locator_ID < 1) {
 				FDialog.error(m_WindowNo, form, "Error", "No Locator Found");
@@ -1907,8 +1914,8 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 						mOrder = new MOrder(Env.getCtx(), c_order_ID, get_TrxName());// added 080713 for activity--By
 																						// rifat
 
-						ArrayList reservedset =new ArrayList(); // by ayesh @28edec2023@
-						
+						ArrayList reservedset = new ArrayList(); // by ayesh @28edec2023@
+
 						// Rifat added exiting Shipment Void. Requested by Shohorab Bhai,
 						int m_inout_id = findDrShipment(c_order_ID);
 						if (m_inout_id > 1) {
@@ -1922,21 +1929,21 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 										+ mInoutpre.getDocumentNo();
 							}
 						}
-						int C_InvoicePre_ID = 0;//findInvoice(c_order_ID);
-								//findDrShipment(c_order_ID);
+						int C_InvoicePre_ID = 0;// findInvoice(c_order_ID);
+						// findDrShipment(c_order_ID);
 
 						mInout = new MInOutExt(Env.getCtx(), 0, get_TrxName());
-						
-						description =descriptionBox.getValue();
-						String regNo=  RegNoSearch.getValue();
+
+						description = descriptionBox.getValue();
+						String regNo = RegNoSearch.getValue();
 						mInout.setIsSOTrx(IsSOTrx);
 						/**
 						 * Rifat added for requesting MR.Nasir for shipment date Date 25 sep 2014
 						 */
-						mInout.setShipDate(DateTrx) ;//shipDateTrx);
+						mInout.setShipDate(DateTrx);// shipDateTrx);
 
 						// end Rifat
-						if(description != null) {
+						if (description != null) {
 							mInout.setDescription(description);
 						}
 						mInout.setBPartner(mBPartner);
@@ -1951,9 +1958,9 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 						mInout.setDateAcct(DateTrx);
 						mInout.setMovementDate(DateTrx);
 						mInout.setMovementType("C-");
-						if(mOrder.getM_Shipper_ID() > 0)
+						if (mOrder.getM_Shipper_ID() > 0)
 							mInout.setM_Shipper_ID(mOrder.getM_Shipper_ID());
-						
+
 						boolean selected = isSelectionSelected(OwnVehiclecb);
 						if (!selected) {
 							mInout.setTrackingNo("" + Vehicle_Trip_id);
@@ -1980,14 +1987,14 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 						mInout.setPriorityRule("5");
 						mInout.setProcessed(false);
 						mInout.setPOReference(mOrder.getPOReference());
-						//2024-07-07 added by shanzida
+						// 2024-07-07 added by shanzida
 						mInout.setVehicle_Reg_No(regNo);
 						mInout.setVehicle_Type(Vtype_id);
-						if(LoadUnload_ID>1){
+						if (LoadUnload_ID > 1) {
 							mInout.setLoadUnLoad_BP_ID(LoadUnload_ID);
 						}
-						//2024-07-07
-						
+						// 2024-07-07
+
 						boolean isSaveSO = mInout.save();
 						minoutId = mInout.get_ID();
 
@@ -2002,7 +2009,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 							minoutId = mInout.get_ID();
 							mInoutDocNo_str = mInout.getDocumentNo();
 							info = info + "<br>" + "Shipment Document No: " + mInoutDocNo_str + " ";
-							
+
 							// global_Info=" Shipment R: "+mInoutDocNo_str;
 
 						}
@@ -2043,83 +2050,80 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 								Vector ProductLine1 = (Vector) productList.get(i);
 								int pid = (Integer) ProductLine1.get(2);
 								product_AttributeIns_ID(pid, get_TrxName());
-								//s.m_product_id,s.M_AttributeSetInstance_ID,s.M_Locator_ID,coalesce(sum(s.qtyonhand) ,0)
+								// s.m_product_id,s.M_AttributeSetInstance_ID,s.M_Locator_ID,coalesce(sum(s.qtyonhand)
+								// ,0)
 								Vector ProductLinen = (Vector) productList.get(i);
 								BigDecimal setqty = Env.ZERO;
 								BigDecimal remqty = shipqty;
 								Boolean isEnter = true;
-								//boolean isdelete = false;
+								// boolean isdelete = false;
 								for (int j = 0; (j < attributeset.size()) && (isEnter == true) && iscommit; j++) {
 									Vector attributesetLine = (Vector) attributeset.get(j);
 									String listProduct = String.valueOf(attributesetLine.get(0));
 									int listProduct_ID = Integer.parseInt(listProduct);
-									//isdelete = false;
+									// isdelete = false;
 									Vector shipmentlineProductLine1 = (Vector) productList.get(i);
 									String pid1 = String.valueOf(shipmentlineProductLine1.get(2));
 									int pid11 = Integer.parseInt(pid1);
-									//if (listProduct_ID != pid11)
-									//	continue;
+									// if (listProduct_ID != pid11)
+									// continue;
 
 									BigDecimal lineqty = (BigDecimal) attributesetLine.get(3);
-									
+
 									/*
 									 * 28 dec 2023 ayesha same product inventory issue
 									 */
 									BigDecimal reservedQty = Env.ZERO;
-									for(int l = 0 ; (l < reservedset.size())&&(isEnter==true) && iscommit==true; l++)
-									{
-										Vector reservedLine=(Vector)reservedset.get(l);
-										int productID = (Integer)reservedLine.get(3);
-										int attributeID = (Integer)reservedLine.get(1);
-										if(listProduct_ID == productID && (Integer)attributesetLine.get(1) == attributeID)
-										{
-											reservedQty = reservedQty.add((BigDecimal)reservedLine.get(2));
+									for (int l = 0; (l < reservedset.size()) && (isEnter == true)
+											&& iscommit == true; l++) {
+										Vector reservedLine = (Vector) reservedset.get(l);
+										int productID = (Integer) reservedLine.get(3);
+										int attributeID = (Integer) reservedLine.get(1);
+										if (listProduct_ID == productID
+												&& (Integer) attributesetLine.get(1) == attributeID) {
+											reservedQty = reservedQty.add((BigDecimal) reservedLine.get(2));
 										}
-										
+
 									}
-	
-									
-									if(reservedQty.compareTo(Env.ZERO) == 1)
-									{
+
+									if (reservedQty.compareTo(Env.ZERO) == 1) {
 										lineqty = lineqty.subtract(reservedQty);
 									}
-									if(lineqty.compareTo(Env.ZERO) <= 0){
+									if (lineqty.compareTo(Env.ZERO) <= 0) {
 										continue;
 									}
-									//end 
-									
-									
+									// end
+
 									if (remqty.compareTo(lineqty) == 1) {
 										isEnter = true;
 										setqty = lineqty;
 										remqty = remqty.subtract(lineqty);
-										//isdelete = true;
+										// isdelete = true;
 									} //
 									else {
 										isEnter = false;
 										setqty = remqty;
 										BigDecimal res = lineqty.subtract(remqty);
 										if (res.compareTo(Env.ZERO) < 1) {
-											//isdelete = true;
+											// isdelete = true;
 										}
-										//attributesetLine.set(3, res);
+										// attributesetLine.set(3, res);
 									} //
-									
+
 									/*
 									 * 28 dec 2023 ayesha
 									 */
 									Vector<Object> line_r = new Vector<Object>();
-									
-									line_r.add((Integer)attributesetLine.get(2));
-									line_r.add((Integer)attributesetLine.get(1));
+
+									line_r.add((Integer) attributesetLine.get(2));
+									line_r.add((Integer) attributesetLine.get(1));
 									line_r.add(setqty);
 									line_r.add(listProduct_ID);
-							
-									System.out.println("order Product----------------------"+line_r);
+
+									System.out.println("order Product----------------------" + line_r);
 									reservedset.add(line_r);
-									//end
-									
-									
+									// end
+
 									if (setqty.compareTo(Env.ZERO) == 1) {
 										Vector shipmentlineProductLine = (Vector) productList.get(i);
 										MOrderLine mOrderLine = null;
@@ -2144,28 +2148,33 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 										if (!isSave_mInoutLineLine) {
 											iscommit = false;
 											//// System.out.println("SO Line not saved yyy");
+											String lastError = CLogger.retrieveError().getValue();
+											System.out.println(" print"+ lastError);
+											info = info+ ""
+													+ " <br>" + "\n<font color=red size=4> " +lastError ;
+											
 											info = info + "<br>" + "\n<font color=red size=3>Error : SalesOrder :"
 													+ mInoutDocNo_str + "(Line Not Saved) Not Completed.\n" + ""
 													+ "The reason May be:" + Msg.translate(ctx, mInout.getProcessMsg())
 													+ "\n Please Contact System Admin\n";
+											
+											
+											
+											
 										} //
 										else {
 											LineNo += 10;
 											createdLine += 1;
 										}
 										/*
-										else {
-											Vector<Object> line = new Vector<Object>();
-											line.add(mInoutLine.get_ID());
-											//line.add(Integer.parseInt(pid));
-											line.add(setqty);
-											BigDecimal linerate = (BigDecimal) shipmentlineProductLine.get(12);
-											line.add(linerate);
-											moveline.add(line);
-
-											
-										} //
-										*/
+										 * else { Vector<Object> line = new Vector<Object>();
+										 * line.add(mInoutLine.get_ID()); //line.add(Integer.parseInt(pid));
+										 * line.add(setqty); BigDecimal linerate = (BigDecimal)
+										 * shipmentlineProductLine.get(12); line.add(linerate); moveline.add(line);
+										 * 
+										 * 
+										 * } //
+										 */
 										/**
 										 * Rifat Added for checking AD_Org & Ad_client
 										 */
@@ -2199,11 +2208,8 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 										info = info + "<br>" + "Zero Qty found when Shipment line saved.";
 									}
 									/*
-									if (isdelete) {
-										attributeset.remove(j);
-										j--;
-									}
-									*/
+									 * if (isdelete) { attributeset.remove(j); j--; }
+									 */
 								} // for
 							}
 						}
@@ -2229,9 +2235,9 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 									MActivity ac = new MActivity(Env.getCtx(), mOrder.getC_Activity_ID(),
 											get_TrxName());
 									String mess = "";
-									mess = mInout.getDescription()+";"+ac.getName() + " Shipment"; // descriptn
+									mess = mInout.getDescription() + ";" + ac.getName() + " Shipment"; // descriptn
 									setDescription(mess); // For Print 17 Aug 09
-									//mInout.setDescription(mess);
+									// mInout.setDescription(mess);
 									isUpdateSO = mInout.save();
 									if (!isUpdateSO) {
 										//// System.out.println("Sales Order not Updated.");
@@ -2359,28 +2365,33 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 									for (int i = 0; i < shipLines.length && iscommit; i++) {
 
 										MProduct mProduct = shipLines[i].getProduct();
-										BigDecimal shipmentQty=shipLines[i].getMovementQty();
+										BigDecimal shipmentQty = shipLines[i].getMovementQty();
 										try {
-											int c_OrderLine_ID= shipLines[i].getC_OrderLine_ID(); 
-											MOrderLine m_OrderLine = new MOrderLine(Env.getCtx(), c_OrderLine_ID, get_TrxName());
-											if(m_OrderLine.getM_Product_ID()>1 && m_OrderLine.getLine()>=9000000) { // if product discount, then ignore
+											int c_OrderLine_ID = shipLines[i].getC_OrderLine_ID();
+											MOrderLine m_OrderLine = new MOrderLine(Env.getCtx(), c_OrderLine_ID,
+													get_TrxName());
+											if (m_OrderLine.getM_Product_ID() > 1 && m_OrderLine.getLine() >= 9000000) { // if
+																															// product
+																															// discount,
+																															// then
+																															// ignore
 												continue;
 											}
-										}
-										catch (Exception e) {
+										} catch (Exception e) {
 											// TODO: handle exception
 										}
-										int m_Product_ID = findreferenceProduct_ID(mProduct.get_ID());//mProduct.get_ID();
-										//getReferenceProductData
-										if(m_Product_ID==0) {
-											info = info + "reference Product_ID not Found for Product: "+mProduct.getValue()+"-"+mProduct.getName();
+										int m_Product_ID = findreferenceProduct_ID(mProduct.get_ID());// mProduct.get_ID();
+										// getReferenceProductData
+										if (m_Product_ID == 0) {
+											info = info + "reference Product_ID not Found for Product: "
+													+ mProduct.getValue() + "-" + mProduct.getName();
 											iscommit = false;
 										}
 										MOrderLine mOrderLine = new MOrderLine(mOrder);
 										MOrderLine[] orderLines = mOrder.getLines();
 										for (int j = 0; j < orderLines.length && iscommit; j++) {
 											// MInOutLine sLine = shipLines[i];
-											if(!orderLines[j].isActive()) {
+											if (!orderLines[j].isActive()) {
 												continue;
 											}
 											int lineno = orderLines[j].getLine();
@@ -2404,55 +2415,53 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 													String r1 = s5.nextToken();
 													String r = s5.nextToken();
 													int pid = Integer.parseInt(r.substring(0, 7));
-													
-													String[] result = Des.split("="+pid);
+
+													String[] result = Des.split("=" + pid);
 													String des1 = result[0];
 													String des2 = result[1];
-													if (m_Product_ID == pid || pid==mProduct.get_ID()) {
+													if (m_Product_ID == pid || pid == mProduct.get_ID()) {
 														BigDecimal disountamt = orderLines[j].getPriceActual();
-														if(disountamt.signum()==0) {
+														if (disountamt.signum() == 0) {
 															continue;
 														}
 														MOrderLine[] lines1 = mOrder.getLines();
 														for (int k = 0; k < lines1.length; k++) {
 															int lineno1 = lines1[k].getLine();
 															MCurrency as = new MCurrency(Env.getCtx(), 322, null);
-															if (lineno1 < 8000000 && lines1[k].isActive()) { // discount, some discount lines
-																						// may be created with line >=
-																						// 8000000
+															if (lineno1 < 8000000 && lines1[k].isActive()) { // discount,
+																												// some
+																												// discount
+																												// lines
+																// may be created with line >=
+																// 8000000
 																int prodid = lines1[k].getProduct().get_ID();
 																if (prodid != pid)
 																	continue;
 																/*
-																if (lines1[k].getQtyReserved().signum() == 0) {
-																	if (lines1[k].getQtyInvoiced().signum() == 0) {
-																		finalamt = disountamt;
-																	} else {
-																		BigDecimal qtynow = lines1[k].getQtyDelivered()
-																				.subtract(lines1[k].getQtyInvoiced());
-																		BigDecimal perunitamt = disountamt.divide(
-																				lines1[k].getQtyOrdered(),
-																				as.getCostingPrecision(),
-																				BigDecimal.ROUND_HALF_UP);
-																		finalamt = perunitamt.multiply(qtynow);
-																	}
-																} else {
-																	BigDecimal qtynow = lines1[k].getQtyDelivered()
-																			.subtract(lines1[k].getQtyInvoiced());
-																	BigDecimal perunitamt = disountamt.divide(
-																			lines1[k].getQtyOrdered(),
-																			as.getCostingPrecision(),
-																			BigDecimal.ROUND_HALF_UP);
-																	finalamt = perunitamt.multiply(qtynow);
-																}
-																*/
-																//BigDecimal qtynow = lines1[k].getQtyOrdered().subtract(shipmentQty);
+																 * if (lines1[k].getQtyReserved().signum() == 0) { if
+																 * (lines1[k].getQtyInvoiced().signum() == 0) { finalamt
+																 * = disountamt; } else { BigDecimal qtynow =
+																 * lines1[k].getQtyDelivered()
+																 * .subtract(lines1[k].getQtyInvoiced()); BigDecimal
+																 * perunitamt = disountamt.divide(
+																 * lines1[k].getQtyOrdered(), as.getCostingPrecision(),
+																 * BigDecimal.ROUND_HALF_UP); finalamt =
+																 * perunitamt.multiply(qtynow); } } else { BigDecimal
+																 * qtynow = lines1[k].getQtyDelivered()
+																 * .subtract(lines1[k].getQtyInvoiced()); BigDecimal
+																 * perunitamt = disountamt.divide(
+																 * lines1[k].getQtyOrdered(), as.getCostingPrecision(),
+																 * BigDecimal.ROUND_HALF_UP); finalamt =
+																 * perunitamt.multiply(qtynow); }
+																 */
+																// BigDecimal qtynow =
+																// lines1[k].getQtyOrdered().subtract(shipmentQty);
 																BigDecimal perunitamt = disountamt.divide(
 																		lines1[k].getQtyOrdered(),
 																		as.getCostingPrecision(),
 																		BigDecimal.ROUND_HALF_UP);
 																finalamt = perunitamt.multiply(shipmentQty);
-																
+
 																MInvoiceLine line = new MInvoiceLine(invoice);
 																line.setQtyEntered(Env.ONE);
 																line.setQtyInvoiced(Env.ONE);
@@ -2469,10 +2478,11 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 																line.setC_Tax_ID(orderLines[j].getC_Tax_ID());
 																line.setM_AttributeSetInstance_ID(0);
 																line.setPrice(finalamt);
-																//line.setDescription(orderLines[j].getDescription());
+																// line.setDescription(orderLines[j].getDescription());
 																line.setC_Charge_ID(orderLines[j].getC_Charge_ID());
-																line.setUser2_ID(mProduct.get_ID());//gj1040
-																line.setDescription(r1+"="+mProduct.get_ID()+des2);
+																line.setUser2_ID(mProduct.get_ID());// gj1040
+																line.setDescription(
+																		r1 + "=" + mProduct.get_ID() + des2);
 																if (!line.save()) {
 																	iscommit = false;
 																	info = info + "<br>"
@@ -2515,8 +2525,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 											}
 										}
 									}
-								}
-								catch (Exception e) {
+								} catch (Exception e) {
 									iscommit = false;
 									info = info + "<br>" + "Discount error";
 								} // end Rifat added for Flatdiscount
@@ -2540,7 +2549,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 										info = info + "<br>" + " Invoice Document No : " + inv;
 										isShipment = false;
 										isSalseOrder = false;
-										p_C_Invoice_ID= invoice.getC_Invoice_ID();
+										p_C_Invoice_ID = invoice.getC_Invoice_ID();
 									}
 									if (oog.get_ID() != invoice.getAD_Org_ID()) {
 										info = info + "invoice AD_Org_ID Error. Try Sometimes later";
@@ -2608,7 +2617,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 
 							// if(invoice.get_ID()>1 && AD_Org_ID==1000002){//rifat blocked for Musok11ka
 							// 19/10/2014
-							
+
 							if (C_InvoicePre_ID < 1)
 								clearAll();
 
@@ -2647,7 +2656,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 							}
 							info = info + "<br>" + " Error : Cannot Saved Shipment,Invoice and rollback. ";
 						}
-						//FDialog.info(m_WindowNo, form, info);
+						// FDialog.info(m_WindowNo, form, info);
 					} else { // Transaction is not active
 						isSave = false;
 						info = info + "<font color=red>Error :Transaction: " + get_TrxName()
@@ -2774,12 +2783,8 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 		sql = new StringBuffer("");
 
-		sql.append("SELECT M_Locator_ID,Value  "
-				+ " FROM  M_Locator  " + ""
-						+ " WHERE  M_Warehouse_ID=" + wareHouseId
-						+" and isActive ='Y' "
-						+" and isintransit ='N' "
-				+ " ORDER BY Value");
+		sql.append("SELECT M_Locator_ID,Value  " + " FROM  M_Locator  " + "" + " WHERE  M_Warehouse_ID=" + wareHouseId
+				+ " and isActive ='Y' " + " and isintransit ='N' " + " ORDER BY Value");
 
 		//// System.out.println("checkTotalQty
 		//// sql.toString()$$$$$$$$$$$$::"+sql.toString());
@@ -2853,8 +2858,8 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		for (int i = 0; i < m_selectionList.size(); i++) {
 			if (source == m_selectionList.get(i)) {
 				boolean selected = isSelectionSelected(source);
-				 WNumberEditor movQty = (WNumberEditor)numberBox.get(i);
-				 movQty.setReadWrite(selected);
+				WNumberEditor movQty = (WNumberEditor) numberBox.get(i);
+				movQty.setReadWrite(selected);
 				return;
 			}
 		}
@@ -3281,38 +3286,36 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		// attributeset
 		sql = new StringBuffer("");
 		/*
-		sql.append(" SELECT " + "coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable  "
-				+ " FROM  m_warehouse w "
-				+ " JOIN M_Locator l ON (l.m_warehouse_ID=w.m_warehouse_ID)"
-				+ " JOIN M_Storage s  ON (l.M_Locator_ID=s.M_Locator_ID)"
-				+ " JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
-				+ " WHERE w.AD_Org_ID= " + AD_Org_ID + " AND w.AD_Client_ID= " + AD_Client_ID 
-				+ " AND s.M_Product_ID ="+ m_pro_ID + " AND l.m_warehouse_id=" + wh_ID + " and asi.M_AttributeSetInstance_ID!=0"
-				+ "  and s.qtyonhand>0 " + " AND l.isintransit = 'N' " + " group by asi.guaranteedate " +
-				" order by asi.guaranteedate");.
-			
-		sql.append(" SELECT coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable   FROM  M_StorageOnhand s"
-				+ " JOIN M_Locator l ON (l.M_Locator_ID=s.M_Locator_ID)  "
-				+ " JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
-				+ " join m_product mp on (s.m_product_id=mp.m_product_id)"
-				+ " WHERE  s.AD_Client_ID= "+AD_Client_ID
-				+ " AND s.AD_Org_ID= "+AD_Org_ID
-				+ " and mp.ref_m_product_id = "+m_pro_ID
-				+ " AND l.m_warehouse_id= "+wh_ID
-				+ " AND l.isintransit = 'N' and asi.M_AttributeSetInstance_ID!=0  and s.qtyonhand>=0 ");
-			*/
-		
-		sql.append("SELECT\n"
-				+ "    coalesce(sum(s.qtyonhand) ,0) AS QtyAvailable\n"
-				+ "FROM\n"
-				+ "    M_StorageOnhand s\n"
-				+ "WHERE\n"
-				+ "    s.AD_Client_ID= "+AD_Client_ID+" AND s.AD_Org_ID= "+AD_Org_ID+"\n"
-				+ "    AND s.m_locator_id in(select m_locator_id from m_locator l where l.m_warehouse_id = "+wh_ID+" AND l.isintransit = 'N')\n"
-				+ "    and s.m_product_id in(select m_product_id from m_product p where p.m_product_id="+m_pro_ID +" OR p.ref_m_product_id = "+m_pro_ID+")\n"
+		 * sql.append(" SELECT " + "coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable  " +
+		 * " FROM  m_warehouse w " +
+		 * " JOIN M_Locator l ON (l.m_warehouse_ID=w.m_warehouse_ID)" +
+		 * " JOIN M_Storage s  ON (l.M_Locator_ID=s.M_Locator_ID)" +
+		 * " JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
+		 * + " WHERE w.AD_Org_ID= " + AD_Org_ID + " AND w.AD_Client_ID= " + AD_Client_ID
+		 * + " AND s.M_Product_ID ="+ m_pro_ID + " AND l.m_warehouse_id=" + wh_ID +
+		 * " and asi.M_AttributeSetInstance_ID!=0" + "  and s.qtyonhand>0 " +
+		 * " AND l.isintransit = 'N' " + " group by asi.guaranteedate " +
+		 * " order by asi.guaranteedate");.
+		 * 
+		 * sql.
+		 * append(" SELECT coalesce(sum(s.qtyonhand) ,0)  AS QtyAvailable   FROM  M_StorageOnhand s"
+		 * + " JOIN M_Locator l ON (l.M_Locator_ID=s.M_Locator_ID)  " +
+		 * " JOIN M_AttributeSetInstance asi ON (s.M_AttributeSetInstance_ID=asi.M_AttributeSetInstance_ID) "
+		 * + " join m_product mp on (s.m_product_id=mp.m_product_id)" +
+		 * " WHERE  s.AD_Client_ID= "+AD_Client_ID + " AND s.AD_Org_ID= "+AD_Org_ID +
+		 * " and mp.ref_m_product_id = "+m_pro_ID + " AND l.m_warehouse_id= "+wh_ID +
+		 * " AND l.isintransit = 'N' and asi.M_AttributeSetInstance_ID!=0  and s.qtyonhand>=0 "
+		 * );
+		 */
+
+		sql.append("SELECT\n" + "    coalesce(sum(s.qtyonhand) ,0) AS QtyAvailable\n" + "FROM\n"
+				+ "    M_StorageOnhand s\n" + "WHERE\n" + "    s.AD_Client_ID= " + AD_Client_ID + " AND s.AD_Org_ID= "
+				+ AD_Org_ID + "\n"
+				+ "    AND s.m_locator_id in(select m_locator_id from m_locator l where l.m_warehouse_id = " + wh_ID
+				+ " AND l.isintransit = 'N')\n"
+				+ "    and s.m_product_id in(select m_product_id from m_product p where p.m_product_id=" + m_pro_ID
+				+ " OR p.ref_m_product_id = " + m_pro_ID + ")\n"
 				+ "    and s.M_AttributeSetInstance_ID > 0 and s.qtyonhand != 0 ");
-				
-				
 
 		log.fine("InvSQL=" + sql.toString());
 		try {
@@ -3331,7 +3334,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		}
 		return cQty;
 	}
-	
+
 	public boolean printARinvoice(int record_ID) {
 		//
 		m_AD_Process_ID = 0;
@@ -3371,8 +3374,8 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		if (ok) {
 			para = new MPInstancePara(Env.getCtx(), instance.getAD_PInstance_ID(), 1);
 			para.setParameterName("DocumentNo");
-			//para.setP_String(invDocumentNo);
-			//para.setInfo(invDocumentNo);
+			// para.setP_String(invDocumentNo);
+			// para.setInfo(invDocumentNo);
 			okpara = para.save();
 			log.fine(para.toString());
 		} else {
@@ -3385,7 +3388,7 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 		m_pi.setAD_Client_ID(Env.getAD_Client_ID(Env.getCtx()));
 		m_pi.setAD_PInstance_ID(instance.getAD_PInstance_ID());
 		m_pi.setRecord_ID(record_ID);
-		
+
 		int ii = Env.getContextAsInt(Env.getCtx(), m_WindowNo, "AD_PInstance_ID");
 		ReportStarter pp = new ReportStarter();
 		trx1 = null;
@@ -3403,6 +3406,5 @@ public class WFeedShipmentCommonProduct extends SundrySales implements IFormCont
 
 		return true;
 	}
-
 
 }

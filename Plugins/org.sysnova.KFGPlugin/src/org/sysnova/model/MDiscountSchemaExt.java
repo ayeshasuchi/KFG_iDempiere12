@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Properties;
 import java.util.Vector;
 import java.util.logging.Level;
@@ -1218,6 +1219,43 @@ public class MDiscountSchemaExt extends MDiscountSchema {
 		}
 		return false;
 	}
+	
+	public MDiscountSchemaBreak[] getBreaks(boolean reload)
+	{
+		if (m_breaks != null && !reload)
+			return m_breaks;
+		
+		String sql = "SELECT * FROM M_DiscountSchemaBreak WHERE M_DiscountSchema_ID=? ORDER BY SeqNo";
+		ArrayList<MDiscountSchemaBreak> list = new ArrayList<MDiscountSchemaBreak>();
+		PreparedStatement pstmt = null;
+		ResultSet rs = null;
+		try
+		{
+			pstmt = DB.prepareStatement (sql, get_TrxName());
+			pstmt.setInt (1, getM_DiscountSchema_ID());
+			rs = pstmt.executeQuery ();
+			while (rs.next ())
+			{
+				MDiscountSchemaBreak dsb = new MDiscountSchemaBreak(getCtx(), rs, get_TrxName());
+				if (is_Immutable())
+					dsb.markImmutable();
+				list.add(dsb);
+			}
+		}
+		catch (Exception e)
+		{
+			log.log(Level.SEVERE, sql, e);
+		}
+		finally
+		{
+			DB.close(rs, pstmt);
+			rs = null;
+			pstmt = null;
+		}
+		m_breaks = new MDiscountSchemaBreak[list.size()];
+		list.toArray (m_breaks);
+		return m_breaks;
+	}	//	getBreaks
 	// ==================
 
 }

@@ -60,7 +60,7 @@ import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
 import org.sysnova.webui.window.FDialog1;
-import org.sysnova.model.CBFCalculateFeedQty;
+import org.sysnova.model.CBFFeedScheduleQty;
 import org.sysnova.model.C_KFG_org_parameters;
 import org.compiere.model.GridField;
 import org.sysnova.model.KfgDiscountCalc;
@@ -291,9 +291,10 @@ public class WCBFCreateBatchForm extends CBFSalesOrderForm implements IFormContr
 	
 	private String cbf_chickCode = "399000";
 	private int cbf_chick_ID  =0;
-	private String starter_FeedCode = "1040";
-	private int starter_Feed_ID  =0;
-	CBFCalculateFeedQty feedmethod = null;
+	CBFFeedScheduleQty feedScheduleMethod = null; //@12jul2026@ resolves batch-opening feed(s) from T_CBFFeedSchedule
+	private Label scheduleLabel = new Label("Feed Schedule"); //@14jul2026@
+	private Listbox scheduleField = new Listbox(); //@14jul2026@
+	private int selectedScheduleID = 0; //@14jul2026@
 	//////////////////
 	
 	public WCBFCreateBatchForm() {
@@ -391,7 +392,7 @@ public class WCBFCreateBatchForm extends CBFSalesOrderForm implements IFormContr
 		setStatusID(status_id);
 		setOrgID(AD_Org_ID);// 11 Aug 09
 		
-		feedmethod = new CBFCalculateFeedQty();
+		feedScheduleMethod = new CBFFeedScheduleQty(); //@12jul2026@
 	} // dynParameter
 
 	/**************************************************************************
@@ -431,16 +432,62 @@ public class WCBFCreateBatchForm extends CBFSalesOrderForm implements IFormContr
 		row1 = rows.newRow();
 		row1.appendCellChild(bpartnerLabel, 1);
 		row1.appendCellChild(bpartnerSearch.getComponent(), 4);
-		
+
 		row1.appendCellChild(AddFarmerButton,7);
 		AddFarmerButton.addActionListener(this);
-		
+
+		row1 = rows.newRow(); //@14jul2026@
+		row1.appendCellChild(scheduleLabel, 1);
+		row1.appendCellChild(scheduleField, 4);
+		populateScheduleField();
+		scheduleField.addActionListener(this);
+
 		grpSelectionPanel.appendChild(caption);
 		grpSelectionPanel.appendChild(selectionPanel);
 
 		// Enabled in ActionPerformed
 		confirmPanel.setEnabled("Ok", false);
 	} // createSelectionPanel
+
+	/**
+	 * Populate the Feed Schedule dropdown from T_CBFFeedSchedule (latest ValidFrom first) and
+	 * default-select the latest one. @14jul2026@
+	 */
+	private void populateScheduleField() {
+
+		scheduleField.setRows(1);
+		scheduleField.setMold("select");
+
+		java.util.List<KeyNamePair> schedules = feedScheduleMethod.getSchedules(get_TrxName());
+		for (KeyNamePair schedule : schedules) {
+			scheduleField.appendItem(schedule.getName(), schedule);
+		}
+
+		if (!schedules.isEmpty()) {
+			scheduleField.setSelectedIndex(0); //latest ValidFrom
+			selectedScheduleID = schedules.get(0).getKey();
+		}
+	} // populateScheduleField
+
+	/**
+	 * Recompute and redisplay the batch-opening feed qty (against the currently selected
+	 * schedule) for every farmer/batch row already added to the panel, so changing the Feed
+	 * Schedule updates rows that were entered before the change, not just new ones. @14jul2026@
+	 */
+	private void refreshBatchOpeningFeedQtyForAllRows() {
+		for (int i = 0; i < saveList.size(); i++) {
+			Vector productLine = (Vector) saveList.get(i);
+			WNumberEditor BirdQtyBox = (WNumberEditor) productLine.get(21);
+			BigDecimal requestBirdQty = (BigDecimal) BirdQtyBox.getValue();
+			if (requestBirdQty == null)
+				requestBirdQty = Env.ZERO;
+			BigDecimal batchOpeningFeedQty = feedScheduleMethod.getBatchOpeningFeedQty(get_TrxName(), requestBirdQty, selectedScheduleID);
+			if (batchOpeningFeedQty == null)
+				batchOpeningFeedQty = Env.ZERO;
+			WNumberEditor feedQtyBox = (WNumberEditor) productLine.get(24);
+			feedQtyBox.setValue("" + batchOpeningFeedQty);
+		}
+	} // refreshBatchOpeningFeedQtyForAllRows
 
 	/**
 	 * Get Array of getWareHouses
@@ -499,7 +546,7 @@ public class WCBFCreateBatchForm extends CBFSalesOrderForm implements IFormContr
 
 		form.appendChild(confirmPanel);
 		confirmPanel.setStyle("top:52%;right:4%");
-		form.appendChild(statusBar);
+		//form.appendChild(statusBar);
 		form.setBorder("normal");
 
 		Caption title = new Caption("BP In Location");
@@ -1466,10 +1513,18 @@ public class WCBFCreateBatchForm extends CBFSalesOrderForm implements IFormContr
 				}
 
 							
-			});	
-			
-			
-			
+			});
+
+
+
+		}
+		else if( source == scheduleField ) { //@14jul2026@
+			ListItem selected = scheduleField.getSelectedItem();
+			if (selected != null) {
+				KeyNamePair schedule = (KeyNamePair) selected.getValue();
+				selectedScheduleID = schedule.getKey();
+			}
+			refreshBatchOpeningFeedQtyForAllRows(); //recompute feed qty for rows already in the panel
 		}
 		else if( source == AddFarmerButton ) {
 			
@@ -1800,12 +1855,17 @@ public class WCBFCreateBatchForm extends CBFSalesOrderForm implements IFormContr
 					return;
 				}	
 				
-				starter_Feed_ID= getProductID(starter_FeedCode);
-				if(starter_Feed_ID <= 0) {
-					FDialog.error(m_WindowNo, form, "Error",  "Starter Product Not found");
-					isEntered = false; 
+				if(selectedScheduleID <= 0) { //@14jul2026@
+					FDialog.error(m_WindowNo, form, "Error",  "Select Feed Schedule");
+					isEntered = false;
 					return;
-				}	
+				}
+
+				if(feedScheduleMethod.getBatchOpeningFeedProductDays(get_TrxName(), selectedScheduleID).isEmpty()) { //@14jul2026@
+					FDialog.error(m_WindowNo, form, "Error",  "Batch Opening Feed Product not found in selected Feed Schedule");
+					isEntered = false;
+					return;
+				}
 
 				try {
 					FDialog.ask(m_WindowNo, form, "Confirm Batch\n "+givenMovementList_msg, new Callback<Boolean>() {
@@ -2312,6 +2372,8 @@ public class WCBFCreateBatchForm extends CBFSalesOrderForm implements IFormContr
 				//======
 				if(shed_ID > 0)
 					newBatch.setT_CBF_Shed_ID(shed_ID);
+				if(selectedScheduleID > 0) //@14jul2026@
+					newBatch.setT_CBFFeedSchedule_ID(selectedScheduleID);
 				newBatch.setDay(days.intValue());
 				//newBatch.setDateRequired(startDate);
 				newBatch.setQty(requestBirdQty);
@@ -2378,23 +2440,26 @@ public class WCBFCreateBatchForm extends CBFSalesOrderForm implements IFormContr
 								info=info+"RequisitionLine not saved."+bp.getValue();
 							}
 							
-							// starter 1040
+							// batch opening feed(s) @12jul2026@ from T_CBFFeedSchedule, was hardcoded starter 1040 / pre-starter 1035
 							if(isSaveAll) {
-								requisitionLine= new X_T_RequisitionLine (Env.getCtx(), 0,get_TrxName());
-								requisitionLine.setT_Requisition_ID(T_requisition_ID);
-								requisitionLine.setM_Product_ID(starter_Feed_ID);
-								requisitionLine.setMovementQty(feedQty);
-								requisitionLine.setAD_Org_ID(org_ID);
-								requisitionLine.setProcessed(false);
-								requisitionLine.setTransferQty(Env.ZERO);
-								requisitionLine.setDescription("From Create Batch");
-								isSaverequisitionLine=requisitionLine.save();
-								if(!isSaverequisitionLine)
-								{	
-									isSaveAll= false;
-									info=info+"RequisitionLine not saved."+bp.getValue();
+								java.util.List<CBFFeedScheduleQty.BatchOpeningFeedLine> openingFeedLines
+										= feedScheduleMethod.getBatchOpeningFeedLines(get_TrxName(), requestBirdQty, selectedScheduleID); //@14jul2026@
+								for (CBFFeedScheduleQty.BatchOpeningFeedLine openingFeedLine : openingFeedLines) {
+									requisitionLine= new X_T_RequisitionLine (Env.getCtx(), 0,get_TrxName());
+									requisitionLine.setT_Requisition_ID(T_requisition_ID);
+									requisitionLine.setM_Product_ID(openingFeedLine.productID);
+									requisitionLine.setMovementQty(openingFeedLine.qty);
+									requisitionLine.setAD_Org_ID(org_ID);
+									requisitionLine.setProcessed(false);
+									requisitionLine.setTransferQty(Env.ZERO);
+									requisitionLine.setDescription("From Create Batch");
+									isSaverequisitionLine=requisitionLine.save();
+									if(!isSaverequisitionLine)
+									{
+										isSaveAll= false;
+										info=info+"RequisitionLine not saved."+bp.getValue();
+									}
 								}
-								
 							}
 							
 							
@@ -2402,7 +2467,7 @@ public class WCBFCreateBatchForm extends CBFSalesOrderForm implements IFormContr
 						
 						if(isSaveAll) {
 							
-							newBatch.setIsStarterFeed(true);
+							newBatch.setIsPreStarterFeed(true); //@12jul2026@ was setIsStarterFeed(true)
 							if(!newBatch.save()) {
 								info ="Batch not saved for Farmer "+bp.getValue();
 								isSaveAll=false;					
@@ -2749,11 +2814,11 @@ public class WCBFCreateBatchForm extends CBFSalesOrderForm implements IFormContr
 			
 			if(source  ==  BirdQtyBox) {
 				BigDecimal requestBirdQty = (BigDecimal)  BirdQtyBox.getValue();
-				BigDecimal starter_Feed_Qty = feedmethod.getFeedQty(get_TrxName(), requestBirdQty, "Starter",0);
-				if(starter_Feed_Qty == null)
-					starter_Feed_Qty= Env.ZERO;
+				BigDecimal batchOpeningFeedQty = feedScheduleMethod.getBatchOpeningFeedQty(get_TrxName(), requestBirdQty, selectedScheduleID); //@14jul2026@ combined total across every batch-opening product in the selected schedule
+				if(batchOpeningFeedQty == null)
+					batchOpeningFeedQty= Env.ZERO;
 				WNumberEditor feedQtyBox = (WNumberEditor) productLine.get(24) ;
-				feedQtyBox.setValue(""+starter_Feed_Qty);
+				feedQtyBox.setValue(""+batchOpeningFeedQty);
 			}			
 		}
 		

@@ -104,6 +104,11 @@ import org.zkoss.zul.Radio;
   ayesha-001 -> reviwer entry option, previous it was replaced 
  */
 
+//Modified by Ayesha @24-Jul-2026
+//Added t_kpib_competence_id in kpi_B_Score and replaced index-based mapping
+//with Competency ID-based mapping to prevent mismatches between behavioral
+//data and saved competency score records.
+
 public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implements IFormController, EventListener, ValueChangeListener
 {
 	private static final long serialVersionUID = 1L;	
@@ -317,6 +322,13 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 	boolean isSelf = false;
 	//end
 	
+	/*
+	 * ayesha@29april2026@
+	 * 
+	 */
+	KeyNamePair[] AppraisalRatingKeyNamePair  = null;
+	//
+	
 	private CustomForm form = new CustomForm();
 	int m_WindowNo=form.getWindowNo();
 	public WKraKpiScoreWithBehavioral()
@@ -414,6 +426,20 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 		
 		dateFromField.setValue(startDate);
 		dateToField.setValue(toDate);
+		
+		
+		//
+		AppraisalRatingKeyNamePair = getAppraisalRatingKeyNamePair();
+	}
+
+	private KeyNamePair[] getAppraisalRatingKeyNamePair() {
+		
+		String sql = "" + "SELECT  arl.value::int , arl.name ,arl.value " + "FROM " + "    ad_reference ar "
+				+ "    JOIN ad_ref_list arl ON (arl.ad_reference_id = ar.ad_reference_id) " + "WHERE "
+				+ "    ar.isactive = 'Y' " + "    AND arl.isactive = 'Y' " + "    AND ar.name = 'AppraisalRating' "
+				+ "order by  arl.value::int desc";
+		
+		return DB.getKeyNamePairs(sql, true);
 	}
 
 	private void createSelectionPanel ()
@@ -546,6 +572,8 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 		row1.appendCellChild(isAgreeLabel.rightAlign(),1);
 		isAgreeField.setWidth("70px");
 		row1.appendCellChild(isAgreeField,2);
+		
+		isAgreeField.setEnabled(false);
 		
 		IncrementLabel.setStyle("font-weight: bold;color:#666699");
 		row1.appendCellChild(IncrementLabel.rightAlign(),1);
@@ -988,9 +1016,12 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 					
 					if ( listappRate != null)
 					{
+						/*
 						appRateKeyNamePair = (KeyNamePair) listappRate.getValue();
 						appRatevalue= appRateKeyNamePair.getKey();
 						appRateID=Integer.valueOf( appRatevalue+"").intValue();
+						*/
+						appRateID=(Integer)(listappRate.getValue());
 					}
 					
 					//Checkbox isRating=(Checkbox)line.get(6);
@@ -1016,9 +1047,13 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 					
 					if ( listSelfRate != null)
 					{
+						/*
 						selfRateKeyNamePair = (KeyNamePair) listSelfRate.getValue();
 						selfRatevalue= selfRateKeyNamePair.getKey();
 						selfRateID=Integer.valueOf(selfRatevalue+"").intValue();
+						*/
+						
+						selfRateID=(Integer)(listSelfRate.getValue());
 					}
 					
 					if(source == selfRateList )
@@ -1039,9 +1074,13 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 					
 					if ( listrevRate != null)
 					{
+						/*
 						revRateKeyNamePair = (KeyNamePair) listrevRate.getValue();
 						revRatevalue= revRateKeyNamePair.getKey();
 						revappRateID=Integer.valueOf(revRatevalue+"").intValue();
+						*/
+						
+						revappRateID=(Integer)(listrevRate.getValue());
 					}
 					Label revscoreBox = (Label)line.get(17);
 					if(source == revRateList )
@@ -1222,7 +1261,7 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 					if(user.getC_BPartner_ID() == m_C_BPartner_ID ) {
 						
 						boolean isStopSelfRating = getSelfRatingFromEvaluation((Timestamp)dateFromField.getValue(),(Timestamp)dateToField.getValue());
-						if(isStopSelfRating) {
+						if(isStopSelfRating && !IsAllowAgree ) {
 							FDialog.error(m_WindowNo, form, "Error", "Self Rating of this Employee is off for this period. ");
 							return;
 						}
@@ -1705,11 +1744,11 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				Vector<Object> line = new Vector<Object>();
 //				kpiEmp_ID=rs.getInt(1);
 //				checkTerm2_probationDate=rs.getTimestamp(4);
-				line.add(rs.getString(1));
-				line.add(rs.getString(2));
-				line.add(rs.getString(3));
-				line.add(rs.getString(4));
-				line.add(rs.getString(5));
+				line.add(rs.getString(1)); //0
+				line.add(rs.getString(2)); //1
+				line.add(rs.getString(3)); //2
+				line.add(rs.getString(4)); //3
+				line.add(rs.getString(5)); // 4 t_kpib_competence_id
 				line.add(rs.getString(6));
 				line.add(rs.getString(7));
 				kraKpi_BList.add(line);
@@ -1817,10 +1856,13 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;
 		String sql= "SELECT com.t_kpib_competencyscore_id ,com.appraiserrating1, com.apraisercomments, com.selfrating1, com.selfcomments"
-				+ " ,com.ReviewerRating, com.ReviewerComments "
+				+ " ,com.ReviewerRating, com.ReviewerComments"
+				+  " , com.t_kpib_competence_id " //8
 				+ " From t_kpib_competencyscore as com"
 				+ " join t_kpibehaviour as escore on escore.t_kpibehaviour_id = com.t_kpibehaviour_id"
-				+ " WHERE escore.t_kpibehaviour_id = '"+kpiEmp_B_ID+"' order by com.t_kpib_competencyscore_id";
+				+ " WHERE escore.t_kpibehaviour_id = '"+kpiEmp_B_ID+"' "
+						+ " order by com.t_kpib_competencyscore_id"
+						+ " ";
 				
 		try
 		{
@@ -1828,13 +1870,14 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 			rs = pstmt.executeQuery();
 			while(rs.next()){	
 				Vector<Object> line = new Vector<Object>();
-				line.add(rs.getInt(1));
+				line.add(rs.getInt(1)); //t_kpib_competencyscore_id
 				line.add(rs.getBigDecimal(2));
 				line.add(rs.getString(3));
 				line.add(rs.getBigDecimal(4));
 				line.add(rs.getString(5));
 				line.add(rs.getBigDecimal(6));
 				line.add(rs.getString(7));
+				line.add(rs.getInt(8)); // 7 t_kpib_competence_id
 				kpi_B_Score.add(line);
 			}
 			rs.close();
@@ -1888,8 +1931,23 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 					
 					if (kpi_B_Score.size()>0 && kpi_B_Score !=null) {
 						
-						
-					Vector lineKpiScore=(Vector)kpi_B_Score.get(kpiScoreCount);
+					//by ayesha @24jun2026@ for mismatching record if one entry missing by user 
+					//Vector lineKpiScore=(Vector)kpi_B_Score.get(kpiScoreCount);
+					int competenceId = Integer.parseInt(line.get(5).toString());
+
+					Vector lineKpiScore = null;
+
+					for (Object obj : kpi_B_Score) {
+					    Vector v = (Vector)obj;
+
+					    if (((Integer)v.get(7)) == competenceId) {
+					        lineKpiScore = v;
+					        break;
+					    }
+					}
+
+					if(lineKpiScore == null)
+					    continue;
 					
 					BigDecimal rs100 = new BigDecimal(100);
 					weight = rs100.divide(new BigDecimal(TotalCom));
@@ -1960,7 +2018,16 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 					}
 					//end
 					
-					kpiScoreCount++;
+					//
+					if(IsAllowAgree) {
+						selfRateList.setEnabled(false);
+						selfCommentBox.setReadonly(true);
+					}else {
+						selfRateList.setEnabled(true);
+						selfCommentBox.setReadonly(false);
+					}
+					//
+					//kpiScoreCount++;
 					
 					}
 				}
@@ -2132,6 +2199,8 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				listboxSelfRaring = new Listbox();
 				listboxSelfRaring.setRows(1);
 				listboxSelfRaring.setMold("select");
+				
+				/*
 				listboxSelfRaring.appendItem("-Select-", -1);
 				listboxSelfRaring.appendItem("Exceeds Expectations (EE)", 5);
 				listboxSelfRaring.appendItem("Fully Meet Expectations (FME)", 4);
@@ -2139,6 +2208,13 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				listboxSelfRaring.appendItem("Partially Met Expectations (PME)", 2);
 				listboxSelfRaring.appendItem("Requires Significant Improvement (RSI)", 1);
 				listboxSelfRaring.appendItem("Does not Meet Expectation (DME)", 0);
+				*/
+				
+				for (int j = 0; j < AppraisalRatingKeyNamePair.length; j++)
+				{
+					listboxSelfRaring.appendItem(AppraisalRatingKeyNamePair[j].getName(), AppraisalRatingKeyNamePair[j].getKey());					
+				}	
+				//
 				assignedEmpRow.appendCellChild(listboxSelfRaring,1);
 				listboxSelfRaring.addActionListener(this);
 				ZKUpdateUtil.setWidth(listboxSelfRaring, "100%");
@@ -2151,6 +2227,7 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				listboxAppraiserRaring = new Listbox();
 				listboxAppraiserRaring.setRows(1);
 				listboxAppraiserRaring.setMold("select");
+				/*
 				listboxAppraiserRaring.appendItem("-Select-", -1);
 				listboxAppraiserRaring.appendItem("Exceeds Expectations (EE)", 5);
 				listboxAppraiserRaring.appendItem("Fully Meet Expectations (FME)", 4);
@@ -2158,6 +2235,11 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				listboxAppraiserRaring.appendItem("Partially Met Expectations (PME)", 2);
 				listboxAppraiserRaring.appendItem("Requires Significant Improvement", 1);
 				listboxAppraiserRaring.appendItem("Does not Meet Expectation (DME)", 0);
+				*/
+				for (int j = 0; j < AppraisalRatingKeyNamePair.length; j++)
+				{
+					listboxAppraiserRaring.appendItem(AppraisalRatingKeyNamePair[j].getName(), AppraisalRatingKeyNamePair[j].getKey());					
+				}	
 				assignedEmpRow.appendCellChild(listboxAppraiserRaring,1);
 				listboxAppraiserRaring.addActionListener(this);
 				ZKUpdateUtil.setWidth(listboxAppraiserRaring, "100%");
@@ -2220,6 +2302,7 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				listboxReviewerRaring = new Listbox();
 				listboxReviewerRaring.setRows(1);
 				listboxReviewerRaring.setMold("select");
+				/*
 				listboxReviewerRaring.appendItem("-Select-", -1);
 				listboxReviewerRaring.appendItem("Exceeds Expectations (EE)", 5);
 				listboxReviewerRaring.appendItem("Fully Meet Expectations (FME)", 4);
@@ -2227,6 +2310,13 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				listboxReviewerRaring.appendItem("Partially Met Expectations (PME)", 2);
 				listboxReviewerRaring.appendItem("Requires Significant Improvement", 1);
 				listboxReviewerRaring.appendItem("Does not Meet Expectation (DME)", 0);
+				*/
+				
+				for (int j = 0; j < AppraisalRatingKeyNamePair.length; j++)
+				{
+					listboxReviewerRaring.appendItem(AppraisalRatingKeyNamePair[j].getName(), AppraisalRatingKeyNamePair[j].getKey());					
+				}	
+				
 				assignedEmpRow.appendCellChild(listboxReviewerRaring,1);
 				listboxReviewerRaring.addActionListener(this);
 				ZKUpdateUtil.setWidth(listboxReviewerRaring, "100%");
@@ -2297,7 +2387,7 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 					
 					if(appraiserBP ==  reviewerBp) {
 						listboxReviewerRaring.setEnabled(true);
-						reviewerComment.setReadonly(false);
+						reviewerComment.setReadonly(false);												
 					}
 				}
 				else{
@@ -2594,7 +2684,7 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				if(user.getC_BPartner_ID() == m_C_BPartner_ID ) {
 					
 					boolean isStopSelfRating = getSelfRatingFromEvaluation((Timestamp)dateFromField.getValue(),(Timestamp)dateToField.getValue());
-					if(isStopSelfRating) {
+					if(isStopSelfRating && !IsAllowAgree) {
 						FDialog.error(m_WindowNo, form, "Error", "Self Rating of this Employee is off for this period. ");
 						return;
 					}
@@ -2687,7 +2777,7 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				
 				t=new Label("Measurable Criteria");
 				t.setStyle("font-weight:bold");
-				assignedEmpRow.appendCellChild(t,2);
+				//assignedEmpRow.appendCellChild(t,2);
 				
 				t=new Label("Target ");
 				t.setStyle("font-weight:bold");
@@ -2813,7 +2903,7 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				
 			Label measurableCriteria=new Label();
 			measurableCriteria.setValue(kpiObj.getCriteria());
-			assignedEmpRow.appendCellChild(measurableCriteria,2);
+			//assignedEmpRow.appendCellChild(measurableCriteria,2);
 			saveLine.add(measurableCriteria); //3
 
 			Label target=new Label();
@@ -2852,6 +2942,7 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 			saveLine.add(db); //6
 			//db.setVisible(false)
 
+			/*
 			ArrayList<KeyNamePair> list = new ArrayList<KeyNamePair>();
 			list.add (new KeyNamePair(-1, "-Select-"));
 			list.add(new KeyNamePair(5, "Exceeds Expectations (EE)"));
@@ -2860,25 +2951,26 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 			list.add(new KeyNamePair(2, "Partially Met Expectations (PME)"));
 			list.add(new KeyNamePair(1, "Requires Significant Improvement (RSI"));
 			list.add(new KeyNamePair(0, "Does not Meet Expectation (DME)"));
+			*/
 			
 			Listbox selfRating = new Listbox();
-			KeyNamePair[] selfRatingKeyNamePair = null;
+			//KeyNamePair[] selfRatingKeyNamePair = null;
 			selfRating.setRows(1);
 			selfRating.setMold("select");
-	        KeyNamePair[] retValue = new KeyNamePair[list.size()];
-	        list.toArray(retValue);
-	        selfRatingKeyNamePair=retValue;
+	        //KeyNamePair[] retValue = new KeyNamePair[list.size()];
+	       //list.toArray(retValue);
+	        //selfRatingKeyNamePair=retValue;
 
-			for (int j = 0; j < selfRatingKeyNamePair.length; j++)
+			for (int j = 0; j < AppraisalRatingKeyNamePair.length; j++)
 			{
-				selfRating.appendItem(selfRatingKeyNamePair[j].getName(), selfRatingKeyNamePair[j]);
+				selfRating.appendItem(AppraisalRatingKeyNamePair[j].getName(), AppraisalRatingKeyNamePair[j].getKey());
 				if(termID == 1){
-					if(kpiObj.getSelfRating() != null && kpiObj.getSelfRating() != "" && Integer.parseInt(kpiObj.getSelfRating()) == selfRatingKeyNamePair[j].getKey()){
+					if(kpiObj.getSelfRating() != null && kpiObj.getSelfRating() != "" && Integer.parseInt(kpiObj.getSelfRating()) == AppraisalRatingKeyNamePair[j].getKey()){
 						selfRating.setSelectedIndex(j);
 					}
 				}
 				else{
-					if(kpiObj.getSelfRating_1() != null && kpiObj.getSelfRating_1() != "" && Integer.parseInt(kpiObj.getSelfRating_1()) == selfRatingKeyNamePair[j].getKey()){
+					if(kpiObj.getSelfRating_1() != null && kpiObj.getSelfRating_1() != "" && Integer.parseInt(kpiObj.getSelfRating_1()) == AppraisalRatingKeyNamePair[j].getKey()){
 						selfRating.setSelectedIndex(j);
 					}
 				}
@@ -2930,24 +3022,24 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 			ZKUpdateUtil.setWidth(selfComment, "100%");
 
 			Listbox appraiserRating = new Listbox();
-			KeyNamePair[] appraiserRatingKeyNamePair = null;
+			//KeyNamePair[] appraiserRatingKeyNamePair = null;
 			appraiserRating.setRows(1);
 			appraiserRating.setMold("select");
-	        KeyNamePair[] retValue1 = new KeyNamePair[list.size()];
-	        list.toArray(retValue1);
-	        appraiserRatingKeyNamePair=retValue1;
+	        //KeyNamePair[] retValue1 = new KeyNamePair[list.size()];
+	       // list.toArray(retValue1);
+	       // appraiserRatingKeyNamePair=retValue1;
 
-			for (int j = 0; j < appraiserRatingKeyNamePair.length; j++)
+			for (int j = 0; j < AppraisalRatingKeyNamePair.length; j++)
 			{
-				appraiserRating.appendItem(appraiserRatingKeyNamePair[j].getName(), appraiserRatingKeyNamePair[j]);
+				appraiserRating.appendItem(AppraisalRatingKeyNamePair[j].getName(), AppraisalRatingKeyNamePair[j].getKey());
 				
 				if(termID == 1){
-					if(kpiObj.getApraiserRating() != null && kpiObj.getApraiserRating() != "" && Integer.parseInt(kpiObj.getApraiserRating()) == appraiserRatingKeyNamePair[j].getKey()){
+					if(kpiObj.getApraiserRating() != null && kpiObj.getApraiserRating() != "" && Integer.parseInt(kpiObj.getApraiserRating()) == AppraisalRatingKeyNamePair[j].getKey()){
 						appraiserRating.setSelectedIndex(j);
 					}
 				}
 				else{
-					if(kpiObj.getApraiserRating_1() != null && kpiObj.getApraiserRating_1() != "" && Integer.parseInt(kpiObj.getApraiserRating_1()) == appraiserRatingKeyNamePair[j].getKey()){
+					if(kpiObj.getApraiserRating_1() != null && kpiObj.getApraiserRating_1() != "" && Integer.parseInt(kpiObj.getApraiserRating_1()) == AppraisalRatingKeyNamePair[j].getKey()){
 						appraiserRating.setSelectedIndex(j);
 					}
 				}
@@ -2997,20 +3089,32 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 			
 			//ayesha-001 reviewer entry
 			Listbox reviewerRating = new Listbox();
-			KeyNamePair[] reviewerRatingKeyNamePair = null;
+			//KeyNamePair[] reviewerRatingKeyNamePair = null;
 			reviewerRating.setRows(1);
 			reviewerRating.setMold("select");
-	        retValue1 = new KeyNamePair[list.size()];
-	        list.toArray(retValue1);
-	        reviewerRatingKeyNamePair=retValue1;
+	      //  retValue1 = new KeyNamePair[list.size()];
+	      //  list.toArray(retValue1);
+	     //   reviewerRatingKeyNamePair=retValue1;
 
-			for (int j = 0; j < reviewerRatingKeyNamePair.length; j++)
+			//
+			
+			
+			//
+			for (int j = 0; j < AppraisalRatingKeyNamePair.length; j++)
 			{
-				reviewerRating.appendItem(reviewerRatingKeyNamePair[j].getName(), reviewerRatingKeyNamePair[j]);
-				
+				reviewerRating.appendItem(AppraisalRatingKeyNamePair[j].getName(), AppraisalRatingKeyNamePair[j].getKey());
+				//System.out.println(" ayesha ,,,, "+kra1+" , "+Integer.parseInt(kpiObj.getReviewerRating())+" , "+Integer.parseInt(kpiObj.getApraiserRating()));
 				if(termID == 1){
-					if(kpiObj.getReviewerRating() != null && kpiObj.getReviewerRating() != "" && Integer.parseInt(kpiObj.getReviewerRating()) == reviewerRatingKeyNamePair[j].getKey()){
+					if(kpiObj.getReviewerRating() != null && kpiObj.getReviewerRating() != "" && Integer.parseInt(kpiObj.getReviewerRating()) == AppraisalRatingKeyNamePair[j].getKey()
+							 && kpiObj.getReviewerMark() != null && kpiObj.getReviewerMark().signum() != 0
+							){
 						reviewerRating.setSelectedIndex(j);
+					}else {
+						if(loginBP == reviewerBP && reviewerRating.getSelectedIndex() <= 0 ) {
+							if(kpiObj.getApraiserRating() != null && kpiObj.getApraiserRating() != "" && Integer.parseInt(kpiObj.getApraiserRating()) == AppraisalRatingKeyNamePair[j].getKey()){
+								reviewerRating.setSelectedIndex(j);
+							}
+						}
 					}
 				}
 			}		
@@ -3025,8 +3129,14 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 			saveLine.add(ReviewerScoreField); //17
 			
 			if(termID == 1){
-				if(kpiObj.getReviewerMark() != null){
+				if(kpiObj.getReviewerMark() != null && kpiObj.getReviewerMark().signum() != 0){
 					ReviewerScoreField.setValue((kpiObj.getReviewerMark()).toString());
+				}else {
+					if(loginBP == reviewerBP) {
+						if(kpiObj.getMark() != null){
+							ReviewerScoreField.setValue((kpiObj.getMark()).toString());
+						}
+					}
 				}
 			}
 			ReviewerScoreField.setStyle("text-align: right;font-weight:bold;");	
@@ -3080,10 +3190,31 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 					if(appraiserBP ==  reviewerBP) {
 						reviewerRating.setEnabled(true);
 						ReviewerComment.setReadonly(false);
+						
+						appraiserRating.setEnabled(true);
+						appraiserComment.setReadonly(false);
 					}
 				}
 				else{
 					if(user.getC_BPartner_ID() == m_C_BPartner_ID ){
+						
+						//
+						if(IsAllowAgree) {
+							selfRating.setEnabled(false);
+							selfComment.setReadonly(true);
+							acheiveBox.setReadWrite(false);
+							
+							isAgreeField.setEnabled(true);
+						}else {
+							selfRating.setEnabled(true);
+							selfComment.setReadonly(false);
+							acheiveBox.setReadWrite(true);
+							
+							isAgreeField.setEnabled(false);
+						}
+					 						
+						//
+						
 						appraiserRating.setEnabled(false);
 						appraiserComment.setReadonly(true);
 						
@@ -3298,6 +3429,18 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				//AppraiserDesTxt.setValue("");
 			}
 			//end
+			
+			if(beh_appraiserBP  > 0 && beh_reviewerBP > 0) {
+			
+				MHREmployee appraiser = new MHREmployee(Env.getCtx(),beh_appraiserBP,null);
+				MHREmployee reviewer = new MHREmployee(Env.getCtx(),beh_reviewerBP,null);
+				int appraiserBP = appraiser.getC_BPartner_ID();
+				int reviewerBp = reviewer.getC_BPartner_ID();
+				
+				if(appraiserBP == reviewerBp) {
+					AppraiserDesTxt.setReadonly(false);
+				}
+			}
 
 		}
 		else{
@@ -3370,9 +3513,13 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 					
 					if ( listselfRate != null)
 					{
+						/*
 						selfRateKeyNamePair = (KeyNamePair) listselfRate.getValue();
 						selfRatevalue= selfRateKeyNamePair.getKey();
 						selfRateID=Integer.valueOf( selfRatevalue+"").intValue();
+						*/
+						
+						selfRateID=(Integer)(listselfRate.getValue());
 					}
 					
 					if(selfRateID <= 0){
@@ -3393,9 +3540,14 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				KeyNamePair selfRateKeyNamePair = null;
 
 				if (listselfRate != null) {
+					
+					/*
 					selfRateKeyNamePair = (KeyNamePair) listselfRate.getValue();
 					selfRatevalue = selfRateKeyNamePair.getKey();
 					selfRateID = Integer.valueOf(selfRatevalue + "").intValue();
+					*/
+					
+					selfRateID=(Integer)(listselfRate.getValue());
 				}
 
 				Listbox appRateList = (Listbox) line.get(9);
@@ -3405,9 +3557,13 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				KeyNamePair appRateKeyNamePair = null;
 
 				if (listselfRate != null) {
+					/*
 					appRateKeyNamePair = (KeyNamePair) listappRate.getValue();
 					appRatevalue = appRateKeyNamePair.getKey();
 					appRateID = Integer.valueOf(appRatevalue + "").intValue();
+					*/
+					
+					appRateID=(Integer)(listappRate.getValue());
 				}
 
 				String selfCom = ((Textbox) line.get(8)).getValue();
@@ -3426,6 +3582,36 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 						return;
 					}
 				}
+				
+				
+				Listbox revRateList = (Listbox) line.get(16);
+				int revappRateID = 0;
+				ListItem listrevRate = revRateList.getSelectedItem();
+				Object revRatevalue = null;
+				KeyNamePair revRateKeyNamePair = null;
+
+				if (listrevRate != null) {
+					
+					/*
+					revRateKeyNamePair = (KeyNamePair) listrevRate.getValue();
+					revRatevalue = revRateKeyNamePair.getKey();
+					revappRateID = Integer.valueOf(revRatevalue + "").intValue();
+					*/
+					
+					revappRateID=(Integer)(listrevRate.getValue());
+				}
+				String revCom = ((Textbox)line.get(18)).getValue();
+				if (revappRateID > 0 && (revappRateID >= 4 && revappRateID <= 5) && isReviewer) {
+					if (revCom == null || revCom.isEmpty() || revCom.equals("null")) {
+						FDialog.error(m_WindowNo, form, "Error",
+								"Give value of Reviewer Comment for KPI : " + kpi + " [" + kri + "]");
+						return;
+					}
+				}
+				
+				//
+				
+				
 				
 				//
 				BigDecimal achievce=Env.ZERO;
@@ -3857,11 +4043,34 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 		  						if (kpi_B_Score.size()>1 && kpi_B_Score !=null ) {
 		  										  						
 				  						Vector line=(Vector)behavioralList.get(i);
-				  						
+				  										  						
 				  						if (Integer.parseInt(line.get(5).toString()) != id) {
 
-			  								Vector<Object> lineKpiScore = (Vector)kpi_B_Score.get(lineKpiScoreCount);
-			  								kpiEmp_B_Det_ID = Integer.parseInt(lineKpiScore.get(0).toString());
+				  							//
+			  								//Vector<Object> lineKpiScore = (Vector)kpi_B_Score.get(lineKpiScoreCount);
+			  								//kpiEmp_B_Det_ID = Integer.parseInt(lineKpiScore.get(0).toString());
+				  							
+				  							int competenceId = Integer.parseInt(line.get(5).toString());
+
+				  							Vector<Object> lineKpiScore = null;
+
+				  							for(Object obj : kpi_B_Score){
+				  							    Vector<Object> v = (Vector<Object>)obj;
+
+				  							    if(Integer.parseInt(v.get(7).toString()) == competenceId){
+				  							        lineKpiScore = v;
+				  							        break;
+				  							    }
+				  							}
+
+				  							if(lineKpiScore != null){
+				  							    kpiEmp_B_Det_ID =
+				  							            Integer.parseInt(lineKpiScore.get(0).toString());
+				  							}
+				  							else{
+				  							    kpiEmp_B_Det_ID = 0;
+				  							}
+				  							
 			  								empScoreDetails = new X_T_KPIB_CompetencyScore(Env.getCtx(),kpiEmp_B_Det_ID, get_TrxName());
 			  								
 //				  							kpiEmp_ID = empScore.getT_KPIB_EmployeeScore_ID();
@@ -3910,7 +4119,7 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 					  						//end
 					  						
 					  						boolean resultSet=empScoreDetails.save();
-					  						lineKpiScoreCount++;
+					  						//lineKpiScoreCount++;
 						  					if(!resultSet){
 						  						IsCommit=false;
 					  							//trx.rollback();
@@ -4188,9 +4397,14 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 	  						
 	  						if ( listselfRate != null)
 	  						{
+	  							/*
 	  							selfRateKeyNamePair = (KeyNamePair) listselfRate.getValue();
 	  							selfRatevalue= selfRateKeyNamePair.getKey();
 	  							selfRateID=Integer.valueOf( selfRatevalue+"").intValue();
+	  							*/
+	  							
+	  							selfRateID=(Integer)(listselfRate.getValue());
+	  							selfRatevalue = ""+selfRateID;
 	  						} 						
 	  						
 	  						Listbox appRateList=(Listbox)line.get(9);
@@ -4201,9 +4415,14 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 	  						
 	  						if ( listselfRate != null)
 	  						{
+	  							/*
 	  							appRateKeyNamePair = (KeyNamePair) listappRate.getValue();
 	  							appRatevalue= appRateKeyNamePair.getKey();
 	  							appRateID=Integer.valueOf( appRatevalue+"").intValue();
+	  							*/
+	  							
+	  							appRateID=(Integer)(listappRate.getValue());
+	  							appRatevalue = ""+appRateID;
 	  						}
   							//if(score.compareTo(Env.ZERO) > 0){
   								
@@ -4235,9 +4454,15 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 		  						
 		  						if ( listrevRate != null)
 		  						{
+		  							/*
 		  							revRateKeyNamePair = (KeyNamePair) listrevRate.getValue();
 		  							revRatevalue= revRateKeyNamePair.getKey();
 		  							revappRateID=Integer.valueOf(revRatevalue+"").intValue();
+		  							*/
+		  							
+		  							revappRateID=(Integer)(listrevRate.getValue());
+		  							revRatevalue = ""+revappRateID;
+		  							
 		  						}
 		  						if(revappRateID >= 0)
 		  							kpiGoal.setReviewerRating(revRatevalue.toString());
@@ -4411,12 +4636,13 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 		
 	//============== by ayesha for access 
 	
-
+	boolean IsAllowAgree = false;
 	private boolean getSelfRatingFromEvaluation(Timestamp p_DateFrom,Timestamp p_DateTo) {
 		
 		boolean isstop = false;
+		 IsAllowAgree = false;
 		
-		String sql =" select IsSelfRating from HR_KPI_EvaluationRate where date1::date = '"+p_DateTo+"'::date "
+		String sql =" select IsSelfRating, IsAllowAgree from HR_KPI_EvaluationRate where date1::date = '"+p_DateTo+"'::date "
 				+ " ";
 		
 		PreparedStatement pstmt = null;
@@ -4426,6 +4652,7 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
             rs = pstmt.executeQuery();
             while (rs.next()) {
             	isstop = rs.getBoolean(1);
+            	IsAllowAgree = rs.getBoolean(2);
             }
         } // try
         catch (SQLException ex)
@@ -4577,19 +4804,40 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 				Vector line = (Vector) behavioralList.get(i);
 
 				if (Integer.parseInt(line.get(5).toString()) != id) {
+										
+					//Vector<Object> lineKpiScore = (Vector) kpi_B_Score.get(lineKpiScoreCount);
+					int competenceId = Integer.parseInt(line.get(5).toString());
 
-					Vector<Object> lineKpiScore = (Vector) kpi_B_Score.get(lineKpiScoreCount);
+					Vector<Object> lineKpiScore = null;
+
+					for(Object obj : kpi_B_Score){
+					    Vector<Object> v = (Vector<Object>)obj;
+
+					    if(Integer.parseInt(v.get(7).toString()) == competenceId){
+					        lineKpiScore = v;
+					        break;
+					    }
+					}
+
+					if(lineKpiScore == null)
+					    continue;
 
 					Listbox appraiserRating = (Listbox) line.get(3);
 					ListItem appRate = appraiserRating.getSelectedItem();
-					int appRateIndex = Integer.parseInt(appRate.getValue().toString());
+					
+					int appRateIndex = -1;
+					if(appRate.getValue().toString() != null && !appRate.getValue().toString().isEmpty())
+						appRateIndex = Integer.parseInt(appRate.getValue().toString());
 					BigDecimal appRated = new BigDecimal(appRateIndex);
 
 					String ApraiserComments = ((Textbox) line.get(8)).getValue();
 
 					Listbox selfRating = (Listbox) line.get(1);
 					ListItem selfRate = selfRating.getSelectedItem();
-					int selfRateIndex = Integer.parseInt(selfRate.getValue().toString());
+					
+					int selfRateIndex = -1;
+					if(selfRate.getValue().toString() != null && !selfRate.getValue().toString().isEmpty())
+						selfRateIndex = Integer.parseInt(selfRate.getValue().toString());
 					BigDecimal selfRated = new BigDecimal(selfRateIndex);
 
 					String selfComments = ((Textbox) line.get(7)).getValue();
@@ -4597,7 +4845,7 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 
 					id = Integer.parseInt(line.get(5).toString());
 
-					lineKpiScoreCount++;
+					//lineKpiScoreCount++;
 
 					if (selfRateIndex > 0 && (selfRateIndex >= 4 && selfRateIndex <= 5) && !isAppraiser
 							&& !isReviewer) {
@@ -4715,9 +4963,13 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 					
 					if ( listselfRate != null)
 					{
+						/*
 						selfRateKeyNamePair = (KeyNamePair) listselfRate.getValue();
 						selfRatevalue= selfRateKeyNamePair.getKey();
 						selfRateID=Integer.valueOf( selfRatevalue+"").intValue();
+						*/
+						
+						selfRateID=(Integer)(listselfRate.getValue());
 					}
 					
 					if(selfRateID <= 0){
@@ -4934,9 +5186,14 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 	  						
 	  						if ( listselfRate != null)
 	  						{
+	  							/*
 	  							selfRateKeyNamePair = (KeyNamePair) listselfRate.getValue();
 	  							selfRatevalue= selfRateKeyNamePair.getKey();
 	  							selfRateID=Integer.valueOf( selfRatevalue+"").intValue();
+	  							*/
+	  							
+	  							selfRateID=(Integer)(listselfRate.getValue());
+	  							selfRatevalue = ""+selfRateID;
 	  						} 						
 	  						
 	  						Listbox appRateList=(Listbox)line.get(9);
@@ -4947,9 +5204,14 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 	  						
 	  						if ( listselfRate != null)
 	  						{
+	  							/*
 	  							appRateKeyNamePair = (KeyNamePair) listappRate.getValue();
 	  							appRatevalue= appRateKeyNamePair.getKey();
 	  							appRateID=Integer.valueOf( appRatevalue+"").intValue();
+	  							*/
+	  							
+	  							appRateID=(Integer)(listappRate.getValue());
+	  							appRatevalue = ""+appRateID;
 	  						}
   							//if(score.compareTo(Env.ZERO) > 0){
   								
@@ -4981,9 +5243,14 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 		  						
 		  						if ( listrevRate != null)
 		  						{
+		  							/*
 		  							revRateKeyNamePair = (KeyNamePair) listrevRate.getValue();
 		  							revRatevalue= revRateKeyNamePair.getKey();
 		  							revappRateID=Integer.valueOf(revRatevalue+"").intValue();
+		  							*/
+		  							
+		  							revappRateID=(Integer)(listrevRate.getValue());
+		  							revRatevalue = ""+revappRateID;
 		  						}
 		  						if(revappRateID >= 0)
 		  							kpiGoal.setReviewerRating(revRatevalue.toString());
@@ -5433,4 +5700,3 @@ public class WKraKpiScoreWithBehavioral extends KraKpiScoreWithBehavioral implem
 
 
 }
-

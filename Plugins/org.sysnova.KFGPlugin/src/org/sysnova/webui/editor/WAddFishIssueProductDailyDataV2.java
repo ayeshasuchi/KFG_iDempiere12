@@ -720,7 +720,8 @@ public class WAddFishIssueProductDailyDataV2 extends Window implements EventList
 				MProduct p_product = new MProduct(Env.getCtx(), selectm_M_Product_ID, null);				
 				BigDecimal avalQty =  getAvailableQty(AD_Org_ID,M_Locator_ID, selectm_M_Product_ID) ;
 				productuomlbl.setValue(""+p_product.getUOMSymbol());
-				productavalQtylbl.setValue(""+avalQty);		
+				//productavalQtylbl.setValue(""+avalQty);	
+				productavalQtylbl.setValue(String.format("%.5f", avalQty));
 			}
 				
 		}
@@ -802,7 +803,7 @@ public class WAddFishIssueProductDailyDataV2 extends Window implements EventList
 			ResultSet rs = pstmt.executeQuery();
 			while (rs.next()) {
 				if (rs.getBigDecimal(1) != null)
-					qty = rs.getBigDecimal(1).setScale(0, BigDecimal.ROUND_HALF_UP);
+					qty = rs.getBigDecimal(1).setScale(5, BigDecimal.ROUND_HALF_UP);
 
 			}
 			rs.close();

@@ -1929,6 +1929,17 @@ public class WChallanPreparationForm implements IFormController, EventListener<E
 			if (trx != null)
 				trx.close();
 			set_TrxName(null);
+			
+				
+			if(isSave) {
+				FDialog.info(m_WindowNo, form, "info", info);
+			}
+			else {
+				FDialog.error(m_WindowNo, form, "Error", info);
+			}
+			
+			//
+			
 			binListBox.setValue(null);
 			tdsNameField.setValue(null);
 			taxSectionField.setValue(null);
@@ -1940,14 +1951,7 @@ public class WChallanPreparationForm implements IFormController, EventListener<E
 			orgListBox.setValue(null);
 			AD_Org_ID = 0;
 			addProductLines();
-			
-			
-			if(isSave) {
-				FDialog.info(m_WindowNo, form, "info", info);
-			}
-			else {
-				FDialog.error(m_WindowNo, form, "Error", info);
-			}
+			//
 		}
 		
 	}
@@ -2070,7 +2074,7 @@ public class WChallanPreparationForm implements IFormController, EventListener<E
 		if(taxLawName != null)
 		{
 			if(taxLawName != "")
-				whrQry = " AND law = '"+taxLawName+"'";
+				whrQry = " AND tt.law = '"+taxLawName+"'";
 		}
 		if(tdsName != null)
 		{
@@ -2111,7 +2115,7 @@ public class WChallanPreparationForm implements IFormController, EventListener<E
 				query_org = AD_Org_ID;
 			}
 			
-			sql=      " select string_agg(distinct tt.name, ',') as tdsName,law tdsSection,tbc.documentno as bill_doc,"
+			sql=      " select string_agg(distinct tt.name, ',') as tdsName,tt.law tdsSection,tbc.documentno as bill_doc,"
 					+ " (select documentno from c_order where c_order_id = tbc.c_order_id)  as PoNumber "
 					+ " ,bill_number,bp.c_bpartner_id"
 					+ " ,bp.value|| '-' || bp.name as bp, "
@@ -2122,7 +2126,7 @@ public class WChallanPreparationForm implements IFormController, EventListener<E
 					+ " (select cb.name as name from ad_user au "
 					+ " join c_bpartner cb on (cb.c_bpartner_id = au.c_bpartner_id) "
 					+ " where ad_user_id = checked_by_id ) as billCheckedBy "
-					+ " ,row_number() over (order by bp.name,bp.value,law)"
+					+ " ,row_number() over (order by bp.name,bp.value,tt.law)"
 					+ " ,string_agg(Distinct ci.documentno, ',') invDoc,tbc.t_bill_checking_id"
 					+ " ,array_agg(ci2.c_invoiceline_id),0 as rate ,0"
 					+ " from t_bill_checking tbc"
@@ -2157,9 +2161,9 @@ public class WChallanPreparationForm implements IFormController, EventListener<E
 					+ "' ) "
 					+ " and (Select AD_Org_ID from AD_user where AD_User_ID=tbc.checked_by_id)= "
 					+ " (Select AD_Org_ID from AD_user where AD_User_ID="+AD_User_ID+") "
-					+ " group by tbc.t_bill_checking_id,bp.value,bp.name,law,bp.c_bpartner_id,tbc.t_bill_checking_id"
+					+ " group by tbc.t_bill_checking_id,bp.value,bp.name,tt.law,bp.c_bpartner_id,tbc.t_bill_checking_id"
 					+ " having sum(abs(ci2.taxamt)) != 0 "
-					+ " order by bp.name,bp.value,law"
+					+ " order by bp.name,bp.value,tt.law"
 					+ " ";
 		}
 		else if((challanTypeID == 1 || challanTypeID == 2 ) && SaveT_Challan_ID == 0 ) /*Vat*/

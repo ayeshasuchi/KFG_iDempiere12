@@ -6,12 +6,16 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Properties;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.Vector;
 import java.util.concurrent.TimeUnit;
@@ -78,6 +82,7 @@ import org.adempiere.util.Callback;
  * 2024-07-27 open @25jul2024
  * 2025-05-24 open @22may2024
   * 2025-12-27 open @23Dec2024
+  * 23-May-2026 open
  */
 public class WCanteenMealEntry extends CanteenMealEntry implements IFormController, EventListener<Event> , ValueChangeListener 
 {
@@ -239,11 +244,29 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
 	
 	//end
 	
+	//
+/*	Set<String> enabledDates = Set.of(
+		    "2024-06-08",
+		    "2024-07-27",
+		    "2025-05-24",
+		    "2025-12-27",
+		    "2026-05-23",
+		    "2026-10-17"
+		);
+		*/
+	//
+	String enabledDates=null;
+	int allowAdvanceDays=0;
+	
+	int vendor_ID = 0;
+	
 	public WCanteenMealEntry()
 	{
 		log.info("");
 		try
 		{
+			enabledDates= getEnableDate();
+			allowAdvanceDays = getAdvanceAllowDays();
 			Env.setContext(Env.getCtx(), m_WindowNo, "", "");
 			confirmPanel = new ConfirmPanel(true);
 			dynParameter();
@@ -444,6 +467,80 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
 
 		if (source instanceof Checkbox) {
 			confirmPanel.setEnabled("Ok", true);
+		}
+		else if (source instanceof Listbox) {
+			vendor_ID = 0;
+
+			Listbox selectedListbox = (Listbox) source;
+			ListItem listItemVendor = selectedListbox.getSelectedItem();
+			Object vendorFieldvalue = null;
+			KeyNamePair vendorFieldvalueKeyNamePair = null;
+
+			if (listItemVendor != null) {
+				vendorFieldvalueKeyNamePair = (KeyNamePair) listItemVendor.getValue();
+				vendorFieldvalue = vendorFieldvalueKeyNamePair.getKey();
+				vendor_ID = Integer.valueOf(vendorFieldvalue + "").intValue();
+			}
+			if(vendor_ID<=0)
+				return;
+
+			ArrayList allEmployees = null;
+			Iterator it = map.entrySet().iterator();
+			while (it.hasNext()) {
+				Map.Entry pair = (Map.Entry) it.next();
+				int empID = (Integer) pair.getKey();
+				allEmployees = (ArrayList) pair.getValue();
+
+				for (int k = 0; k < allEmployees.size(); k++) {
+					ArrayList empEachShift = (ArrayList) allEmployees.get(k);
+					int RosetrID = (Integer) empEachShift.get(0);
+					Listbox pp = (Listbox) empEachShift.get(1);
+
+					if (selectedListbox == pp) {
+						Date pickdate = (Date) empEachShift.get(2);
+						myDateFormat = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
+						String d = myDateFormat.format(pickdate);
+						Timestamp date = Timestamp.valueOf(d);
+						
+						String dateString = date.toString();
+						SimpleDateFormat dayFormat = new SimpleDateFormat("EEEE");
+
+						Date date1 = myDateFormat.parse(dateString);
+						String dayName = dayFormat.format(date1);
+						
+						int allowQty=getAllowQty(dayName);
+						
+						String sql1="select count(*) from t_canteenmealentry where trunc(date1::date)='"+pickdate+"' and t_canteenvendor_id="+vendor_ID+"";
+						int appliedQty=DB.getSQLValue(null, sql1);
+						
+						if(appliedQty>allowQty)
+						{
+							selectedListbox.setSelectedIndex(0);
+						    vendor_ID = 0;
+							FDialog.error(m_WindowNo, form, "Error", "Select Other vendor, This vendor meal limit over for this date");
+							return;
+						}
+						
+						LocalDate currentDate = LocalDate.now();
+						LocalDate applyDate = date1.toInstant()
+						        .atZone(ZoneId.systemDefault())
+						        .toLocalDate();
+						
+						int advanceApplyDays = (int) java.time.temporal.ChronoUnit.DAYS
+						        .between(currentDate,applyDate);
+						
+						if(advanceApplyDays>allowAdvanceDays)
+						{
+							selectedListbox.setSelectedIndex(0);
+						    vendor_ID = 0;
+							FDialog.error(m_WindowNo, form, "Warning", "Can not apply in advance more than "+allowAdvanceDays+" days");
+							return;
+						}
+						System.out.println("vendor:" + vendor_ID + " ; date " + date);
+					}
+				}
+			}
+
 		}
 		else if (confirmPanel.getButton("Ok").equals(e.getTarget()))
 		{
@@ -891,21 +988,34 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
 			//ayesha for eid , allowed 8jun2024 instead of 15jun2024
 			if(diffHours<allowHours) 
 			{}else {
+				/*
 				if(ts.toString().substring(0,10).equals("2024-06-08")
 						|| ts.toString().substring(0,10).equals("2024-07-27")
 						|| ts.toString().substring(0,10).equals("2025-05-24")
 						|| ts.toString().substring(0,10).equals("2025-12-27")
+						|| ts.toString().substring(0,10).equals("2026-05-23")
 						) {
 					shiftListBox1.setEnabled(true);
 				}
 				if(ts.toString().substring(0,10).equals("2024-06-15")) {
 					shiftListBox1.setEnabled(false);
 				}
+				*/
+				
+				String date = ts.toString().substring(0,10);
+				if (enabledDates.contains(date)) {
+				    shiftListBox1.setEnabled(true);
+				}
+
+				if (date.equals("2024-06-15")) {
+				    shiftListBox1.setEnabled(false);
+				}
 			}
 			//end
 				
 			eachShiftVector.add(rosterID);
 			eachShiftVector.add(shiftListBox1); //+"-"+
+			eachShiftVector.add(date);
 			eachRowVector.add(eachShiftVector);
 			map.put(empID, eachRowVector);
 			
@@ -1108,6 +1218,8 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
     			String d = myDateFormat.format(dateFrom);
     			Timestamp ts = Timestamp.valueOf(d);	
     			System.out.println(ts);
+    			
+    			/*
     			if(ts.toString().substring(0,10).equals("2024-06-08")
     					|| ts.toString().substring(0,10).equals("2024-07-27") 
     					|| ts.toString().substring(0,10).equals("2025-05-24") 
@@ -1117,7 +1229,15 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
     			}
     			if(ts.toString().substring(0,10).equals("2024-06-15")) {
     				nnday1Label.setValue("Weekend");				
-    			}			
+    			}	
+    			*/
+    			
+    			String date = ts.toString().substring(0,10);
+    			nnday1Label.setValue(
+    				    date.equals("2024-06-15") ? "Weekend" :
+    				    	enabledDates.contains(date) ? "" : nnday1Label.getValue()
+    				);
+    			
     			//end
     			
   			}
@@ -1159,6 +1279,7 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
     			String d = myDateFormat.format(date);
     			Timestamp ts = Timestamp.valueOf(d);	
     			System.out.println(ts);
+    			/*
     			if(ts.toString().substring(0,10).equals("2024-06-08")
     					|| ts.toString().substring(0,10).equals("2024-07-27") 
     					|| ts.toString().substring(0,10).equals("2025-05-24") 
@@ -1168,7 +1289,17 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
     			}
     			if(ts.toString().substring(0,10).equals("2024-06-15")) {
     				nnday2Label.setValue("Weekend");				
-    			}			
+    			}		
+    			*/
+    			
+    			String date = ts.toString().substring(0,10);
+    			if (enabledDates.contains(date)) {
+    			    nnday2Label.setValue("");
+    			}
+    			if (date.equals("2024-06-15")) {
+    			    nnday2Label.setValue("Weekend");
+    			}
+    			
     			//end
     			
   			}
@@ -1210,6 +1341,8 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
     			String d = myDateFormat.format(date);
     			Timestamp ts = Timestamp.valueOf(d);	
     			System.out.println(ts);
+    			
+    			/*
     			if(ts.toString().substring(0,10).equals("2024-06-08")
     					|| ts.toString().substring(0,10).equals("2024-07-27") 
     					|| ts.toString().substring(0,10).equals("2025-05-24") 
@@ -1219,7 +1352,16 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
     			}
     			if(ts.toString().substring(0,10).equals("2024-06-15")) {
     				nnday3Label.setValue("Weekend");				
-    			}			
+    			}	
+    			*/
+    			String date = ts.toString().substring(0,10);
+    			if (enabledDates.contains(date)) {
+    			    nnday3Label.setValue("");
+    			}
+    			if (date.equals("2024-06-15")) {
+    			    nnday3Label.setValue("Weekend");
+    			}
+    			
     			//end
     			
   			}
@@ -1261,6 +1403,8 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
     			String d = myDateFormat.format(date);
     			Timestamp ts = Timestamp.valueOf(d);	
     			System.out.println(ts);
+    			
+    			/*
     			if(ts.toString().substring(0,10).equals("2024-06-08")
     					|| ts.toString().substring(0,10).equals("2024-07-27") 
     					|| ts.toString().substring(0,10).equals("2025-05-24") 
@@ -1270,7 +1414,17 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
     			}
     			if(ts.toString().substring(0,10).equals("2024-06-15")) {
     				nnday4Label.setValue("Weekend");				
-    			}			
+    			}	
+    			*/
+    			
+    			String date = ts.toString().substring(0,10);
+    			if (enabledDates.contains(date)) {
+    			    nnday4Label.setValue("");
+    			}
+    			if (date.equals("2024-06-15")) {
+    			    nnday4Label.setValue("Weekend");
+    			}
+    			
     			//end
     			
   			}
@@ -1312,6 +1466,7 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
     			String d = myDateFormat.format(date);
     			Timestamp ts = Timestamp.valueOf(d);	
     			System.out.println(ts);
+    			/*
     			if(ts.toString().substring(0,10).equals("2024-06-08")
     					|| ts.toString().substring(0,10).equals("2024-07-27") 
     					|| ts.toString().substring(0,10).equals("2025-05-24") 
@@ -1321,7 +1476,16 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
     			}
     			if(ts.toString().substring(0,10).equals("2024-06-15")) {
     				nnday5Label.setValue("Weekend");				
-    			}			
+    			}	
+    			*/
+    			
+    			String date = ts.toString().substring(0,10);
+    			if (enabledDates.contains(date)) {
+    			    nnday5Label.setValue("");
+    			}
+    			if (date.equals("2024-06-15")) {
+    			    nnday5Label.setValue("Weekend");
+    			}
     			//end
     			
   			}
@@ -1363,6 +1527,8 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
     			String d = myDateFormat.format(date);
     			Timestamp ts = Timestamp.valueOf(d);	
     			System.out.println(ts);
+    			
+    			/*
     			if(ts.toString().substring(0,10).equals("2024-06-08")
     					|| ts.toString().substring(0,10).equals("2024-07-27") 
     					|| ts.toString().substring(0,10).equals("2025-05-24")
@@ -1372,7 +1538,16 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
     			}
     			if(ts.toString().substring(0,10).equals("2024-06-15")) {
     				nnday6Label.setValue("Weekend");				
-    			}			
+    			}	*/
+    			
+    			String date = ts.toString().substring(0,10);
+    			if (enabledDates.contains(date)) {
+    			    nnday6Label.setValue("");
+    			}
+    			if (date.equals("2024-06-15")) {
+    			    nnday6Label.setValue("Weekend");
+    			}
+    			
     			//end
     			
   			}
@@ -1414,6 +1589,7 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
 				String d = myDateFormat.format(date);
 				Timestamp ts = Timestamp.valueOf(d);	
 				System.out.println(ts);
+				/*
 				if(ts.toString().substring(0,10).equals("2024-06-08")
 						|| ts.toString().substring(0,10).equals("2024-07-27") 
 						|| ts.toString().substring(0,10).equals("2025-05-24") 
@@ -1423,7 +1599,16 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
 				}
 				if(ts.toString().substring(0,10).equals("2024-06-15")) {
 					nnday7Label.setValue("Weekend");				
-				}			
+				}	
+				 */
+    			
+    			String date = ts.toString().substring(0,10);
+    			if (enabledDates.contains(date)) {
+    			    nnday7Label.setValue("");
+    			}
+    			if (date.equals("2024-06-15")) {
+    			    nnday7Label.setValue("Weekend");
+    			}
 				//end
     			
   			}
@@ -1658,6 +1843,34 @@ public class WCanteenMealEntry extends CanteenMealEntry implements IFormControll
 		
 		return isHoliday;
 	}
+	
+	private int getAllowQty(String dayName) {
+		String sql="SELECT CASE LOWER('"+dayName+"')\n"
+				+ "					        WHEN 'saturday'    THEN tc.saturday\n"
+				+ "					        WHEN 'sunday'    THEN tc.sunday\n"
+				+ "					        WHEN 'monday'    THEN tc.monday\n"
+				+ "					        WHEN 'tuesday'   THEN tc.tuesday\n"
+				+ "					        WHEN 'wednesday' THEN tc.wednesday\n"
+				+ "					        WHEN 'thursday'  THEN tc.thursday\n"
+				+ "					    END AS day_value\n"
+				+ "					FROM t_canteenvendor tc\n"
+				+ "					WHERE tc.t_canteenvendor_id = "+vendor_ID+"";
+		int allowQty=DB.getSQLValue(null, sql);
+		return allowQty;
+	}
+	
+	private String getEnableDate() {
+		String sql="select distinct daterequest from t_canteenvendor where isactive ='Y'";
+		String allowDate=DB.getSQLValueString(null, sql);
+		if(allowDate==null)
+			allowDate="2026-01-01";
+		return allowDate;
+	}
 
+	private int getAdvanceAllowDays() {
+		String sql="select distinct day from t_canteenvendor where isactive ='Y'";
+		int allowDays=DB.getSQLValue(null, sql);
+		return allowDays;
+	}
 	//end 
 }

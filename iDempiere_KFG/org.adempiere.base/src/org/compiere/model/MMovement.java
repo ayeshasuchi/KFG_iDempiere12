@@ -726,7 +726,7 @@ public class MMovement extends X_M_Movement implements DocAction
 							line.getM_Product_ID(), line.getM_AttributeSetInstance_ID(),
 							line.get_ID(), 0,
 							costs.negate(), line.getMovementQty().negate(), true,
-							description + "(|->)", get_TrxName()))
+							description + "(|->)", line.getParent().getMovementDate(),0,get_TrxName()))
 						{
 							//m_processMsg = "Current cost Qty/Rate is already -ve or will become -ve after this transaction for product: " + line.getProduct().getValue()+", AD_Org_ID: " +line.getAD_Org_ID()+ ". Please check product cost.";
 							m_processMsg = "Current cost Qty/Rate is already -ve or will become -ve after this transaction for product: " + line.getProduct().getValue()+", AD_Org_ID: " +locator.getAD_Org_ID()+ ". Please check product cost.";   //by ayesha
@@ -738,7 +738,7 @@ public class MMovement extends X_M_Movement implements DocAction
 							line.getM_Product_ID(), line.getM_AttributeSetInstance_ID(),
 							line.get_ID(), 0,
 							costs, line.getMovementQty(), false,
-							description + "(|<-)", get_TrxName()))
+							description + "(|<-)", line.getParent().getMovementDate(),0,get_TrxName()))
 						{
 								//m_processMsg = "Current cost Qty/Rate is already -ve or will become -ve after this transaction for product: " + line.getProduct().getValue()+", AD_Org_ID:"+line.getAD_Org_ID()+". Please check product cost.";
 								m_processMsg = "Current cost Qty/Rate is already -ve or will become -ve after this transaction for product: " + line.getProduct().getValue()+", AD_Org_ID:"+locatorTo.getAD_Org_ID()+". Please check product cost.";  //by ayesha for fixing showing wrong msg

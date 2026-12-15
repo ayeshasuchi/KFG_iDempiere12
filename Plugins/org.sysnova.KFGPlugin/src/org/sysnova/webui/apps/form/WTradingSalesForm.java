@@ -1223,7 +1223,7 @@ public class WTradingSalesForm extends SundrySales
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 		String sql = "" + "SELECT C_Activity_ID,Value  FROM  C_Activity  " 
 						+ " WHERE isActive='Y' AND  AD_Client_ID="+ AD_Client_ID 
-						+ " and name in ('Chicken Parts', 'Trading' ) " //@31oct2024@
+						+ " and name in ('Chicken Parts', 'Trading Chilled Chicken' ) " //@31oct2024@
 						+ " ORDER BY Value"; // 09 Oct 13 by shusmita
 
 		// System.out.println("sql"+sql);

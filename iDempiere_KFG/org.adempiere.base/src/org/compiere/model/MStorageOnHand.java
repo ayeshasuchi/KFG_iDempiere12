@@ -503,7 +503,8 @@ public class MStorageOnHand extends X_M_StorageOnHand
 			}
 			MProduct product = MProduct.get(Env.getCtx(), M_Product_ID);
 			if(product.isUseGuaranteeDateForMPolicy()){
-				sql += " ORDER BY l.PriorityNo DESC, COALESCE(asi.GuaranteeDate,s.DateMaterialPolicy)";
+				//sql += " ORDER BY l.PriorityNo DESC, COALESCE(asi.GuaranteeDate,s.DateMaterialPolicy)";// rifat blocked
+				sql += " ORDER BY COALESCE(asi.GuaranteeDate,s.DateMaterialPolicy)";// rifat Added
 				if (!FiFo)
 					sql += " DESC, s.M_AttributeSetInstance_ID DESC ";
 				else
@@ -511,7 +512,8 @@ public class MStorageOnHand extends X_M_StorageOnHand
 			}
 			else
 			{
-				sql += " ORDER BY l.PriorityNo DESC, s.DateMaterialPolicy";
+				//sql += " ORDER BY l.PriorityNo DESC, s.DateMaterialPolicy";// rifat blocked
+				sql += " ORDER BY s.DateMaterialPolicy";// rifat Added
 				if (!FiFo)
 					sql += " DESC, s.M_AttributeSetInstance_ID DESC ";
 				else
@@ -654,14 +656,14 @@ public class MStorageOnHand extends X_M_StorageOnHand
 		MProduct product = MProduct.get(Env.getCtx(), M_Product_ID, trxName);
 		
 		if(product.isUseGuaranteeDateForMPolicy()){
-			sql += " ORDER BY l.PriorityNo DESC, " +
+			sql += " ORDER BY " +
 				   " asi.GuaranteeDate";
 			if (!FiFo)
 				sql += " DESC";
 		}
 		else
 		{
-			sql += " ORDER BY l.PriorityNo DESC, s.DateMaterialPolicy";
+			sql += " ORDER BY  s.DateMaterialPolicy";
 			if (!FiFo)
 				sql += " DESC, s.M_AttributeSetInstance_ID DESC ";
 			else

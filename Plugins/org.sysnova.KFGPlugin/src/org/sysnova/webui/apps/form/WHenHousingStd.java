@@ -41,7 +41,7 @@ import org.sysnova.webui.editor.WAddProductEditor1;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WEditor;
 import org.adempiere.webui.editor.WNumberEditor;
- 
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
@@ -51,8 +51,7 @@ import org.adempiere.webui.panel.CustomForm;
 import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.window.FDialog;
-import org.sysnova.process.KFGProductionProcess;
-import org.compiere.model.GridField;
+ import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.GridWindow;
@@ -152,7 +151,8 @@ public class WHenHousingStd extends HenHousingStd implements IFormController, Ev
 
 	Trx trx = null;
 	Properties ctx = Env.getCtx();
- 	GridField m_gridField = null;
+	WPAttributeEditor1 productAttribute = null;
+	GridField m_gridField = null;
 	private Label dateLabel = new Label();
 	private WDateEditor dateField = new WDateEditor();
 	Panel parameterPanel = new Panel();
@@ -1012,6 +1012,7 @@ public class WHenHousingStd extends HenHousingStd implements IFormController, Ev
 		produced_qty = Env.ZERO;
 		boolean isokay = false;
 		String Cat = "";
+		String checkProductName = "";
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 		// for(int i=0;i<m_selectionList1.size();i++)
 		int birdcount = 0;
@@ -1039,6 +1040,7 @@ public class WHenHousingStd extends HenHousingStd implements IFormController, Ev
 				}
 				*/
 				Cat = prod.getM_Product_Category().getName();
+				checkProductName=prod.getName();
 				birdcount = birdcount + 1;
 				MAcctSchema[] acctschemas = MAcctSchema.getClientAcctSchema(Env.getCtx(), AD_Client_ID);
 				MAcctSchema as = acctschemas[0];
@@ -1132,19 +1134,48 @@ public class WHenHousingStd extends HenHousingStd implements IFormController, Ev
 		}
 		givenProductList_msg = givenProductList_msg + "<tr BGCOLOR='#48d229'>" + "<td><font size=2><font size=-1>" + " " 
 				+ "Total Bird Qty" + "</font></td><td><font size=-1>" + totalQty + "</font></td></tr>";
-		if (Cat.compareTo("BroilerGPGrowing") == 0) {
-			if (birdcount != 4) {// BroilerGPGrowing
+//		if (Cat.compareTo("BroilerGPGrowing") == 0) { // rifat blocked 31 Aug
+//			if (birdcount != 4) {// BroilerGPGrowing
+//				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPGrowing");
+//				isEntered = false;
+//				return;
+//			}
+//		} else if (Cat.compareTo("BroilerGPChick") == 0) {
+//			if (birdcount != 4) {// BroilerGPChick
+//				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPGrowing");
+//				isEntered = false;
+//				return;
+//			}
+//		}
+		if (Cat.compareTo("BroilerGPGrowing") == 0) {// rifat Added 31 Aug
+			if(checkProductName.startsWith("GP SASSO Fast Growing")) {
+				if (birdcount != 5) {// color bird
+					FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 5 For GP SASSO Fast Growing");
+					isEntered = false;
+					return;
+				}
+			}
+			else if (birdcount != 4) {// BroilerGPGrowing
 				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPGrowing");
 				isEntered = false;
 				return;
 			}
-		} else if (Cat.compareTo("BroilerGPChick") == 0) {
-			if (birdcount != 4) {// BroilerGPChick
+		}
+		else if (Cat.compareTo("BroilerGPChick") == 0) {
+			if(checkProductName.startsWith("GP SASSO Fast Growing")) {
+				if (birdcount != 5) {// color bird
+					FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 5 For GP SASSO Fast Growing");
+					isEntered = false;
+					return;
+				}
+			}
+			else if (birdcount != 4) {// BroilerGPChick
 				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPGrowing");
 				isEntered = false;
 				return;
 			}
-		} else if (Cat.compareTo("BroilerPGrowing") == 0) {
+		} 
+		else if (Cat.compareTo("BroilerPGrowing") == 0) {
 			if (birdcount != 2) {// BroilerPGrowing
 				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPGrowing");
 				isEntered = false;

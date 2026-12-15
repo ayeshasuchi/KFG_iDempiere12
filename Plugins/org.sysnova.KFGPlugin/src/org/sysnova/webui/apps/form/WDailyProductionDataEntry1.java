@@ -59,7 +59,8 @@ import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
- import org.sysnova.process.KFGProductionProcess;
+import org.sysnova.webui.window.WPAttributeDialog1;
+import org.sysnova.process.KFGProductionProcess;
 import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
@@ -1585,6 +1586,7 @@ public class WDailyProductionDataEntry1 extends DailyProductionDataEntry
 		boolean select = false;
 		int cnt = 0;
 		String Cat = "";
+		String checkProductName = "";
 		boolean isextra = false;
 		boolean isokay = false;
 		boolean BodyWeightFound=false;
@@ -1622,6 +1624,7 @@ public class WDailyProductionDataEntry1 extends DailyProductionDataEntry
 				String flock = (String) FlockList.get(loc);
 				int day = m_dayList1.get(loc);
 				Cat = mproduct.getM_Product_Category().getName();
+				checkProductName=mproduct.getName();
 				String str = String.format("%03d", day + 1); // 001 (by day)
 				String pv = mproduct.getValue().substring(0, value.length() - 3) + str;
 
@@ -1951,14 +1954,28 @@ public class WDailyProductionDataEntry1 extends DailyProductionDataEntry
 			return;
 		}
 		if (Cat.compareTo("BroilerGPGrowing") == 0) {
-			if (birdcount != 4) {// BroilerGPGrowing
+			if(checkProductName.startsWith("GP SASSO Fast Growing")) {
+				if (birdcount != 5) {// color bird
+					FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 5 For GP SASSO Fast Growing");
+					isEntered = false;
+					return;
+				}
+			}
+			else if (birdcount != 4) {// BroilerGPGrowing
 				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPGrowing");
 				isEntered = false;
 				return;
 			}
 		}
 		else if (Cat.compareTo("BroilerGPChick") == 0) {
-			if (birdcount != 4) {// BroilerGPChick
+			if(checkProductName.startsWith("GP SASSO Fast Growing")) {
+				if (birdcount != 5) {// color bird
+					FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 5 For GP SASSO Fast Growing");
+					isEntered = false;
+					return;
+				}
+			}
+			else if (birdcount != 4) {// BroilerGPChick
 				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPGrowing");
 				isEntered = false;
 				return;

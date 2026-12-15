@@ -174,7 +174,7 @@ public class WMaterialMovementWithTransitWH extends MaterialMovementWithTransitW
 	Trx trx = null;
 	///////////////////////////////////////////////////////////////////////////////
 	Properties ctx = Env.getCtx();
-	String trxName="KOrgPrdMov"; // 18 Nov 09
+	String trxName="WMaterialMovementWithTransitWH"; // 18 Nov 09
 	MAttributeInstance mAttributeInstance=null;
 	int M_AttributeSetInstance_ID=0;
 	/**	List of all m_attributesetInsList		*/
@@ -300,6 +300,8 @@ public class WMaterialMovementWithTransitWH extends MaterialMovementWithTransitW
 	private Listbox bpSearchField = new Listbox();
 	int LoadUnload_ID = 0;
 	String Vtype_id="";
+	
+	private Checkbox allSelectField = new Checkbox();
 	
 	public WMaterialMovementWithTransitWH()
 	{
@@ -2679,7 +2681,18 @@ public class WMaterialMovementWithTransitWH extends MaterialMovementWithTransitW
 	private void cmd_selection (Object source)
 	{
 		
-		if(!isSelectionSelected(CtCb)) {
+		if (source == allSelectField) {
+			for (int i = 0; i < m_selectionList.size(); i++)
+			{ 
+				Checkbox cb = (Checkbox)m_selectionList.get(i);
+				cb.setSelected(isSelectionSelected(source));
+				//
+				WNumberEditor movQty = (WNumberEditor)numberBox.get(i);
+				movQty.setReadWrite(isSelectionSelected(source));
+				//
+			}
+		}
+		else if(!isSelectionSelected(CtCb)) {
 			for (int i = 0; i < m_selectionList.size(); i++)
 			{
 				if (source == m_selectionList.get(i))
@@ -2691,58 +2704,59 @@ public class WMaterialMovementWithTransitWH extends MaterialMovementWithTransitW
 					return;
 				}
 			}
-		}else {
-		
-		for (int i = 0; i < m_selectionList.size(); i++)
-		{
-			if (source == m_selectionList.get(i))
+		} 
+		else {
+			
+			for (int i = 0; i < m_selectionList.size(); i++)
 			{
-				boolean selected = isSelectionSelected(source);
-
-				//WNumberEditor movQty = (WNumberEditor)numberBox.get(i);
-				//movQty.setReadWrite(selected);
-				if(selected) {
-				int loc =i;
-				try {
-					FDialog.ask(m_WindowNo, form,"", "Do you want to delete ?", new Callback<Boolean>() {
-						
-						@Override
-						public void onCallback(Boolean result) 
-						{
-								if(result)
-								{
-									try 
-									{									
-										m_selectionList.remove(loc);
-										productList.remove(loc);
-										
+				if (source == m_selectionList.get(i))
+				{
+					boolean selected = isSelectionSelected(source);
+	
+					//WNumberEditor movQty = (WNumberEditor)numberBox.get(i);
+					//movQty.setReadWrite(selected);
+					if(selected) {
+					int loc =i;
+					try {
+						FDialog.ask(m_WindowNo, form,"", "Do you want to delete ?", new Callback<Boolean>() {
+							
+							@Override
+							public void onCallback(Boolean result) 
+							{
+									if(result)
+									{
+										try 
+										{									
+											m_selectionList.remove(loc);
+											productList.remove(loc);
+											
+											createMainPanel();
+											enableOK();
+										} 
+										catch (Exception e) {
+										// TODO: handle exception
+										}
+									}
+									else{
+										Checkbox cb = (Checkbox) source;
+										cb.setSelected(false);
 										createMainPanel();
 										enableOK();
-									} 
-									catch (Exception e) {
-									// TODO: handle exception
+										return;
 									}
-								}
-								else{
-									Checkbox cb = (Checkbox) source;
-									cb.setSelected(false);
-									createMainPanel();
-									enableOK();
-									return;
-								}
-						}
-					});
-				} 
-				catch (Exception e) {
+							}
+						});
+					} 
+					catch (Exception e) {
+						
+					}
+					}
 					
+					
+					return;
 				}
-				}
-				
-				
-				return;
 			}
-		}
-		}
+			}
 		
 		if(source==CtCb) {
 			boolean selected = isSelectionSelected(source);
@@ -4336,7 +4350,12 @@ public class WMaterialMovementWithTransitWH extends MaterialMovementWithTransitW
 			*/
 			Label t=new Label("Select");
 			t.setStyle("font-weight:bold");
-			productColRow.appendCellChild(t,1);
+			//productColRow.appendCellChild(t,1);
+			allSelectField.setSelected(false);
+			productColRow.appendCellChild(allSelectField,1);
+			allSelectField.setLabel("All");
+			allSelectField.setStyle("font-weight:bold");
+			allSelectField.addActionListener(this);
 			
 		/*	Label t=new Label("Delete");
 			t.setStyle("font-weight:bold");

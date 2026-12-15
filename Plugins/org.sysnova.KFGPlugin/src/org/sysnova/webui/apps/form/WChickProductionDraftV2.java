@@ -3294,7 +3294,7 @@ public class WChickProductionDraftV2 extends ChickProduction
 
 					// if (product.getName().contains("Male A") || (
 					// product.getM_Product_Category().getName().equals("LayerCChick")) ) {
-					if (type.contains("6000A") || (product.getM_Product_Category().getName().equals("LayerCChick"))) {
+					if (type.contains("6000A") || type.contains("8000A")  || (product.getM_Product_Category().getName().equals("LayerCChick"))) {
 
 						if (selected) {
 							m_chick_Male_A.setEnabled(selected);
@@ -3305,7 +3305,7 @@ public class WChickProductionDraftV2 extends ChickProduction
 
 					}
 					// if (product.getName().contains("Male BP")) {
-					if (type.contains("6000BP")) {
+					if (type.contains("6000BP") || type.contains("8000BP")) {
 
 						if (selected) {
 							m_chick_Male_BP.setEnabled(selected);
@@ -5843,7 +5843,7 @@ public class WChickProductionDraftV2 extends ChickProduction
 		ArrayList list = new ArrayList();
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 
-		String sql = " select bom.m_productbom_id,p.value from M_Product_BOM bom join m_product p "
+		String sql = " select bom.m_productbom_id,p.value from t_M_Product_BOM bom join m_product p "
 				+ " on(p.m_product_id= bom.m_productbom_id)" + " where bom.m_product_id= " + prod_id
 				+ " and bom.isactive ='Y' " + " and bom.ad_client_id =" + AD_Client_ID
 				/*

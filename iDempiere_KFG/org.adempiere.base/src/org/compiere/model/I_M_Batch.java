@@ -18,6 +18,8 @@ package org.compiere.model;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+
+import org.compiere.model.MTable;
 import org.compiere.util.KeyNamePair;
 
 /** Generated Interface for M_Batch
@@ -516,4 +518,24 @@ public interface I_M_Batch
 	public static final String COLUMNNAME_T_Vaccination_Map_ID = "T_Vaccination_Map_ID";
 	public void setT_Vaccination_Map_ID (int T_Vaccination_Map_ID);
 	public int getT_Vaccination_Map_ID();
+	
+	   /** Column name IsPreStarterFeed */
+    public static final String COLUMNNAME_IsPreStarterFeed = "IsPreStarterFeed";
+
+	/** Set IsPreStarterFeed	  */
+	public void setIsPreStarterFeed (boolean IsPreStarterFeed);
+
+	/** Get IsPreStarterFeed	  */
+	public boolean isPreStarterFeed();
+	//end
+
+    /** Column name T_CBFFeedSchedule_ID */
+    public static final String COLUMNNAME_T_CBFFeedSchedule_ID = "T_CBFFeedSchedule_ID";
+
+	/** Set Feed Schedule	  */
+	public void setT_CBFFeedSchedule_ID (int T_CBFFeedSchedule_ID);
+
+	/** Get Feed Schedule	  */
+	public int getT_CBFFeedSchedule_ID();
+	//end @14jul2026@
 }

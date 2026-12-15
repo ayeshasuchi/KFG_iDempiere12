@@ -280,6 +280,9 @@ public class MonthlyFeedCommission extends SvrProcess
 		
 	
 		String sql="Select 	bpartner_id,currentQty,totalSales\n" + 
+		
+				//=====Blocked By Shusmita on 2026-05-03 for new policy
+				/*
 				"	,case 	when round(currentQty,0) >= 0 and round(currentQty,0) < 10 then 1.25 \n" + 
 				"		when round(currentQty,0) >= 10 and round(currentQty,0) < 20 then 1.35\n" + 
 				"		when round(currentQty,0) >= 20 and round(currentQty,0) < 30 then 1.45\n" + 
@@ -310,7 +313,44 @@ public class MonthlyFeedCommission extends SvrProcess
 				"		when round(currentQty,0) >= 250 and round(currentQty,0) < 300 then (2.20* totalSales)/100   \n" + 
 				"		when round(currentQty,0) >= 300 and round(currentQty,0) < 400 then (2.25* totalSales)/100   \n" + 
 				"		when round(currentQty,0) >= 400 and round(currentQty,0) < 500 then (2.30* totalSales)/100   \n" + 
-				"		when round(currentQty,0) >= 500 then (2.35* totalSales)/100 end as com_salesVolume  \n" + 
+				"		when round(currentQty,0) >= 500 then (2.35* totalSales)/100 end as com_salesVolume  \n" + */
+				
+				//=====Added by Shusmita on 2026-05-03 for 2026 new policy
+				
+				"	,case 	when round(currentQty,0) >= 1 and round(currentQty,0) < 10 then 1.30 \n" + 
+				"		when round(currentQty,0) >= 10 and round(currentQty,0) < 20 then 1.40\n" + 
+				"		when round(currentQty,0) >= 20 and round(currentQty,0) < 30 then 1.50\n" + 
+				"		when round(currentQty,0) >= 30 and round(currentQty,0) < 40 then 1.60\n" + 
+				"		when round(currentQty,0) >= 40 and round(currentQty,0) < 50 then 1.70\n" + 
+				"		when round(currentQty,0) >= 50 and round(currentQty,0) < 60 then 1.80\n" + 
+				"		when round(currentQty,0) >= 60 and round(currentQty,0) < 80 then 1.90\n" + 
+				"		when round(currentQty,0) >= 80 and round(currentQty,0) < 100 then 2.05\n" + 
+				"		when round(currentQty,0) >= 100 and round(currentQty,0) < 150 then 2.10   \n" + 
+				"		when round(currentQty,0) >= 150 and round(currentQty,0) < 200 then 2.20 \n" + 
+				"		when round(currentQty,0) >= 200 and round(currentQty,0) < 250 then 2.25 \n" + 
+				"		when round(currentQty,0) >= 250 and round(currentQty,0) < 300 then 2.30\n" + 
+				"		when round(currentQty,0) >= 300 and round(currentQty,0) < 400 then 2.35  \n" + 
+				"		when round(currentQty,0) >= 400 and round(currentQty,0) < 500 then 2.40 \n" + 
+				"		when round(currentQty,0) >= 500 and round(currentQty,0) < 600 then 2.45 \n" + 
+				"		when round(currentQty,0) >= 600 then 2.50 else 0 end as com_percent \n" + 
+				"		\n" + 
+				"	,case 	when round(currentQty,0) >= 1 and round(currentQty,0) < 10 then (1.30* totalSales)/100  \n" + 
+				"		when round(currentQty,0) >= 10 and round(currentQty,0) < 20 then (1.40* totalSales)/100  \n" + 
+				"		when round(currentQty,0) >= 20 and round(currentQty,0) < 30 then (1.50* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 30 and round(currentQty,0) < 40 then (1.60* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 40 and round(currentQty,0) < 50 then (1.70* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 50 and round(currentQty,0) < 60 then (1.80* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 60 and round(currentQty,0) < 80 then (1.90* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 80 and round(currentQty,0) < 100 then (2.05* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 100 and round(currentQty,0) < 150 then (2.10* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 150 and round(currentQty,0) < 200 then (2.20* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 200 and round(currentQty,0) < 250 then (2.25* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 250 and round(currentQty,0) < 300 then (2.30* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 300 and round(currentQty,0) < 400 then (2.35* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 400 and round(currentQty,0) < 500 then (2.40* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 500 and round(currentQty,0) < 600 then (2.45* totalSales)/100   \n" + 
+				"		when round(currentQty,0) >= 600 then (2.50* totalSales)/100 else 0 end as com_salesVolume  \n" + 
+				
 				"From  \n" + 
 				" \n" + 
 				"(  \n" + 

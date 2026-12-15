@@ -59,8 +59,7 @@ import org.adempiere.webui.panel.IFormController;
 import org.adempiere.webui.session.SessionManager;
 import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.FDialog;
-import org.sysnova.process.KFGProductionProcess;
-import org.compiere.model.GridField;
+ import org.compiere.model.GridField;
 import org.compiere.model.GridFieldVO;
 import org.compiere.model.GridTab;
 import org.compiere.model.GridWindow;
@@ -1162,7 +1161,7 @@ public class WEggProductionDataApproval extends EggProductionDataApproval
 			Label lblEggAQty = new Label(" Egg Qty");
 			// lblEggAQty.setWidth("200px");
 			lblEggAQty.setStyle("font-weight:bold");
-			productRow.appendCellChild(lblEggAQty, 1);
+			productRow.appendCellChild(lblEggAQty, 6);
 			/*
 			 * Label lblcrack = new Label("Cr"); lblcrack.setWidth("20px");
 			 * productRow.appendChild(lblcrack);
@@ -1715,7 +1714,7 @@ public class WEggProductionDataApproval extends EggProductionDataApproval
 		Vector list = new Vector();
 		int AD_Client_ID = Env.getAD_Client_ID(Env.getCtx());
 
-		String sql = " select bom.m_productbom_id,p.value from M_Product_BOM bom join m_product p "
+		String sql = " select bom.m_productbom_id,p.value from t_M_Product_BOM bom join m_product p "
 				+ " on(p.m_product_id= bom.m_productbom_id)" + " where bom.m_product_id= " + prod_id
 				+ " and bom.isactive ='Y' " + " and bom.ad_client_id =" + AD_Client_ID + " order by line,p.value ";
 
@@ -2660,6 +2659,7 @@ public class WEggProductionDataApproval extends EggProductionDataApproval
 		boolean isokay = false;
 		int birdcount = 0;
 		String Cat = "";
+		String checkProductName = "";
 		BigDecimal total_A = Env.ZERO;
 		BigDecimal total_B = Env.ZERO;
 		BigDecimal total_C = Env.ZERO;
@@ -2682,6 +2682,7 @@ public class WEggProductionDataApproval extends EggProductionDataApproval
 				birdcount = birdcount + 1;
 				MProduct mproduct = new MProduct(Env.getCtx(), prod_id, null);
 				Cat = mproduct.getM_Product_Category().getName();
+				checkProductName=mproduct.getName();
 				String value = ValueList.get(loc);
 				Timestamp nextdate = nxtdateList.get(loc);/**************** increment date ****************/
 				int day = dayList.get(loc);
@@ -3260,13 +3261,28 @@ public class WEggProductionDataApproval extends EggProductionDataApproval
 					// "+mproduct.getValue()+"-"+mproduct.getName()+".");
 				}
 			}
-		if (Cat.compareTo("BroilerGPProduction") == 0) {
-			if (birdcount != 4) {// BroilerGPGrowing
-				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPProduction");
+//		if (Cat.compareTo("BroilerGPProduction") == 0) {// rifat block 31 Aug
+//			if (birdcount != 4) {// BroilerGPGrowing
+//				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPProduction");
+//				isEntered = false;
+//				return;
+//			}
+//		}
+		if (Cat.compareTo("BroilerGPProduction") == 0) {// rifat Added 31 Aug
+			if(checkProductName.startsWith("GP SASSO Fast Growing")) {
+				if (birdcount != 5) {// color bird
+					FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 5 For GP SASSO Fast Growing");
+					isEntered = false;
+					return;
+				}
+			}
+			else if (birdcount != 4) {// BroilerGPChick
+				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 4 For GPGrowing");
 				isEntered = false;
 				return;
 			}
-		} else if (Cat.compareTo("BroilerPProduction") == 0) {
+		} 
+		else if (Cat.compareTo("BroilerPProduction") == 0) {
 			if (birdcount != 2) {// BroilerGPGrowing
 				FDialog.info(m_WindowNo, form, "Total Bird Product Line Should be 2 For PProduction");
 				isEntered = false;
@@ -4427,6 +4443,11 @@ public class WEggProductionDataApproval extends EggProductionDataApproval
 						mInventory.setDocAction(mInventory.DOCACTION_Complete);
 						// isProcessed=false;
 						boolean isProcessed = mInventory.processIt(mInventory.DOCACTION_Complete);
+						if (!isProcessed) {
+							isCommit = false;
+							info = mInventory.getProcessMsg() + "Not completed Internal Use Document No:" + mInventory.getDocumentNo();
+							// SessionManager.getAppDesktop().closeActiveWindow();
+						}
 						boolean isSaved = mInventory.save();
 						if (!isSaved) {
 							isCommit = false;

@@ -33,7 +33,8 @@ public interface I_HR_ListType
     public static final String Table_Name = "HR_ListType";
 
     /** AD_Table_ID=53098 */
-    public static final int Table_ID = 53098;
+    //public static final int Table_ID = 53098;
+    public static final int Table_ID = MTable.getTable_ID("HR_ListType");
 
     KeyNamePair Model = new KeyNamePair(Table_ID, Table_Name);
 

@@ -207,19 +207,20 @@ public class WExtendBIDClosingTime extends Window
 	private Textbox exBox; // 12 Aug 09
 	private Textbox BID_extTimeReason;
 
-	 private final String URL = "jdbc:postgresql://172.16.253.1:5432/sms";
+	 //private final String URL = "jdbc:postgresql://172.16.253.1:5432/sms";
 	// //test[have to be open]
-	//private final String URL = "jdbc:postgresql://172.16.253.22:5433/sms_15nov2022"; // test[have to be open]
+	private final String URL = "jdbc:postgresql://172.16.253.22:5433/sms_15nov2022"; // test[have to be open]
 	
 	//====Added by Shusmita on 2024-05-18 
-	/*private final String AppDB_URL = "jdbc:postgresql://172.16.253.22:5433/golocdb_08nov2023"; 
+	private final String AppDB_URL = "jdbc:postgresql://172.16.253.22:5433/golocdb_23feb2026"; 
 	private final String AppDB_user = "adempiere"; 
-	private final String AppDB_password = "adempiere";*/
+	private final String AppDB_password = "adempiere"; 
 	
+	/*
 	private final String AppDB_URL = "jdbc:postgresql://172.16.253.10:5432/golocdb"; 
 	private final String AppDB_user = "auctionapp"; 
 	private final String AppDB_password = "auctionapp10";
-
+	*/
 
 	public WExtendBIDClosingTime() {
 		initForm();		

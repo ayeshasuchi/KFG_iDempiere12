@@ -340,7 +340,7 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 				  			" AND hr_history.type='N' " +
 				  			" AND incrementtype='AMT' " +
 				  			" AND hr_history.processed= 'Y' " +
-				  			" AND hr_history.processing= 'N'";
+				  			" AND hr_history.processing= 'N' order by hr_history.servicedate desc";
 				PreparedStatement pstmt1 = null;
 				try{
 				pstmt1 = DB.prepareStatement (sql1, get_TrxName());
@@ -354,13 +354,14 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 				incrementamount = rs1.getInt("incrementamount");
 				incrementtype=rs1.getString("incrementtype");
 				servicedate=rs1.getTimestamp("servicedate");
-				}
+		/*		}
 				
 				}	//end of try block 
 				catch (Exception e)  
 				{
 					System.out.println("");
 				}
+	*/
 				BigDecimal increment = new BigDecimal(incrementamount);
 			
 			/*
@@ -475,7 +476,8 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 					" AND hr_history.processed= 'Y' \n" +
 					" AND hr_history.processing= 'N' \n" +
 					" and hr_history.type='N'  \n" +
-					" AND hr_period.hr_period_id = "+getHR_Period_ID()+" \n" +   // here getHR_Process_ID is period id.
+				///	" AND hr_period.hr_period_id = "+getHR_Period_ID()+" \n" +   // here getHR_Process_ID is period id. 
+					" AND hr_history.servicedate = '"+servicedate+"' \n" +   // 01-10-26 by shyamal
 					" group by hr_period.startdate,hr_period.periodno) as p " ;
 					//"having date_part('month', max(servicedate) ) <= date_part('month', hr_period.startdate ) ";
 
@@ -957,7 +959,7 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 						
 						BigDecimal increment_total_day_amount22 = new BigDecimal(increment_total_day_amount1);
 
-                        //////shyamal on 01-02-2026: for PF 
+                       //////shyamal on 01-02-2026: for PF 
 						if(concept.getValue().equals("PF"))
 						{
 							boolean isPFAllow=(boolean)employee.get_Value("isAllowPF");
@@ -969,11 +971,21 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 									increment_total_day_amount22 = increment_total_day_amount22.multiply(att.getAmount()).divide(Env.ONEHUNDRED);
 									increment_total_day_amount22=increment_total_day_amount22.setScale(0, RoundingMode.HALF_UP);
 								}
+								else
+								{
+									increment_total_day_amount22=Env.ZERO;
+								}
 							}
 						}
-					////end PF ////
-
-						MHRMovement movement = new MHRMovement (Env.getCtx(), 0, get_TrxName());
+						if(increment_total_day_amount22.compareTo(Env.ZERO)==0)
+						{	
+							log.warning("Skipping Zero entry");
+							continue;
+						}
+						
+					    ////end PF ////
+						
+                        MHRMovement movement = new MHRMovement (Env.getCtx(), 0, get_TrxName());
 						movement.setAmount(increment_total_day_amount22);						
 						movement.setC_BPartner_ID(m_bpartner);
 						movement.setHR_Concept_ID(m_concept);
@@ -1310,35 +1322,49 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 						boolean isPFAllow=(boolean)employee.get_Value("isAllowPF");
 						if(isPFAllow)
 						{
-						Timestamp PFEligibleDate= PFEligibleDate(employee.getHR_Employee_ID());
-						if(PFEligibleDate.compareTo(bacl_start_date)<=1)
-						{
-							Timestamp pfDate = Timestamp.valueOf("2026-01-01 00:00:00");
-							if (bacl_start_date.before(pfDate)) 
+							Timestamp PFEligibleDate= PFEligibleDate(employee.getHR_Employee_ID());
+							if(PFEligibleDate.compareTo(bacl_start_date)<=0)
 							{
-								    System.out.println("Service date is before 2026-01-01");
-								    bacl_start_date=pfDate;
-								   
-								    back_increment_days = (int) ChronoUnit.DAYS.between(
-								    		bacl_start_date.toLocalDateTime().toLocalDate(),
-								    		m_dateFrom.toLocalDateTime().toLocalDate()
-								    );
-								    back_increment_days=(back_increment_days-1);
-								    System.out.println(back_increment_days);
-								    
-		
-								    LocalDate startDate = m_dateFrom.toLocalDateTime().toLocalDate();
-								    LocalDate serviceDate = bacl_start_date.toLocalDateTime().toLocalDate();
-								    Period pd = Period.between(serviceDate, startDate);
-		
-								    back_month = pd.getMonths();
-								    back_days = pd.getDays();
+								Timestamp pfDate = Timestamp.valueOf("2026-01-01 00:00:00");
+								if (bacl_start_date.before(pfDate)) 
+								{
+									    System.out.println("Service date is before 2026-01-01");
+									    bacl_start_date=pfDate;
+									   
+									    back_increment_days = (int) ChronoUnit.DAYS.between(
+									    		bacl_start_date.toLocalDateTime().toLocalDate(),
+									    		m_dateFrom.toLocalDateTime().toLocalDate()
+									    );
+									    back_increment_days=(back_increment_days-1);
+									    System.out.println(back_increment_days);
+									    
+			
+									    LocalDate startDate = m_dateFrom.toLocalDateTime().toLocalDate();
+									    LocalDate serviceDate = bacl_start_date.toLocalDateTime().toLocalDate();
+									    Period pd = Period.between(serviceDate, startDate);
+			
+									    back_month = pd.getMonths();
+									    back_days = pd.getDays();
+									
+									}
+									/*else
+									{
+										 back_month = 0;
+										 back_days = 0;
+										
+									}*/
 								
-								}
+							}
+							else
+							{
+								 back_month = 0;
+								 back_days = 0;
+								
 							}
 						}
 					}
 					/// end Arear for PF shyamal on:01-03-26
+					
 					//incrementamount
 					
 					BigDecimal amount = increment.multiply(att.getAmount()).divide(Env.ONEHUNDRED);
@@ -1393,6 +1419,11 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 						log.warning("Negative entry");    
 					}
 					if(amount.signum()== 0)
+					{	
+						log.warning("Skipping Zero entry");
+						continue;
+					}
+					if(total_amount== 0.0)
 					{	
 						log.warning("Skipping Zero entry");
 						continue;
@@ -1524,7 +1555,7 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 								);						
 						}
 				} //work on festival holiday
-				/*else if(concept.getValue().equals("2041"))
+			/*	else if(concept.getValue().equals("2041"))
 				{
 					BigDecimal perioddays=getPeriodDays(periodID);
 					String sqlUnauth = "SELECT coalesce(UnauthorizedAbsent,0) FROM HR_Attendance WHERE HR_Employee_ID = " + employee.getHR_Employee_ID() + " AND HR_Period_ID = ?"//+getHR_Period_ID()
@@ -1552,12 +1583,22 @@ public class KFG_IncrementCalculation_Testing extends MHRProcess implements DocA
 							,true
 							);						
 					}
-				}*/ //work on special allowance
+				}*/
 				//end added by shyamal on 10-08-2023
 				}  // end of if condition which is calculating back date increment in the not same month  
 			}
 			System.out.println("------------------------  end of concept  ------------------------");
 			}  	
+			///
+		 }
+				
+		
+			catch (Exception e)  
+			{
+				System.out.println("");
+			}
+			///
+		}
 		}
 		System.out.println("------------------------  end of employee  ------------------------");
 		/** tag the attendance field as read only */

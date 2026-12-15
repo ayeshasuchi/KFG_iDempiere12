@@ -87,7 +87,86 @@ public class MInOutExt extends MInOut{
 
 		return DocAction.STATUS_Completed;		
 	
-	}		
+	}	
+
+	@Override
+	public boolean createAutoConfirm(int p_M_PriceList_ID, int p_Inv_Bpartner_ID) {
+		try {
+			int p_M_InOut_ID = getM_InOut_ID();
+			if (p_M_InOut_ID == 0) {
+				m_processMsg = "No Shipment";
+				return false;
+			}
+
+			MInOut ship = this;
+			if (ship.get_ID() == 0) {
+				m_processMsg = "Shipment not found";
+				return false;
+			}
+
+			if (getC_Order_ID() > 1 && getC_Order().getC_DocType_ID() > 0) {
+				MDocType dt = MDocType.get(getCtx(), getC_Order().getC_DocType_ID());
+				if (dt.getName().equals("L/C Purchase Order")) {
+					return true;
+				}
+			}
+
+			MInvoiceExt invoice = new MInvoiceExt(ship.getCtx(), 0, ship.get_TrxName());
+			invoice.setClientOrg(ship);
+			invoice.setShipment(ship);
+			invoice.setC_DocTypeTarget_ID();
+			if (p_M_PriceList_ID != 0 && ship.getM_RMA_ID() != 0)
+				invoice.setM_PriceList_ID(p_M_PriceList_ID);
+			if (p_Inv_Bpartner_ID != 0)
+				invoice.setC_BPartner_ID(p_Inv_Bpartner_ID);
+			invoice.setDateInvoiced(getDateAcct());
+			invoice.setDateAcct(getDateAcct());
+
+			if (getC_Order_ID() > 1) {
+				MOrder od = new MOrder(getCtx(), getC_Order_ID(), get_TrxName());
+				invoice.set_ValueOfColumn("Supplier_Status", od.get_ValueAsString("Supplier_Status"));
+			}
+
+			if (!invoice.save()) {
+				m_processMsg = "Cannot save Invoice";
+				return false;
+			}
+
+			MInOutLine[] shipLines = ship.getLines(false);
+			for (int i = 0; i < shipLines.length; i++) {
+				MInOutLine sLine = shipLines[i];
+				MInvoiceLineExt line = new MInvoiceLineExt(invoice);
+				line.setShipLine(sLine);
+				if (sLine.sameOrderLineUOM())
+					line.setQtyEntered(sLine.getQtyEntered());
+				else
+					line.setQtyEntered(sLine.getMovementQty());
+				line.setQtyInvoiced(sLine.getMovementQty());
+				if (!line.save()) {
+					m_processMsg = "Cannot save Invoice Line";
+					return false;
+				}
+			}
+
+			invoice.setDocAction(invoice.DOCACTION_Complete);
+			boolean isProcessed = invoice.processIt(invoice.DOCACTION_Complete);
+			if (isProcessed) {
+				invoice.setDocStatus("CO");
+				if (!invoice.save()) {
+					m_processMsg = "Cannot save Invoice Line";
+					return false;
+				}
+			} else {
+				m_processMsg = "invoice not Completed";
+				return false;
+			}
+
+			return invoice.getDocStatus().equals(invoice.DOCSTATUS_Completed);
+		} catch (Exception e) {
+			m_processMsg = e.getMessage();
+			return false;
+		}
+	}
 	
 	// ##################### Start: T20 ##################
 

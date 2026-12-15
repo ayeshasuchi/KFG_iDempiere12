@@ -4744,7 +4744,7 @@ public class MInOut extends X_M_InOut implements DocAction, IDocsPostProcess
 			}
 			/// costs.abs()=> abs() added by shyamal
 			if (!MCostDetail.createShipment(as, line.getAD_Org_ID(), line.getM_Product_ID(), M_AttributeSetInstance_ID,
-					line.getM_InOutLine_ID(), 0, costs.abs(), qty, line.getDescription(), true, line.get_TrxName()))
+					line.getM_InOutLine_ID(), 0, costs.abs(), qty, line.getDescription(), true, getMovementDate(), 0, line.get_TrxName())) //Timestamp DateAcct, int Ref_CostDetail_ID
 				return "CurrentCost qty or rate is already -ve or will become -ve after this transaction for product: "
 						+ line.getProduct().getValue() + ", AD_Org_ID: " + line.getAD_Org_ID();
 		}
@@ -4965,6 +4965,14 @@ public class MInOut extends X_M_InOut implements DocAction, IDocsPostProcess
 				mass = "invoice not Completed";
 				return false;
 			}
+			
+			//
+			if(!invoice.getDocStatus().equals(invoice.DOCSTATUS_Completed)){
+				mass = "Cannot save Invoice Line";
+				return false;
+			}
+			//
+			
 		} catch (Exception e) {
 			mass = e.getMessage();
 			return false;

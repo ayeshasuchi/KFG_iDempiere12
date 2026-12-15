@@ -106,6 +106,7 @@ import org.zkoss.zk.ui.event.EventListener;
 import org.zkoss.zk.ui.event.Events;
 import org.zkoss.zk.ui.util.Clients;
 import org.zkoss.zul.Caption;
+import org.zkoss.zul.Div;
 import org.zkoss.zul.Groupbox;
 import org.zkoss.zul.Radio;
 import org.zkoss.zul.Radiogroup;
@@ -193,7 +194,43 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 	private ArrayList		m_SalesPriceList = new ArrayList();
 
 	private String info="";
-	
+
+	//====================== Design / Color Palette ======================
+	// Same muted, low-saturation palette used across the redesigned KFG forms.
+	private static final String FONT    = "Inter,'Rethink Sans',sans-serif";
+	private static final String PAGE_BG = "#eef1f5";
+	private static final String CARD_BG = "#fdfdfc";
+	private static final String BDR     = "#e3e7ed";
+
+	private static final String C_SELECT  = "#6b7fb0"; // Location Selection - dusty blue
+	private static final String C_PROD    = "#6f9c6f"; // Products In Location - sage green
+
+	private static final String T_SELECT  = "#eef1f8";
+	private static final String T_PROD    = "#eef5ee";
+
+	/** Look of the single outer panel that holds every section (one white card, one shadow). */
+	private static String panelStyle() {
+		return "background:" + CARD_BG + ";width:100%;box-sizing:border-box;" +
+			"border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.10);padding:16px;";
+	}
+
+	/** Look of a section nested inside the single panel: tinted background, colored accent edge. */
+	private static String sectionStyle(String accent, String tint) {
+		return "width:100%;box-sizing:border-box;background:" + tint + ";" +
+			"border-radius:8px;margin:0 0 12px 0;padding:8px 10px;" +
+			"border:none;border-left:5px solid " + accent + ";";
+	}
+
+	/** Section caption/legend look matching its accent color. */
+	private static String captionStyle(String accent) {
+		return "font-family:" + FONT + ";font-weight:700;color:" + accent + ";" +
+			"font-size:13px;text-transform:uppercase;letter-spacing:.4px;";
+	}
+
+	private static final String PROD_HDR =
+		"font-weight:700;color:#3f4a5a;font-family:" + FONT +
+		";font-size:12px;text-transform:uppercase;letter-spacing:.3px;";
+
 	private Listbox wareHouseField = new Listbox();
 	private Listbox locatorField = new Listbox();
 	private Listbox activityField = new Listbox(); //09 Oct 13
@@ -444,6 +481,7 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 		String AD_Role_Name=Env.getContext(Env.getCtx(), "#AD_Role_Name");
 		
 		Caption caption = new Caption("Location Selection");
+		caption.setStyle(captionStyle(C_SELECT));
 
 		Rows rows = null;
 		Row row1 = null;
@@ -476,8 +514,7 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 		row1.appendCellChild(wareHouseLabel,1);
 		row1.appendCellChild(wareHouseField,3);
 		wareHouseField.addEventListener(Events.ON_SELECT, this);
-		
-		row1 = rows.newRow();
+
 		//Date
 		row1.appendCellChild(dateLabel,1);
 		row1.appendCellChild(dateField.getComponent(),3);
@@ -567,8 +604,7 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 
 		row1.appendCellChild(bpartnerLabel,1);
 		row1.appendCellChild(bpartnerSearch.getComponent(),3);
-		
-		row1 = rows.newRow();
+
 		int pricelist_id=0;
 		/*try 
 		{
@@ -612,13 +648,10 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 		
 		priceListField.setSelectedIndex(1);
 		priceListField.setEnabled(false);
-	
 
-		row1 = rows.newRow();
-		
 		row1.appendCellChild(priceListLabel,1);
 		row1.appendCellChild(priceListField,3);
-		
+
 		// 09 Oct 13 by Shusmita
 		KeyNamePair[] activityKeyNamePair = getActivity();
 		activityField.setRows(1);
@@ -692,6 +725,7 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 
 		wareHouseLabel.setValue("WareHouse");
 		Caption caption = new Caption("Location Selection");
+		caption.setStyle(captionStyle(C_SELECT));
 
 		Rows rows = null;
 		Row row1 = null;
@@ -736,9 +770,7 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 		row1.appendCellChild(wareHouseField,1);
 		wareHouseField.addEventListener(Events.ON_SELECT, this);
 
-		row1 = rows.newRow();
-		
-		//Date 
+		//Date
 		row1.appendCellChild(dateLabel.rightAlign(),1);
 		row1.appendCellChild(dateField.getComponent(),1);
 
@@ -829,9 +861,8 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 		row1.appendCellChild(bpartnerLabel.rightAlign(),1);
 		row1.appendCellChild(bpartnerSearch.getComponent(),1);
 
-		row1 = rows.newRow();
 		int pricelist_id=0;
-		/*try 
+		/*try
 		{
 			pricelist_id=getPriceListID(getOrgID());
 		} 
@@ -962,6 +993,7 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 
 		wareHouseLabel.setValue("WareHouse");
 		Caption caption = new Caption("Location Selection");
+		caption.setStyle(captionStyle(C_SELECT));
 
 		Rows rows = null;
 		Row row1 = null;
@@ -1004,8 +1036,6 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 		row1.appendCellChild(wareHouseLabel.rightAlign(),1);
 		row1.appendCellChild(wareHouseField,1);
 		wareHouseField.addEventListener(Events.ON_SELECT, this);
-		
-		row1 = rows.newRow();
 
 		row1.appendCellChild(dateLabel.rightAlign(),1);
 		row1.appendCellChild(dateField.getComponent(),1);
@@ -1107,9 +1137,8 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 		row1.appendCellChild(bpartnerLabel.rightAlign(),1);
 		row1.appendCellChild(bpartnerSearch.getComponent(),1);
 
-		row1 = rows.newRow();
 		int pricelist_id=0;
-		/*try 
+		/*try
 		{
 			pricelist_id=getPriceListID(getOrgID());
 		} 
@@ -1411,13 +1440,54 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 		extraproductList.clear();
 		extraproductIDList.clear();
 		
-		form.appendChild(grpSelectionPanel);
-		form.appendChild(grpSelectProd);
-		form.appendChild(confirmPanel);
-		form.appendChild(statusBar);
+		// Single scrollable panel: root Div is the only child of the form and owns
+		// the scrollbar (styling the form/Window itself doesn't reach the pane ZK
+		// actually clips against). grpSelectionPanel + grpSelectProd live inside ONE
+		// wrapping panel card so the whole thing reads as a single panel, with the
+		// confirm/status footer below it, reachable by scrolling down.
+		Div root = new Div();
+		root.setStyle("box-sizing:border-box;width:100%;height:100%;" +
+			"overflow-y:auto;overflow-x:hidden;padding:14px;background:" + PAGE_BG + ";" +
+			"font-family:" + FONT + ";");
+		form.appendChild(root);
+
+		Div panel = new Div();
+		panel.setStyle(panelStyle());
+		root.appendChild(panel);
+
+		grpSelectionPanel.setStyle(sectionStyle(C_SELECT, T_SELECT));
+		panel.appendChild(grpSelectionPanel);
+
+		grpSelectProd.setStyle(sectionStyle(C_PROD, T_PROD) + "margin-bottom:0;");
+		panel.appendChild(grpSelectProd);
+
+		Div footerBar = new Div();
+		footerBar.setStyle("display:flex;justify-content:space-between;align-items:center;" +
+			"gap:12px;padding:14px 6px 4px;flex-wrap:wrap;");
+		footerBar.appendChild(statusBar);
+
+		confirmPanel.setStyle("display:inline-flex;align-items:center;gap:10px;");
+		Button confirmOkBtn = confirmPanel.getButton(ConfirmPanel.A_OK);
+		if (confirmOkBtn != null) {
+			confirmOkBtn.setLabel("Confirm");
+			confirmOkBtn.setStyle("height:34px;padding:0 22px;border-radius:7px;border:none;" +
+				"background:" + C_PROD + ";color:#fff;font-family:" + FONT + ";" +
+				"font-weight:700;font-size:13px;cursor:pointer;");
+		}
+		Button confirmCancelBtn = confirmPanel.getButton(ConfirmPanel.A_CANCEL);
+		if (confirmCancelBtn != null) {
+			confirmCancelBtn.setLabel("Cancel");
+			confirmCancelBtn.setStyle("height:34px;padding:0 22px;border-radius:7px;border:none;" +
+				"background:#dc2626;color:#fff;font-family:" + FONT + ";" +
+				"font-weight:700;font-size:13px;cursor:pointer;");
+		}
+		footerBar.appendChild(confirmPanel);
+
+		root.appendChild(footerBar);
 		form.setBorder("normal");
-		
+
 		Caption title = new Caption("Products In Location");
+		title.setStyle(captionStyle(C_PROD));
 		grpSelectProd.getChildren().clear();
 		grpSelectProd.appendChild(title);
 		Object orgFieldValue = orgField.getValue();
@@ -1487,21 +1557,28 @@ public class WSundrySales extends SundrySales implements IFormController, EventL
 		if(productList !=null && productList.size()>0)
 		{
 			productColRow =productRows.newRow();
-			
+			productColRow.setStyle("background:#3f4a5a;position:sticky;top:0;z-index:1;");
+
 			Label t=new Label("select");
+			t.setStyle(PROD_HDR + "color:#eef1f5;");
 			productColRow.appendCellChild(t,1);
-			
+
 			t=new Label("Product");
+			t.setStyle(PROD_HDR + "color:#eef1f5;");
 			productColRow.appendCellChild(t,1);
 			t=new Label("AvailableQty");
+			t.setStyle(PROD_HDR + "color:#eef1f5;");
 			productColRow.appendCellChild(t,1);
 			t=new Label("SalesQty");
+			t.setStyle(PROD_HDR + "color:#eef1f5;");
 			productColRow.appendCellChild(t,1);
 			t=new Label("SalesPrice (Per Unit)");
+			t.setStyle(PROD_HDR + "color:#eef1f5;");
 			productColRow.appendCellChild(t,1);
-	
+
 			grpSelectProd.appendChild(productListPanel);
-			productListPanel.setStyle("height:180px; width:100%; overflow:auto");
+			productListPanel.setStyle("height:240px;width:100%;overflow-y:auto;overflow-x:auto;" +
+				"border:1px solid " + BDR + ";border-radius:8px;margin-top:6px;box-sizing:border-box;");
 			productListPanel.appendChild(productLayout);
 //			BigDecimal total_AvlQty=Env.ZERO;
 			for (int i = 0; i < productList.size(); i++)
@@ -4757,13 +4834,54 @@ private Boolean check_avala_product(int m_pro_ID,BigDecimal qty, int M_Locator_I
 		m_attributesetInsList.clear();  //my codde 28 aug aded this line
 		summaryMap.clear();
 		
-		form.appendChild(grpSelectionPanel);
-		form.appendChild(grpSelectProd);
-		form.appendChild(confirmPanel);
-		form.appendChild(statusBar);
+		// Single scrollable panel: root Div is the only child of the form and owns
+		// the scrollbar (styling the form/Window itself doesn't reach the pane ZK
+		// actually clips against). grpSelectionPanel + grpSelectProd live inside ONE
+		// wrapping panel card so the whole thing reads as a single panel, with the
+		// confirm/status footer below it, reachable by scrolling down.
+		Div root = new Div();
+		root.setStyle("box-sizing:border-box;width:100%;height:100%;" +
+			"overflow-y:auto;overflow-x:hidden;padding:14px;background:" + PAGE_BG + ";" +
+			"font-family:" + FONT + ";");
+		form.appendChild(root);
+
+		Div panel = new Div();
+		panel.setStyle(panelStyle());
+		root.appendChild(panel);
+
+		grpSelectionPanel.setStyle(sectionStyle(C_SELECT, T_SELECT));
+		panel.appendChild(grpSelectionPanel);
+
+		grpSelectProd.setStyle(sectionStyle(C_PROD, T_PROD) + "margin-bottom:0;");
+		panel.appendChild(grpSelectProd);
+
+		Div footerBar = new Div();
+		footerBar.setStyle("display:flex;justify-content:space-between;align-items:center;" +
+			"gap:12px;padding:14px 6px 4px;flex-wrap:wrap;");
+		footerBar.appendChild(statusBar);
+
+		confirmPanel.setStyle("display:inline-flex;align-items:center;gap:10px;");
+		Button confirmOkBtn = confirmPanel.getButton(ConfirmPanel.A_OK);
+		if (confirmOkBtn != null) {
+			confirmOkBtn.setLabel("Confirm");
+			confirmOkBtn.setStyle("height:34px;padding:0 22px;border-radius:7px;border:none;" +
+				"background:" + C_PROD + ";color:#fff;font-family:" + FONT + ";" +
+				"font-weight:700;font-size:13px;cursor:pointer;");
+		}
+		Button confirmCancelBtn = confirmPanel.getButton(ConfirmPanel.A_CANCEL);
+		if (confirmCancelBtn != null) {
+			confirmCancelBtn.setLabel("Cancel");
+			confirmCancelBtn.setStyle("height:34px;padding:0 22px;border-radius:7px;border:none;" +
+				"background:#dc2626;color:#fff;font-family:" + FONT + ";" +
+				"font-weight:700;font-size:13px;cursor:pointer;");
+		}
+		footerBar.appendChild(confirmPanel);
+
+		root.appendChild(footerBar);
 		form.setBorder("normal");
-		
+
 		Caption title = new Caption("Products In Location");
+		title.setStyle(captionStyle(C_PROD));
 		grpSelectProd.getChildren().clear();
 		grpSelectProd.appendChild(title);
 		Object orgFieldValue = orgField.getValue();
@@ -4824,21 +4942,28 @@ private Boolean check_avala_product(int m_pro_ID,BigDecimal qty, int M_Locator_I
 		if(productList !=null && productList.size()>0)
 		{
 			productColRow =productRows.newRow();
-			
+			productColRow.setStyle("background:#3f4a5a;position:sticky;top:0;z-index:1;");
+
 			Label t=new Label("select");
+			t.setStyle(PROD_HDR + "color:#eef1f5;");
 			productColRow.appendCellChild(t,1);
-			
+
 			t=new Label("Product");
+			t.setStyle(PROD_HDR + "color:#eef1f5;");
 			productColRow.appendCellChild(t,1);
 			t=new Label("AvailableQty");
+			t.setStyle(PROD_HDR + "color:#eef1f5;");
 			productColRow.appendCellChild(t,1);
 			t=new Label("SalesQty");
+			t.setStyle(PROD_HDR + "color:#eef1f5;");
 			productColRow.appendCellChild(t,1);
 			t=new Label("SalesPrice (Per Unit)");
+			t.setStyle(PROD_HDR + "color:#eef1f5;");
 			productColRow.appendCellChild(t,1);
-	
+
 			grpSelectProd.appendChild(productListPanel);
-			productListPanel.setStyle("height:180px; width:100%; overflow:auto");
+			productListPanel.setStyle("height:240px;width:100%;overflow-y:auto;overflow-x:auto;" +
+				"border:1px solid " + BDR + ";border-radius:8px;margin-top:6px;box-sizing:border-box;");
 			productListPanel.appendChild(productLayout);
 //			BigDecimal total_AvlQty=Env.ZERO;
 			for (int i = 0; i < productList.size(); i++)

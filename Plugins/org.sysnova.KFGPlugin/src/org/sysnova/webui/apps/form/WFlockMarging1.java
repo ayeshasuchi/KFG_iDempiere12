@@ -851,7 +851,7 @@ public class WFlockMarging1 extends FlockMarging1 implements IFormController,Eve
 			{
 				//System.out.println("productField_ID_List.get("+i+")  "+productField_ID_List.get(i));
 				String productFld_ID=(String)productField_ID_List.get(i);
-				sqlExt1=" AND s.M_Product_ID ="+productFld_ID +"AND s.M_AttributeSetInstance_ID !="+M_AttributeSetInstanceTo_ID;
+				sqlExt1=" AND s.M_Product_ID ="+productFld_ID +" AND s.M_AttributeSetInstance_ID !="+M_AttributeSetInstanceTo_ID;
 				sql.append(
 				"SELECT"+ 
 				//-- Product

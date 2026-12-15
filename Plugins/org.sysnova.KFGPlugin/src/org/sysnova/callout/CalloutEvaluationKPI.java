@@ -688,19 +688,22 @@ public class CalloutEvaluationKPI implements IColumnCallout {
 
 			/////// Set Final score//////////
 
-			BigDecimal m1 = new BigDecimal(QualityRating);
-			BigDecimal m2 = new BigDecimal(quantity);
-			BigDecimal m3 = new BigDecimal(JobKnowledge);
-			BigDecimal m4 = new BigDecimal(Cooperation);
-			BigDecimal m5 = new BigDecimal(Judgment);
-			BigDecimal m6 = new BigDecimal(Attendance);
-			BigDecimal m7 = new BigDecimal(Planning);
-			BigDecimal m8 = new BigDecimal(Creativity);
-			BigDecimal m9 = new BigDecimal(Communication);
-			BigDecimal m10 = new BigDecimal(Supervisory);
-
+			BigDecimal m1 = QualityRating != null ? new BigDecimal(QualityRating) : BigDecimal.ZERO;
+			BigDecimal m2 = quantity != null ? new BigDecimal(quantity) : BigDecimal.ZERO;
+			BigDecimal m3 = JobKnowledge != null ? new BigDecimal(JobKnowledge) : BigDecimal.ZERO;
+			BigDecimal m4 = Cooperation != null ? new BigDecimal(Cooperation) : BigDecimal.ZERO;
+			BigDecimal m5 = Judgment != null ? new BigDecimal(Judgment) : BigDecimal.ZERO;
+			BigDecimal m6 = Attendance != null ? new BigDecimal(Attendance) : BigDecimal.ZERO;
+			BigDecimal m7 = Planning != null ? new BigDecimal(Planning) : BigDecimal.ZERO;
+			BigDecimal m8 = Creativity != null ? new BigDecimal(Creativity) : BigDecimal.ZERO;
+			BigDecimal m9 = Communication != null ? new BigDecimal(Communication) : BigDecimal.ZERO;
+			BigDecimal m10 = Supervisory != null ? new BigDecimal(Supervisory) : BigDecimal.ZERO;
+			
+			
 			BigDecimal mN = (totalMark.add(m1).add(m2).add(m3).add(m4).add(m5).add(m6).add(m7).add(m8).add(m9).add(m10))
 					.divide(new BigDecimal(10));
+			
+			
 			mTab.setValue("kpiFinalScore", mN);
 //end set final score/////
 

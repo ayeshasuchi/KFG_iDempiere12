@@ -1699,11 +1699,12 @@ public class MInventory extends X_M_Inventory implements DocAction
 			
 			// Set Total Amount and Total Quantity from Inventory
 			//if(!) added by shyamal on 08-06-16
+			MInventory mInv=line.getParent();
 			if(!MCostDetail.createInventory(as, line.getAD_Org_ID(), 
 					line.getM_Product_ID(), M_AttributeSetInstance_ID,
 					line.getM_InventoryLine_ID(), 0,	//	no cost element
 					costs, qty,			
-					line.getDescription(), line.get_TrxName()))
+					line.getDescription(), mInv.getMovementDate(), 0,line.get_TrxName()))
 			{
 				return "Current cost Qty/Rate is already -ve or will become -ve after this transaction for product: " + line.getProduct().getValue()+ ", AD_Org_ID: "+ line.getAD_Org_ID() +". Please check product cost.";
 			}

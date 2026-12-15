@@ -115,7 +115,8 @@ import org.zkoss.zul.Caption;
 import org.zkoss.zul.Groupbox;
 import org.zkoss.zul.Radio;
 import org.adempiere.exceptions.DBException;
- import org.adempiere.util.Callback;
+import org.sysnova.model.MPromotionReward;
+import org.adempiere.util.Callback;
 import org.adempiere.webui.apps.AEnv;
 
 /*
@@ -608,10 +609,16 @@ public class WFeedMillPlanView extends Window implements EventListener, ValueCha
 					X_T_FeedMillPlan planRec = new X_T_FeedMillPlan(Env.getCtx(), T_FeedMillPlan_ID, get_TrxName());
 					product1 = new MProduct(Env.getCtx(), planRec.getM_Product_ID(), get_TrxName());
 					
+					if(product1.getValue().equals("3010")) {
+						//System.out.println("duck feed");
+					}
+					
 					String sql = "select m_product_id from m_product p "
 							+ " where ref_m_product_id = "+planRec.getM_Product_ID()
 							+" and product_org_id = "+planRec.getAD_Org_ID()
-							+" and p.value like '%L' ";
+							+" and p.value like '%L' "
+							+ " and (p.name not like 'TF %' and p.value not like '%-%')  " //trial field 
+							+ "";
 					int rec_ID = DB.getSQLValue(null, sql);
 					if(rec_ID > 0) {
 						M_Product_ID = rec_ID;

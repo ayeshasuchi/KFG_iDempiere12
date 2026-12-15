@@ -2408,8 +2408,25 @@ public class MInvoice extends X_C_Invoice implements DocAction, IDocsPostProcess
 							receiptLine.getM_InOutLine_ID(), line.getC_InvoiceLine_ID(), get_TrxName());
 					if (!isLCProduct && (matches == null || matches.length == 0))
 					{
-						if (!inv.save(get_TrxName()))
-						{
+						
+						matchQty = line.getQtyInvoiced();
+
+						if (receiptLine.getMovementQty().compareTo(matchQty) < 0)
+							matchQty = receiptLine.getMovementQty();
+						
+						//end masud
+						//original clode blocked for transfer adempiere to idempiere
+						//MMatchInv inv = new MMatchInv(line, getDateInvoiced(), matchQty);
+						inv = new MMatchInv(line, getDateInvoiced(), matchQty);
+						//##################### end Ayesha ##################
+						
+						try {
+							if (!inv.save(get_TrxName()))
+							{
+								m_processMsg = CLogger.retrieveErrorString("Could not create Invoice Matching");
+								return DocAction.STATUS_Invalid;
+							}
+						}catch (AdempiereException e) {
 							m_processMsg = CLogger.retrieveErrorString("Could not create Invoice Matching");
 							return DocAction.STATUS_Invalid;
 						}

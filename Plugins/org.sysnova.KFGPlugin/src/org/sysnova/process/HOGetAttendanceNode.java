@@ -55,8 +55,9 @@ public class HOGetAttendanceNode extends SvrProcess {
 	private final static String DNS = "RMS_A";
 	//private static ArrayList<Integer> runList = new ArrayList<Integer>();
 	
-	private String graceTime="0015"; //15 min grace time
-	int totalWorkingHrs=8;
+//	private String graceTime="0015"; //15 min grace time
+	private String graceTime="0000"; //No grace time
+	int totalWorkingHrs=16; //8
 	
 	static PreparedStatement sql1;
 	
@@ -512,7 +513,8 @@ public class HOGetAttendanceNode extends SvrProcess {
 										}
 									}
 									//shyamal added on: 11-02-21
-									else if (j > inTimeLimit && j <= inTimeLimitWithGraceTime && totalhrs<totalWorkingHrs)
+									//else if (j > inTimeLimit && j <= inTimeLimitWithGraceTime && totalhrs<totalWorkingHrs)
+									else if (j > inTimeLimit)
 									{
 										Des = "Yes";
 										point = new BigDecimal(1);

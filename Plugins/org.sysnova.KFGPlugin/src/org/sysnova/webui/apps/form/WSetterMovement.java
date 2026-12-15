@@ -70,11 +70,10 @@ import org.adempiere.webui.component.VerticalBox;
 import org.adempiere.webui.editor.WDateEditor;
 import org.adempiere.webui.editor.WDatetimeEditor;
 import org.adempiere.webui.editor.WEditor;
- 
+import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.adempiere.webui.editor.WTableDirEditor;
 import org.adempiere.webui.event.ValueChangeEvent;
 import org.adempiere.webui.event.ValueChangeListener;
-import org.sysnova.webui.editor.WPAttributeEditor1;
 import org.sysnova.webui.factory.EggMovement1;
 import org.adempiere.webui.panel.ADForm;
 //import org.adempiere.webui.panel.ADTabpanel;
@@ -2696,6 +2695,13 @@ public class WSetterMovement extends EggMovement1
 						}
 					}
 					if (isCommit == true && iswastagefound && mInventory_ID>0) {
+						//ayesha @17Aug2026@ Mail: Hatchery Production Entry Issue (Re: Regarding Hatcher movement data entry approval problem)
+						// merge by product+attribute so we never insert two M_InventoryLine rows with
+						// the same (M_Inventory_ID,M_Locator_ID,M_Product_ID,M_AttributeSetInstance_ID,
+						// C_Charge_ID) - that combination is unique-constrained on M_InventoryLine.
+						// wastagedata is already reduced by product+attribute above, but this map keeps
+						// the insertion point itself safe even if that upstream reduction ever changes.
+						HashMap<String, MInventoryLineExt> invLineMap = new HashMap<String, MInventoryLineExt>();
 						for (int k = 0; k < wastagedata.size() && isCommit; k++) {
 							Vector productLine = (Vector) wastagedata.get(k);
 							int M_Locator_id=Integer.valueOf(productLine.get(0) + "").intValue();
@@ -2705,22 +2711,29 @@ public class WSetterMovement extends EggMovement1
 							BigDecimal crackedQty = (BigDecimal) productLine.get(4);
 							BigDecimal damagedQty = (BigDecimal) productLine.get(5);
 							BigDecimal MovementQty = (BigDecimal) productLine.get(6);
-							MInventoryLineExt mInventoryLine = null;
-							mInventoryLine = new MInventoryLineExt(mInventory);
-							mInventoryLine.setM_Inventory_ID(mInventory_ID);
-							mInventoryLine.setInventoryType("C");
-							mInventoryLine.setAD_Org_ID(AD_Org_ID);
-							mInventoryLine.setM_Product_ID(M_Product_id);
-							mInventoryLine.setM_AttributeSetInstance_ID(M_AttributeSetInstance_id);
-							mInventoryLine.setQtyInternalUse(wasQty);
-							mInventoryLine.setLine(LineNo);
-							mInventoryLine.setM_Locator_ID(M_Locator_id);
-							mInventoryLine.setAD_Org_ID(AD_Org_ID);
-							mInventoryLine.setC_Charge_ID(C_Charge_ID);
-							//
-							String descrip = "";
-							mInventoryLine.setDescription(descrip);
-							mInventoryLine.setProcessed(false);
+
+							String invLineKey = M_Product_id + "-" + M_AttributeSetInstance_id;
+							MInventoryLineExt mInventoryLine = invLineMap.get(invLineKey);
+							boolean isNewInvLine = (mInventoryLine == null);
+							if (isNewInvLine) {
+								mInventoryLine = new MInventoryLineExt(mInventory);
+								mInventoryLine.setM_Inventory_ID(mInventory_ID);
+								mInventoryLine.setInventoryType("C");
+								mInventoryLine.setAD_Org_ID(AD_Org_ID);
+								mInventoryLine.setM_Product_ID(M_Product_id);
+								mInventoryLine.setM_AttributeSetInstance_ID(M_AttributeSetInstance_id);
+								mInventoryLine.setQtyInternalUse(wasQty);
+								mInventoryLine.setLine(LineNo);
+								mInventoryLine.setM_Locator_ID(M_Locator_id);
+								mInventoryLine.setAD_Org_ID(AD_Org_ID);
+								mInventoryLine.setC_Charge_ID(C_Charge_ID);
+								//
+								String descrip = "";
+								mInventoryLine.setDescription(descrip);
+								mInventoryLine.setProcessed(false);
+							} else {
+								mInventoryLine.setQtyInternalUse(mInventoryLine.getQtyInternalUse().add(wasQty));
+							}
 							boolean isSave_mInventoryLine = mInventoryLine.save();
 							if (!isSave_mInventoryLine) {
 								isCommit = false;
@@ -2729,7 +2742,10 @@ public class WSetterMovement extends EggMovement1
 										+ "The reason May be:" + Msg.translate(ctx, mInventory.getProcessMsg())
 										+ "\n Please Contact System Admin\n";
 							} else {
-								LineNo += 10;
+								if (isNewInvLine) {
+									LineNo += 10;
+									invLineMap.put(invLineKey, mInventoryLine);
+								}
 								Vector<Object> line = new Vector<Object>();
 								line.add(mInventoryLine.get_ID());// mInventoryLine_ID
 								line.add(M_Locator_ID);//eggstore
@@ -2739,7 +2755,7 @@ public class WSetterMovement extends EggMovement1
 								line.add(crackedQty);
 								line.add(damagedQty);
 								line.add(MovementQty);
-								
+
 								unHatchdata.add(line);
 							}
 						}
